@@ -59,19 +59,15 @@ great.forEach((name, i) => add('monster', 8 + (i >> 1), name, 'bosses', i));
 weapons.forEach((name, i) => add('weapon', 2 + i, name, 'weapons', i));
 tonics.forEach((name, i) => add('potion', 2 + i, name, 'potions', i));
 Object.freeze(pool);
-// Adventure extras. They stay out of the pool so Classic seeds keep their deals.
-const extra = (type, name, kind, rank, symbol, n) =>
-  Object.freeze({ type, name, kind, rank, symbol, value: 0, id: pool.length + n });
-const merchants = [
-  extra('merchant', 'Merchant', 'K Hearts', 'K', 'crown', 0),
-  extra('merchant', 'Merchant', 'K Diamonds', 'K', 'crown', 1),
-];
-const jokers = [
-  extra('joker', 'Joker', '+1 charge', '★', 'dice', 2),
-  extra('joker', 'Joker', '+1 charge', '★', 'dice', 3),
-];
-// The Scoundrel has no abilities to charge, so gets no Jokers.
-const adventurePool = (hero) => [...pool, ...merchants, ...(hero.charge ? jokers : [])];
+// Only classes that use charges receive Jokers. Keep them out of Classic's pool.
+const jokers = [0, 1].map((n) =>
+  Object.freeze({
+    type: 'joker', name: 'Joker', kind: '+1 charge', rank: '★', symbol: 'dice',
+    value: 0, id: pool.length + n,
+  }),
+);
+const adventurePool = (hero) => hero.charge ? [...pool, ...jokers] : [...pool];
+
 function randomSeed() {
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   const bytes = crypto.getRandomValues(new Uint8Array(8));

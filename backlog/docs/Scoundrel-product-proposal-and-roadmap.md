@@ -2,7 +2,7 @@
 id: doc-1
 title: Scoundrel product proposal and roadmap
 created_date: '2026-12-27T15:01:57Z'
-updated_date: '2026-12-27T15:25:32Z'
+updated_date: '2026-12-27T21:15:14Z'
 labels:
   - product
   - design
@@ -16,11 +16,10 @@ labels:
 | Feature | Classic | Adventure | Endless |
 |---|---|---|---|
 | Access | Free | Premium | Premium |
-| Deck size | 44 | 54 by default | 54 before carry-over |
+| Deck size | 44 | 52 by default | 52 before carry-over |
 | Playable classes | Scoundrel | Multiple | Multiple |
 | Special encounters | — | Yes | Yes |
 | Class abilities | — | Yes | Yes |
-| Merchants | — | Yes | Yes |
 | Character upgrades | — | Within a run | Within a run |
 | Legendary relics | — | Yes | Yes |
 | Dungeon floors | 1 | 1 | Unlimited |
@@ -28,7 +27,7 @@ labels:
 | Personal statistics | Yes | Yes | Yes |
 | Achievements | Yes | Yes | Yes |
 
-Adventure has a 52-card exception for the Scoundrel. The free Daily Challenge uses Classic rules.
+The planned Adventure deck has 50 cards for the Scoundrel, who receives no Jokers. The free Daily Challenge uses Classic rules.
 
 ## 2. Monetisation
 
@@ -59,7 +58,7 @@ Make the free game feel complete. Give card interactions satisfying feedback, pr
 
 ## 4. Adventure Mode — premium
 
-Use a standard deck with both Jokers. The eight red cards omitted from Classic become special encounters. Resolve encounters within the same four-card rooms and keep the underlying combat rules consistent across modes.
+The prototype uses the 44 Classic cards for the Scoundrel and adds two Jokers for the other classes. The full expansion adds six red encounters (Jacks, Queens and Aces). The two red Kings are deferred with [TASK-15](../archive/tasks/task-15%20-%20Trade-discarded-supplies-with-both-Kings.md). Resolve encounters within the same four-card rooms and keep the underlying combat rules consistent across modes.
 
 | Card | Name | Function |
 |---|---|---|
@@ -71,13 +70,11 @@ Use a standard deck with both Jokers. The eight red cards omitted from Classic b
 | J♦ | Necromancer | Risk health for a discarded reward |
 | Q♥ | Queen of Life | Choose a defensive blessing |
 | Q♦ | Queen of Steel | Choose an offensive blessing |
-| K♥ | Merchant | Purchase discarded supplies |
-| K♦ | Merchant | Purchase discarded supplies |
 | A♥ | Phoenix Heart | Single-use resurrection |
 | A♦ | Legendary Blade | Strength 14 weapon |
 | Joker × 2 | Class ability | Gain one ability charge per Joker |
 
-**54 cards** in total, including 26 monsters, nine potions, nine weapons, eight special red cards and two Jokers.
+**52 cards** in total, including 26 monsters, nine potions, nine weapons, six special red cards and two Jokers.
 
 ## 5. Playable classes
 
@@ -131,7 +128,7 @@ Start at the maximum of 25 HP. Offer straightforward defensive choices for playe
 
 *“No magic. No armour. No second chances.”*
 
-Playable in Classic and Adventure. Start with no equipment, abilities or Jokers. Adventure adds the eight red encounters to the original 44 cards for a harder 52-card dungeon.
+Playable in Classic and Adventure. Start with no equipment, abilities or Jokers. The planned expansion adds six red encounters to the original 44 cards for a 50-card dungeon.
 
 ## 6. Special encounters
 
@@ -151,10 +148,6 @@ Randomly offer two distinct blessings from the Queen’s three options. Choose o
 | Q♦ Queen of Steel | Sharpen | Weapons prevent 1 additional damage |
 | Q♦ Queen of Steel | Armour | Reduce barehanded damage by 1 |
 | Q♦ Queen of Steel | Reforge | Gain two single-use weapon restriction resets |
-
-### 👑 K♥ and K♦ — The Merchant
-
-Reveal six random discarded cards. Guarantee at least one useful offer whenever possible. Take one item or leave. Weapons cost 3 HP and a purchase must never kill the player. Potions restore 3 HP for free. Monsters and special cards are ineligible.
 
 ### ❤️ A♥ — Phoenix Heart
 
@@ -177,11 +170,11 @@ Carry current health, the equipped weapon and its restriction, stored items, unu
 | Floor | Location | New challenge |
 |---|---|---|
 | 1 | The Catacombs | Standard Adventure rules |
-| 2 | The Forgotten Halls | Merchant prices increase by 1 HP |
+| 2 | The Forgotten Halls | No new modifier planned yet |
 | 3 | The Crypt | Potions heal 1 less HP |
 | 4 | The Abyss | Face-card monsters deal 1 additional damage |
 | 5 | The Underworld | First dungeon curse |
-| 6 | The Hollow | Merchant prices reach 5 HP |
+| 6 | The Hollow | No new modifier planned yet |
 | 7 | The Inferno | Second dungeon curse |
 | 8+ | The Void | Increasing challenge modifiers |
 
@@ -274,7 +267,7 @@ Card backs, card face designs, dungeon backgrounds, table materials, character p
  ┌──────────────────────────────────┐
  │          ADVENTURE               │
  │    Choose your hero. Discover    │
- │    merchants, relics and magic.  │
+ │    blessings, relics and magic.  │
  │            PREMIUM               │
  └──────────────────────────────────┘
 
@@ -296,7 +289,7 @@ Allow browsing of class selection and ability descriptions before purchase. The 
 | Phase | Focus | Scope |
 |---|---|---|
 | 1 | Perfect the free game | Verify original rules, improve onboarding, preview damage, add Practice, personal statistics, achievements and Daily Challenges, and polish visuals |
-| 2 | Build the Adventure prototype | Class selection, Wizard, Ranger, Knight, Joker charges, merchants and difficulty playtests |
+| 2 | Build the Adventure prototype | Class selection, Wizard, Ranger, Knight, Joker charges and difficulty playtests |
 | 3 | Complete the expansion | Necromancers, Queen blessings, legendary Aces, full-deck balance, Adventure achievements, premium unlock and purchase restoration |
 | 4 | Long-term features | Endless Mode, dungeon curses, additional classes, cosmetic unlocks and optional leaderboards |
 
@@ -332,7 +325,7 @@ Most players will use a phone. Prioritise the portrait board and touch controls 
 - [TASK-12 · Implement Wizard spells](../tasks/task-12%20-%20Implement-Wizard-spells.md)
 - [TASK-13 · Implement Ranger tactics and backpack](../tasks/task-13%20-%20Implement-Ranger-tactics-and-backpack.md)
 - [TASK-14 · Implement Knight shield abilities](../tasks/task-14%20-%20Implement-Knight-shield-abilities.md)
-- [TASK-15 · Trade discarded supplies with both Kings](../tasks/task-15%20-%20Trade-discarded-supplies-with-both-Kings.md)
+- [TASK-43 · Remove Merchant placeholders from Adventure](../tasks/task-43%20-%20Remove-Merchant-placeholders-from-Adventure.md)
 - [TASK-16 · Simulate thousands of seeded runs using the game rules](../tasks/task-16%20-%20Simulate-thousands-of-seeded-runs-using-the-game-rules.md)
 - [TASK-17 · Playtest class difficulty in the Adventure prototype](../tasks/task-17%20-%20Playtest-class-difficulty-in-the-Adventure-prototype.md)
 
@@ -370,7 +363,7 @@ Build a separate automated gameplay simulator using the application’s own rule
 | Adventure — Scoundrel | 30–45% |
 | Classic | Preserve the original difficulty |
 
-These targets are hypotheses. Follow simulations with human playtesting. Compare against Classic carefully because the full deck grows from 44 to 54 cards while retaining just 26 monsters. Pay special attention to the Aces combined with class powers.
+These targets are hypotheses. Follow simulations with human playtesting. Compare against Classic carefully because the full deck grows from 44 to 50 or 52 cards while retaining just 26 monsters. Pay special attention to the Aces combined with class powers.
 
 ## 13. Before commercial release
 
@@ -390,4 +383,4 @@ Consider an original name, setting, artwork and identity built around the expand
 
 ## Recommendation
 
-Keep Classic, Practice and Daily free. A single permanent purchase should unlock Adventure and Endless. Launch with the Scoundrel, Wizard, Ranger and Knight. Let the cards carry the rules. Jokers power abilities, Jacks offer risks, Queens grant blessings, Kings trade supplies and Aces bring legendary equipment and resurrection. Achievements, cosmetics, daily challenges, deeper floors and curses give players reasons to return while keeping the core game simple.
+Keep Classic, Practice and Daily free. A single permanent purchase should unlock Adventure and Endless. Launch with the Scoundrel, Wizard, Ranger and Knight. Let the cards carry the rules. Jokers power abilities, Jacks offer risks, Queens grant blessings and Aces bring legendary equipment and resurrection. Achievements, cosmetics, daily challenges, deeper floors and curses give players reasons to return while keeping the core game simple.

@@ -117,12 +117,11 @@ export function animatePlay(index, event, lost) {
   const slot = $('hand').children[index],
     b = slot.firstChild,
     box = slot.getBoundingClientRect();
-  const pass = c.type === 'merchant';
-  const type = waste || pass ? 'waste' : c.type;
+  const type = waste ? 'waste' : c.type;
   const message = {
     joker: '+1 charge',
     potion: delta ? '+' + delta + ' HP' : 'Full health',
-    waste: pass ? 'Passed by' : 'Discarded',
+    waste: 'Discarded',
     weapon: 'Equipped',
     monster: event.spell === 'fireball' ? 'Fireball!' : lost ? 'Defeated' : delta ? delta + ' HP' : 'Blocked!',
   }[type];

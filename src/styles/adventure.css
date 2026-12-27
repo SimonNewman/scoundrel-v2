@@ -4,7 +4,7 @@
 .adventure .btn:disabled {
   filter: saturate(0.25) brightness(0.68);
 }
-.card:is(.merchant, .joker) {
+.card.joker {
   --tint: #ffda89;
   --dark: #35204f;
   --light: #a673e0;

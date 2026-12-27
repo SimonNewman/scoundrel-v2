@@ -320,7 +320,7 @@ test('Daily streaks cross months and appear in the shared summary', () => {
 
 test('every deck size plays to exhaustion in four-card rooms', () => {
   const weapon = Rules.pool.find((c) => c.type === 'weapon');
-  for (const [size, rooms, last] of [[44, 15, 2], [46, 16, 1], [48, 16, 3], [52, 18, 1], [54, 18, 3]]) {
+  for (const [size, rooms, last] of [[44, 15, 2], [46, 16, 1], [48, 16, 3], [50, 17, 2], [52, 18, 1], [54, 18, 3]]) {
     const s = Rules.start('size', Array(size).fill(weapon));
     assert.equal(s.rooms, rooms);
     let played = 0;
@@ -345,9 +345,9 @@ test('Adventure decks depend on the class and leave Classic deals alone', () => 
     assert.equal(s.hp, hero.id === 'knight' ? 25 : 20);
     assert.deepEqual([s.weapon, s.kills], [null, []]);
     assert.equal(count(s, 'joker'), scoundrel ? 0 : 2);
-    assert.equal(count(s, 'merchant'), 2);
+    assert.equal(count(s, 'merchant'), 0);
     assert.equal(count(s, 'monster'), 26);
-    assert.equal(Rules.left(s), scoundrel ? 46 : 48);
+    assert.equal(Rules.left(s), scoundrel ? 44 : 46);
     assert.equal(new Set(adventurePool(hero).map((c) => c.id)).size, Rules.left(s));
     assert.deepEqual(s.deck, Rules.start(' test ', undefined, hero).deck);
   }
@@ -404,12 +404,12 @@ test('Classic and Adventure Scoundrel have no charges to spend', () => {
   }
 });
 
-test('a Merchant and a Joker each use a choice without harm, and healing stops at class health', () => {
+test('both Jokers use a choice each without harm, and healing stops at class health', () => {
   const knight = heroes.find((h) => h.id === 'knight');
-  const [king, joker] = ['merchant', 'joker'].map((t) => adventurePool(knight).find((c) => c.type === t));
+  const jokers = adventurePool(knight).filter((c) => c.type === 'joker');
   const monster = Rules.pool.find((c) => c.type === 'monster' && c.value === 3);
   const potion = Rules.pool.find((c) => c.type === 'potion' && c.value === 10);
-  const s = Rules.start('knight', [king, joker, monster, potion], knight);
+  const s = Rules.start('knight', [...jokers, monster, potion], knight);
   assert.deepEqual([Rules.play(s, 0).delta, Rules.play(s, 1).delta], [0, 0]);
   assert.deepEqual([s.hp, s.slain, s.taken], [25, 0, 2]);
   assert.equal(Rules.play(s, 2).delta, -3);
@@ -447,8 +447,8 @@ test('Restoration caps healing without using a potion or another room choice', (
 });
 
 test('Enchantment removes the weapon restriction and replay restores both utility spells', () => {
-  // Hand Axe, Lich King, Joker, Red Dragon.
-  const s = Rules.start('5029', undefined, wizard);
+  // Dagger, Hydra, Joker, Red Dragon.
+  const s = Rules.start('47892', undefined, wizard);
   Rules.play(s, 0);
   Rules.play(s, 1, true);
   assert.equal(Rules.canStrike(s, s.hand[3]), false);
@@ -459,7 +459,7 @@ test('Enchantment removes the weapon restriction and replay restores both utilit
   assert.deepEqual([s.charges, s.taken, s.slain], [0, 2, 1]);
   Rules.play(s, 2);
   Rules.castSpell(s, 'restoration');
-  const replayed = Rules.replay(Rules.start('5029', undefined, wizard), [
+  const replayed = Rules.replay(Rules.start('47892', undefined, wizard), [
     { index: 0 }, { index: 1, armed: true }, { spell: 'enchantment' },
     { index: 2 }, { spell: 'restoration' },
   ]);
@@ -469,11 +469,11 @@ test('Enchantment removes the weapon restriction and replay restores both utilit
 });
 
 test('invalid spells cannot change a run or waste a charge', () => {
-  const s = Rules.start('470', undefined, wizard);
+  const s = Rules.start('901', undefined, wizard);
   for (const spell of ['fireball', 'enchantment', 'restoration', 'unknown'])
     assert.equal(Rules.castSpell(s, spell, 0), undefined);
   assert.equal(Rules.castSpell(s, 'fireball', 99), undefined);
-  assert.deepEqual([s.charges, s.taken, Rules.left(s)], [1, 0, 48]);
+  assert.deepEqual([s.charges, s.taken, Rules.left(s)], [1, 0, 46]);
   Rules.castSpell(s, 'fireball', 3);
   assert.equal(Rules.castSpell(s, 'fireball', 3), undefined);
   assert.deepEqual([s.charges, s.taken, s.slain], [0, 1, 1]);
@@ -517,7 +517,7 @@ test('a saved run resumes in the same position, and stale or damaged saves are i
       assert.equal(Save.openRun(), undefined);
     }
 
-    const mage = Save.createRun('470', false, wizard);
+    const mage = Save.createRun('901', false, wizard);
     Rules.castSpell(mage, 'fireball', 3);
     Save.saveRun(mage, { spell: 'fireball', index: 3 });
     same(Save.openRun(), mage);

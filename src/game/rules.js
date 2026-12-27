@@ -136,7 +136,6 @@ function takeCard(s, index, armed, fireball) {
   } else if (c.type === 'joker' && s.hero?.charge) {
     s.charges++;
   }
-  // Merchants only use up a choice until TASK-15.
   const advance = needed(s) === 0;
   if (s.hp === 0) {
     s.done = 'lost';

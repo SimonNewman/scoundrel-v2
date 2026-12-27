@@ -1,7 +1,6 @@
 import { $ } from './dom.js';
 import { sceneFX } from './effects/atmosphere.js';
 import { frames } from './effects/animations.js';
-import { shapes } from './components/Icon.js';
 import bosses from './assets/images/bosses.webp';
 import defeat from './assets/images/defeat.webp';
 import heroes from './assets/images/heroes.webp';
@@ -73,23 +72,9 @@ export function magicArt(name, size = 96) {
   return canvas;
 }
 
-// Merchants still use the crown emblem.
-function emblem(symbol, size = 198) {
-  const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = size;
-  const ctx = canvas.getContext('2d');
-  ctx.fillStyle = '#1c1033';
-  ctx.fillRect(0, 0, size, size);
-  ctx.scale(size / 28, size / 28);
-  ctx.translate(6, 6);
-  ctx.fillStyle = '#ffda89';
-  ctx.fill(new Path2D(shapes[symbol]), 'evenodd');
-  return canvas;
-}
-
 function cardArt(c, sz) {
   if (c.type === 'joker') return magicArt('joker', sz ?? 198);
-  return c.symbol ? emblem(c.symbol, sz) : tile(c.sheet, c.tile, sz);
+  return tile(c.sheet, c.tile, sz);
 }
 
 function backdrop(n) {

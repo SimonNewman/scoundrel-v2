@@ -29,7 +29,6 @@ export function markSpent(s) {
 export function describe(c, state) {
   const v = c.value,
     w = state.weapon;
-  if (c.type === 'merchant') return 'The Merchant has nothing to trade yet. Pass by to use one choice.';
   if (c.type === 'joker') return `Gain <b>${chargeText(state.hero, 1)}</b> for your ${state.hero.name}.`;
   if (c.type === 'weapon')
     return `Equip <b>${c.name}</b> to block ${v} damage${w ? ' and replace ' + w.name : ''}`;

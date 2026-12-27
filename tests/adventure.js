@@ -17,20 +17,22 @@ try {
 
   const pixels = (selector) => page.locator(selector).evaluate((canvas) => canvas.toDataURL());
   let spellArt;
-  // Seed 470 deals Jokers in slots 1 and 3. Only Ranger and Knight still
+  // Seed 901 deals Jokers in slots 1 and 3. Only Ranger and Knight still
   // need to be enabled in the test page until TASK-13 and TASK-14 ship.
   for (const [i, type, start] of [[2, 'tactical', 0], [3, 'shield', 1], [1, 'spell', 1]]) {
     await page.tap('#playGame');
-    await page.fill('#seed', '470');
+    await page.fill('#seed', '901');
     await page.tap('#adventure');
     await page.locator('.tab').nth(i).tap();
     if (i === 1) {
+      assert.match(await page.textContent('.page'), /46 cards including two Jokers/);
       spellArt = await page.locator('.adventure .row canvas').evaluateAll((items) => items.map((c) => c.toDataURL()));
       assert.equal(new Set(spellArt).size, 3);
     } else {
       await page.locator('#playHero').evaluate((button) => { button.disabled = false; });
     }
     await page.tap('#playHero');
+    assert.equal(await page.textContent('#left'), '46');
     const charges = page.locator('#charges');
     assert(await charges.isVisible());
     const initial = await charges.textContent();
@@ -58,7 +60,7 @@ try {
       await page.reload();
       await page.tap('#continue');
       assert.equal(await charges.textContent(), '2 spell charges');
-      assert.equal(await page.textContent('#left'), '45');
+      assert.equal(await page.textContent('#left'), '43');
       // Return to a fresh run so starting the Scoundrel needs no overwrite prompt.
       await page.tap('#pause');
       await page.tap('#restartSeed');
@@ -70,12 +72,11 @@ try {
     await page.tap('#confirm');
   }
 
-  // Finds a seed that opens with a Merchant, then mirrors the page until the run ends.
-  let seed = 0;
-  while (Rules.start(String(seed), undefined, heroes[0]).hand[0].type !== 'merchant') seed++;
-  const model = Rules.start(String(seed), undefined, heroes[0]);
+  // Mirror a complete Scoundrel run using the same seed as the browser.
+  const seed = 'TEST';
+  const model = Rules.start(seed, undefined, heroes[0]);
   await page.tap('#playGame');
-  await page.fill('#seed', String(seed));
+  await page.fill('#seed', seed);
   await page.tap('#adventure');
   assert.deepEqual(await page.locator('.tab').allTextContents(), ['Scoundrel', 'Wizard', 'Ranger', 'Knight']);
   const portraits = new Set();
@@ -88,19 +89,14 @@ try {
   }
   assert.equal(portraits.size, 3);
   await page.locator('.tab').first().tap();
+  assert.match(await page.textContent('.page'), /44 cards/);
+  assert.doesNotMatch(await page.textContent('.page'), /merchant/i);
   await page.tap('#playHero');
   assert.equal(await page.textContent('#life'), '20 / 20');
   assert(await page.isHidden('#charges'));
-  assert.equal(await page.textContent('#room'), 'Room 1 / 16');
-  assert.equal(await page.textContent('#left'), '46');
+  assert.equal(await page.textContent('#room'), 'Room 1 / 15');
+  assert.equal(await page.textContent('#left'), '44');
   assert.match(await page.textContent('#weaponText'), /Bare Hands/);
-  await page.tap('.card[data-index="0"]');
-  assert.equal(await page.textContent('#take'), 'Pass By');
-  await page.tap('#take');
-  Rules.play(model, 0);
-  await page.waitForSelector('#pause:enabled');
-  assert.equal(await page.textContent('#left'), '45');
-  assert.equal(await page.textContent('#life'), '20 / 20');
   while (!model.done) {
     const monster = model.hand.findIndex((c) => c?.type === 'monster');
     const index = monster < 0 ? model.hand.findIndex(Boolean) : monster;
@@ -109,11 +105,11 @@ try {
     Rules.play(model, index);
     await page.waitForSelector(model.done ? '.summary' : '#pause:enabled');
   }
-  assert.match(await page.textContent('.summary'), new RegExp(`Room ${model.room} / 16`));
+  assert.match(await page.textContent('.summary'), new RegExp(`Room ${model.room} / 15`));
   assert.equal(await page.locator('#unlocked').count(), 0);
   assert.deepEqual(await page.evaluate(() => Object.keys(localStorage)), []);
   await page.tap('#replay');
-  assert.equal(await page.textContent('#left'), '46');
+  assert.equal(await page.textContent('#left'), '44');
   await page.tap('#pause');
   await page.tap('#quit');
   await page.tap('#confirm');
@@ -128,10 +124,10 @@ try {
   await page.tap('#quit');
   await page.tap('#confirm');
 
-  // Equip the Hand Axe and defeat the Lich King. The Red Dragon is now
+  // Equip the Dagger and defeat the Hydra. The Red Dragon is now
   // above the weapon limit, and a Joker is available for a second spell.
   await page.tap('#playGame');
-  await page.fill('#seed', '5029');
+  await page.fill('#seed', '47892');
   await page.tap('#adventure');
   await page.locator('.tab').nth(1).tap();
   await page.tap('#playHero');
@@ -165,7 +161,7 @@ try {
   await page.tap('#restoration');
   assert.equal(await page.textContent('#life'), '20 / 20');
   assert.equal(await page.textContent('#charges'), '0 spell charges');
-  assert.equal(await page.textContent('#left'), '45');
+  assert.equal(await page.textContent('#left'), '43');
   assert.deepEqual(errors, []);
   console.log('Adventure browser checks passed');
 } finally {

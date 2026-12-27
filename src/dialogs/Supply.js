@@ -8,7 +8,6 @@ export function previewSupply(state, index, resolve) {
   const action = {
     weapon: 'Equip',
     potion: state.drank ? 'Discard' : 'Drink',
-    merchant: 'Pass By',
     joker: 'Gain Charge',
   }[card.type];
   openPanel(

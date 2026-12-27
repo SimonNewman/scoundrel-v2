@@ -5,11 +5,11 @@ status: Done
 assignee:
   - '@claude'
 created_date: '2026-12-27T15:03:09Z'
-updated_date: '2026-12-27T17:03:59Z'
+updated_date: '2026-12-27T21:16:18Z'
 field_updated_at:
   status: '2026-12-27T17:03:59.197Z'
   assignee: '2026-12-27T16:58:50.165Z'
-  content: '2026-12-27T17:03:59.197Z'
+  content: '2026-12-27T21:16:18.206Z'
 labels: []
 milestone: m-1
 dependencies:
@@ -81,6 +81,19 @@ Adventure needs to support different heroes and deck sizes while preserving the 
 <!-- SECTION:NOTES:BEGIN -->
 Prototype deck is the 44 Classic cards plus two King merchants, with two Jokers for classes that use them: 46 cards for the Scoundrel, 48 for the others. Kings and Jokers only use up a choice until TASK-15 and TASK-11 give them effects. Only the Scoundrel can start; set playable in src/game/heroes.js as TASK-12 to TASK-14 land. Room count is deck size / 3 rounded up. A room cannot be avoided once the deck is empty. Adventure stays out of Classic statistics and achievements until TASK-23. Access is open to everyone, with no purchase gate until TASK-26. At the user's request, added Wizard, Ranger and Knight portraits (heroes.webp, drawn in code) and reused the Scoundrel portrait. Merchant and Joker cards still use a plain icon. How to Play still describes the 44-card game. The title menu was rearranged, which also fixed its overflow at 568 x 320.
 <!-- SECTION:NOTES:END -->
+
+## Comments
+
+<!-- COMMENTS:BEGIN -->
+author: @codex
+created: 2026-12-27T21:16:18Z
+
+---
+
+TASK-43 supersedes the original prototype deck counts. Scoundrel now uses 44 cards. Each charge class uses 46, including two Jokers. Both red Kings are deferred.
+
+---
+<!-- COMMENTS:END -->
 
 ## Final Summary
 

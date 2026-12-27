@@ -23,7 +23,7 @@ export function showAdventure(play, hero = heroes[0]) {
       ${hero.abilities.map(([symbol, name, text]) => `<div class="row">${hero.id === 'wizard' ? '' : icon(symbol)}<div><h3>${name}</h3><p>${text}</p></div></div>`).join('')}
       <p class="details">${
         hero.playable
-          ? `Early prototype: ${adventurePool(hero).length} cards, including two Merchants who have nothing to trade yet.`
+          ? `Adventure prototype · ${adventurePool(hero).length} cards${hero.charge ? ' including two Jokers' : ''}`
           : 'Not playable yet. These abilities are still being built.'
       }</p>
     </div>
