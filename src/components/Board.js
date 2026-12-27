@@ -33,19 +33,21 @@ export function updateBoard(s, busy) {
   const remaining = Rules.left(s),
     n = Rules.needed(s);
   $('left').textContent = remaining;
-  $('countLabel').textContent = s.practiceMoves ? 'left · Practice' : s.daily ? 'left · Daily' : remaining === 1 ? 'Card Left' : 'Cards Left';
+  $('countLabel').textContent = s.practiceMoves ? 'left · Practice' : s.daily ? 'left · Daily' : s.hero ? 'left · Adventure' : remaining === 1 ? 'Card Left' : 'Cards Left';
   $('count').title = `${s.deck.length} in the deck + ${remaining - s.deck.length} face up`;
-  $('room').innerHTML = `Room ${s.room} <span>/ 15</span>`;
+  $('room').innerHTML = `Room ${s.room} <span>/ ${s.rooms}</span>`;
   $('track').innerHTML = Array.from(
-    { length: 15 },
+    { length: s.rooms },
     (_, i) => `<i class="${i + 1 === s.room ? 'current' : i < s.room ? 'complete' : ''}"></i>`,
   ).join('');
   $('prompt').textContent = s.done
     ? ''
-    : s.room === 15
-      ? n === 2
-        ? 'Face both cards'
-        : 'Face the last card'
+    : s.room === s.rooms
+      ? n === 1
+        ? 'Face the last card'
+        : n === 2
+          ? 'Face both cards'
+          : `Face the last ${n} cards`
       : `Choose ${n} ${s.taken ? 'more ' : ''}card${n === 1 ? '' : 's'}`;
 
   updateHUD(s, busy);
@@ -109,14 +111,17 @@ export function animatePlay(index, event, lost) {
   const slot = $('hand').children[index],
     b = slot.firstChild,
     box = slot.getBoundingClientRect();
-  const type = waste ? 'waste' : c.type;
+  const pass = c.type === 'merchant' || c.type === 'joker';
+  const type = waste || pass ? 'waste' : c.type;
   const message =
     type === 'potion'
       ? delta
         ? '+' + delta + ' HP'
         : 'Full health'
       : type === 'waste'
-        ? 'Discarded'
+        ? pass
+          ? 'Passed by'
+          : 'Discarded'
         : type === 'weapon'
           ? 'Equipped'
           : lost

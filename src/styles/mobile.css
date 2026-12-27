@@ -334,6 +334,19 @@
     max-width: 100%;
   }
 }
+@media (orientation: landscape) and (max-height: 360px) {
+  /* Five rows have to fit between the sound buttons and the credit. */
+  .options, .home-links {
+    gap: 4px;
+  }
+  .options {
+    top: 54%;
+  }
+  .options .btn, .seed-entry {
+    height: 44px;
+    min-height: 44px;
+  }
+}
 @media (max-height: 300px), (max-width: 500px) and (max-height: 500px) {
   #brand, #credit {
     display: none;

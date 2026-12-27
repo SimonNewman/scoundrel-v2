@@ -23,6 +23,8 @@ let state,
   view,
   busy = false;
 const isBusy = () => busy;
+// Practice and Adventure stay out of Classic records.
+const isScored = () => !state.practiceMoves && !state.hero;
 const actions = { start, daily, home, menu, pick, undo, isBusy };
 
 export function initGame(main) {
@@ -54,8 +56,8 @@ function home() {
   animateHome();
 }
 
-function start(seed = '', practice = !!state?.practiceMoves) {
-  state = practice ? Rules.practice(seed) : Rules.start(seed);
+function start(seed = '', practice = !!state?.practiceMoves, hero = state?.hero) {
+  state = practice ? Rules.practice(seed) : Rules.start(seed, undefined, hero);
   show('play');
   music('play');
   deal(state, actions);
@@ -143,7 +145,7 @@ async function avoid() {
 }
 
 function unlock(event) {
-  if (!state.practiceMoves) (state.unlocked ??= []).push(...award(state, event));
+  if (isScored()) (state.unlocked ??= []).push(...award(state, event));
 }
 
 function pick(index, touch = false) {
@@ -163,7 +165,7 @@ async function resolve(index, armed) {
   unlock(event);
   // Save before the animations so closing the page cannot lose the result.
   if (state.daily) saveMove(state, { index, armed });
-  const unsaved = state.done && !state.practiceMoves && !recordRun(state);
+  const unsaved = state.done && isScored() && !recordRun(state);
   closePanel();
   setBusy(true);
   const highlightReward = animatePlay(index, event, state.done === 'lost');

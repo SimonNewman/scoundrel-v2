@@ -12,7 +12,7 @@ Use Node.js 22.12 or later in the Node 22 series and npm. From this folder, run 
 | --- | --- |
 | `npm run build` | Regenerate the standalone game with all scripts, styles, artwork, font and font licence embedded |
 | `npm test` | Run the rules tests with Node |
-| `npm run test:e2e` | Build and play through the offline file in headless Chromium, including the Daily Dungeon |
+| `npm run test:e2e` | Build and play through the offline file in headless Chromium, including the Daily Dungeon and Adventure |
 
 Building needs `ffmpeg` on the PATH (`brew install ffmpeg`): the music in `src/assets/music/` is compressed to 64 kbps and cached in `node_modules/.cache/music/`, so only the first build is slow. Sound effects in `src/assets/sound/<event>/` are embedded as they are, and one file per folder is picked at random; the event-to-folder and screen-to-track mappings are at the top of `src/effects/audio.js`.
 
@@ -21,11 +21,11 @@ For browser tests, run `npx playwright-core install chromium` once or set `CHROM
 ## Where to edit
 
 - `index.html` contains the page shell. `src/main.js` loads styles and assets and starts the game.
-- `src/game/deck.js` defines the cards and seeded shuffle. Keep the card order and seed streams stable for existing replays.
+- `src/game/deck.js` defines the cards and seeded shuffle, plus the extra Adventure cards. `src/game/heroes.js` describes the Adventure classes. Keep the card order and seed streams stable for existing replays.
 - `src/game/rules.js` handles game state, combat, room progression and scoring. It runs without a browser.
 - `src/game/stats.js` saves Classic totals in the browser's local storage. `src/game/achievements.js` defines and saves Classic achievements. `src/game/daily.js` handles the Daily Dungeon. Keep its seed format and first day stable so everyone shares the same dungeon.
 - `src/game/controller.js` coordinates input, screens and turn timing. Components receive state and action callbacks.
-- `src/components/` contains the screens, board, individual cards, HUD, navigation, icons and seed controls. `src/dialogs/` contains combat, guide, statistics, achievements, Daily and menu content plus the shared dialog.
+- `src/components/` contains the screens, board, individual cards, HUD, navigation, icons and seed controls. `src/dialogs/` contains combat, guide, statistics, achievements, Daily, Adventure and menu content plus the shared dialog.
 - `src/styles/` groups CSS by component. The root font size scales with the viewport. At 1600 × 900, one rem equals one pixel.
 - `src/effects/` contains canvas lighting and particles, motion helpers and synthesised sound effects.
 
@@ -41,6 +41,7 @@ Replace a background in `src/assets/images/` by keeping its filename and dimensi
 | `victory.webp`, `defeat.webp` | 966 × 531 each | Result backgrounds |
 | `minions.webp`, `bosses.webp` | 1254 × 1254 | 4 × 4 monster grids |
 | `weapons.webp`, `potions.webp` | 1254 × 1254 | 3 × 3 grids with custom row offsets for potions |
+| `heroes.webp` | 1254 × 1254 | 2 × 2 grid of Wizard, Ranger and Knight portraits, with one spare cell |
 | `icons.webp` | 1254 × 1254 | 2 × 2 grid for character, bare hands and deck artwork |
 
 Use seeds `2`, `5`, `10`, `1` and `8` to preview backgrounds 1 through 5 respectively in the opening room. Torch positions for each background are in `src/effects/atmosphere.js`.

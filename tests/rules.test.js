@@ -2,6 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as Rules from '../src/game/rules.js';
 import { readStats, recordRun } from '../src/game/stats.js';
+import { heroes } from '../src/game/heroes.js';
+import { adventurePool } from '../src/game/deck.js';
 import * as Daily from '../src/game/daily.js';
 import { achievements, award, readUnlocked } from '../src/game/achievements.js';
 
@@ -313,4 +315,55 @@ test('Daily streaks cross months and appear in the shared summary', () => {
   } finally {
     delete globalThis.localStorage;
   }
+});
+
+test('every deck size plays to exhaustion in four-card rooms', () => {
+  const weapon = Rules.pool.find((c) => c.type === 'weapon');
+  for (const [size, rooms, last] of [[44, 15, 2], [46, 16, 1], [48, 16, 3], [52, 18, 1], [54, 18, 3]]) {
+    const s = Rules.start('size', Array(size).fill(weapon));
+    assert.equal(s.rooms, rooms);
+    let played = 0;
+    while (!s.done) {
+      const cards = Rules.left(s);
+      assert.equal(s.hand.length, Math.min(4, cards));
+      assert.equal(Rules.needed(s), s.room === rooms ? last : 3);
+      // Avoiding with an empty deck would only deal the same cards again.
+      assert.equal(Rules.canAvoid(s), cards > 4);
+      for (const room = s.room; s.room === room && !s.done; played++)
+        Rules.play(s, s.hand.findIndex(Boolean));
+    }
+    assert.deepEqual([s.done, played, s.room], ['won', size, rooms]);
+  }
+});
+
+test('Adventure decks depend on the class and leave Classic deals alone', () => {
+  const count = (s, type) => [...s.hand, ...s.deck].filter((c) => c.type === type).length;
+  for (const hero of heroes) {
+    const s = Rules.start('TEST', undefined, hero);
+    const scoundrel = hero.id === 'scoundrel';
+    assert.equal(s.hp, hero.id === 'knight' ? 25 : 20);
+    assert.deepEqual([s.weapon, s.kills], [null, []]);
+    assert.equal(count(s, 'joker'), scoundrel ? 0 : 2);
+    assert.equal(count(s, 'merchant'), 2);
+    assert.equal(count(s, 'monster'), 26);
+    assert.equal(Rules.left(s), scoundrel ? 46 : 48);
+    assert.equal(new Set(adventurePool(hero).map((c) => c.id)).size, Rules.left(s));
+    assert.deepEqual(s.deck, Rules.start(' test ', undefined, hero).deck);
+  }
+  const classic = Rules.start('TEST');
+  assert.equal(classic.hero, undefined);
+  assert.equal(count(classic, 'merchant') + count(classic, 'joker'), 0);
+});
+
+test('passing a special card uses a choice without harm, and healing stops at class health', () => {
+  const knight = heroes.find((h) => h.id === 'knight');
+  const [king, joker] = ['merchant', 'joker'].map((t) => adventurePool(knight).find((c) => c.type === t));
+  const monster = Rules.pool.find((c) => c.type === 'monster' && c.value === 3);
+  const potion = Rules.pool.find((c) => c.type === 'potion' && c.value === 10);
+  const s = Rules.start('knight', [king, joker, monster, potion], knight);
+  assert.deepEqual([Rules.play(s, 0).delta, Rules.play(s, 1).delta], [0, 0]);
+  assert.deepEqual([s.hp, s.slain, s.taken], [25, 0, 2]);
+  assert.equal(Rules.play(s, 2).delta, -3);
+  assert.equal(Rules.play(s, 0).delta, 3);
+  assert.deepEqual([s.done, s.hp, s.score], ['won', 25, 35]);
 });

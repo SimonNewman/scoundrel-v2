@@ -1,12 +1,13 @@
 /* Scoundrel • rules adapted from Zach Gage & Kurt Bieg, v1.0 */
-import { pool, randomSeed, stream, shuffle } from './deck.js';
+import { pool, adventurePool, randomSeed, stream, shuffle } from './deck.js';
 
 const left = (s) => s.deck.length + s.hand.filter(Boolean).length;
-const canAvoid = (s) => !s.done && !s.avoided && !s.taken && s.hand.length === 4;
+const canAvoid = (s) => !s.done && !s.avoided && !s.taken && s.hand.length === 4 && s.deck.length > 0;
 const canStrike = (s, c) => !!s.weapon && (!s.kills.length || s.kills.at(-1).value >= c.value);
 const hpLoss = (s, monster, armed = false) =>
   Math.min(s.hp, Math.max(0, monster.value - (armed ? s.weapon.value : 0)));
-const needed = (s) => (s.room === 15 ? 2 - s.taken : 3 - s.taken);
+// Take three cards per room, or every card once fewer remain.
+const needed = (s) => Math.min(3 - s.taken, s.hand.filter(Boolean).length);
 function fill(s, held) {
   s.hand = s.hand.map((c) => c || s.deck.shift()).filter(Boolean);
   s.taken = 0;
@@ -16,22 +17,30 @@ function fill(s, held) {
   s.held = held?.id ?? -1;
 }
 
-function start(seed = '', deck) {
+// Pass a hero from heroes.js for Adventure, or none for Classic.
+function start(seed = '', deck, hero) {
   seed = String(seed).trim() || randomSeed();
   const key = seed.normalize('NFC').toLowerCase();
-  deck ??= shuffle([...pool], stream('deal/' + key));
+  deck ??= hero
+    ? shuffle(adventurePool(hero), stream('adventure/' + key))
+    : shuffle([...pool], stream('deal/' + key));
+  const maxHp = hero?.hp ?? 20;
   const s = {
     seed,
     nextScene: stream('rooms/' + key),
     deck,
     hand: [null, null, null, null],
-    hp: 20,
+    hero,
+    hp: maxHp,
+    maxHp,
     weapon: null,
     kills: [],
     slain: 0,
     avoided: false,
     avoids: 0,
     room: 1,
+    // Each room but the last uses three cards.
+    rooms: Math.ceil(deck.length / 3),
     done: null,
     score: 0,
     bonus: 0,
@@ -85,13 +94,14 @@ function play(s, index, armed = false) {
     s.weapon = c;
     s.kills = [];
   } else if (c.type === 'potion') {
-    if (!waste) s.hp = Math.min(20, s.hp + c.value);
+    if (!waste) s.hp = Math.min(s.maxHp, s.hp + c.value);
     s.drank = true;
-  } else {
+  } else if (c.type === 'monster') {
     s.hp -= hpLoss(s, c, armed);
     if (armed) s.kills.push(c);
     if (s.hp > 0) s.slain++;
   }
+  // Merchants and Jokers only use up a choice until TASK-15 and TASK-11 give them effects.
   const advance = needed(s) === 0;
   if (s.hp === 0) {
     s.done = 'lost';
@@ -102,7 +112,7 @@ function play(s, index, armed = false) {
     if (!s.practiceMoves) s.score = 0 - s.penalty;
   } else if (left(s) === 0) {
     s.done = 'won';
-    if (c.type === 'potion' && s.hp === 20) s.bonus = c.value;
+    if (c.type === 'potion' && s.hp === s.maxHp) s.bonus = c.value;
     if (!s.practiceMoves) s.score = s.hp + s.bonus;
   } else if (advance) {
     s.room++;

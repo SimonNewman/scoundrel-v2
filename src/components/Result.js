@@ -23,7 +23,7 @@ export function renderResult(state, actions) {
             <div><dt>Health remaining</dt><dd>${state.hp}</dd></div>
             <div><dt>${adjustment[0]}</dt><dd>${adjustment[1]}</dd></div>
           </dl>`}
-      <p>Room ${state.room} / 15 &nbsp; · &nbsp; ${state.slain} monster${state.slain === 1 ? '' : 's'} slain</p>
+      <p>Room ${state.room} / ${state.rooms} &nbsp; · &nbsp; ${state.slain} monster${state.slain === 1 ? '' : 's'} slain</p>
       ${fresh.length ? `<button class="link" id="unlocked">${fresh.length} new achievement${fresh.length === 1 ? '' : 's'}</button>` : ''}
       <button class="seed-copy" id="endSeed"></button>
     </div>

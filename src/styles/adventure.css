@@ -1,0 +1,29 @@
+.adventure .details {
+  text-align: center;
+}
+.adventure .btn:disabled {
+  filter: saturate(0.25) brightness(0.68);
+}
+.card:is(.merchant, .joker) {
+  --tint: #ffda89;
+  --dark: #35204f;
+  --light: #a673e0;
+  --solid: #5b3391;
+  --border: #d9a45c;
+  --glow: #b36bff;
+}
+.hero-card {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 14rem 30rem;
+}
+.hero-card canvas {
+  width: max(96px, 148rem);
+  height: max(96px, 148rem);
+  box-shadow: 0 0 0 3rem var(--gold);
+}
+.hero-card .tally {
+  flex: 1 1 260px;
+}

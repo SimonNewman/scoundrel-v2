@@ -1,6 +1,7 @@
 import { $, q } from '../dom.js';
 import * as Rules from '../game/rules.js';
 import { icon } from './Icon.js';
+import { heroes } from '../game/heroes.js';
 import { cardArt, tile } from '../artwork.js';
 import { activeHint, clearHint } from './Card.js';
 
@@ -24,7 +25,6 @@ export function mountHUD(avoid, undo) {
       </div>
     </div>`,
   );
-  $('hero').append(tile('icons', 0));
   $('avoid').onclick = avoid;
   $('undo').onclick = undo;
   $('avoidArea').onpointerenter = $('avoid').onfocus = showAvoidHint;
@@ -39,9 +39,10 @@ export function showAvoidHint() {
 }
 
 export function updateHUD(s, busy) {
-  $('life').innerHTML = `${s.hp} <span>/ 20</span>`;
+  $('hero').replaceChildren(cardArt(s.hero ?? heroes[0], 96));
+  $('life').innerHTML = `${s.hp} <span>/ ${s.maxHp}</span>`;
   $('bar').innerHTML = Array.from(
-    { length: 20 },
+    { length: s.maxHp },
     (_, i) => `<i class="${i < s.hp ? (s.hp < 6 ? 'filled low' : 'filled') : ''}"></i>`,
   ).join('');
   const w = s.weapon,
@@ -60,9 +61,11 @@ export function updateHUD(s, busy) {
   $('avoid').setAttribute('aria-disabled', String($('avoid').disabled));
   $('avoid').ariaDescription = canAvoid
     ? 'Send all four cards to the bottom of the deck'
-    : s.room === 15
-      ? 'You must face the final two cards'
+    : s.room === s.rooms
+      ? 'You must face the final cards'
       : s.taken
         ? 'Avoid a room before taking a card'
-        : 'You cannot avoid two rooms in a row';
+        : !s.deck.length
+          ? 'The deck is empty, so there is no other room to draw'
+          : 'You cannot avoid two rooms in a row';
 }

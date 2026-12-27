@@ -23,14 +23,16 @@ export function markSpent(s) {
 export function describe(c, state) {
   const v = c.value,
     w = state.weapon;
+  if (c.type === 'merchant') return 'The Merchant has nothing to trade yet. Pass by to use one choice.';
+  if (c.type === 'joker') return 'Jokers have no power yet. Pass by to use one choice.';
   if (c.type === 'weapon')
     return `Equip <b>${c.name}</b> to block ${v} damage${w ? ' and replace ' + w.name : ''}`;
   if (c.type === 'potion')
     return state.drank
       ? 'Potion already used this room. Discard without healing.'
-      : state.hp === 20
+      : state.hp === state.maxHp
         ? 'Health is full. Drinking this uses your potion for the room.'
-        : `Drink to restore <b>${Math.min(20 - state.hp, v)} health</b>`;
+        : `Drink to restore <b>${Math.min(state.maxHp - state.hp, v)} health</b>`;
   function cost(armed) {
     const loss = Rules.hpLoss(state, c, armed);
     return `${loss} health${loss === state.hp ? ' (lethal)' : ''}`;
@@ -44,14 +46,14 @@ export function describe(c, state) {
 
 export function makeCard(c, i, state, { pick, isBusy }) {
   const b = document.createElement('button');
-  const strength = (c.value - 2) / (c.type === 'monster' ? 12 : 8);
-  const rare = strength >= 0.7;
+  const strength = Math.max(0, (c.value - 2) / (c.type === 'monster' ? 12 : 8));
+  const rare = strength >= 0.7 || !!c.rank;
   b.className = `card ${c.type}${rare ? ' rare' : ''}`;
   b.style.cssText = `--radius:${2 + strength * strength * 18}rem;--halo:color-mix(in srgb,var(--glow) ${Math.round(15 + strength * 70)}%,transparent)`;
   b.dataset.index = i;
-  b.setAttribute('aria-label', c.name + ', ' + c.type + ' ' + c.value);
-  b.innerHTML = `<div class="face"><div class="placard"><span class="cardname">${c.name}</span><span class="kind">${icon(c.type)}${c.type}</span></div></div>
-   <span class="banner"><b>${c.value}</b></span><i class="trim"></i><i class="trim bl"></i><i class="trim br"></i>
+  b.setAttribute('aria-label', c.name + ', ' + (c.kind ?? c.type + ' ' + c.value));
+  b.innerHTML = `<div class="face"><div class="placard"><span class="cardname">${c.name}</span><span class="kind">${icon(c.symbol ?? c.type)}${c.kind ?? c.type}</span></div></div>
+   <span class="banner"><b>${c.rank ?? c.value}</b></span><i class="trim"></i><i class="trim bl"></i><i class="trim br"></i>
    <i class="reflect"></i>`;
   const art = cardArt(c);
   art.className = 'art';

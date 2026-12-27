@@ -1,8 +1,10 @@
 import { $ } from './dom.js';
 import { sceneFX } from './effects/atmosphere.js';
 import { frames } from './effects/animations.js';
+import { shapes } from './components/Icon.js';
 import bosses from './assets/images/bosses.webp';
 import defeat from './assets/images/defeat.webp';
+import heroes from './assets/images/heroes.webp';
 import icons from './assets/images/icons.webp';
 import intro from './assets/images/intro.webp';
 import logo from './assets/images/logo.webp';
@@ -19,6 +21,7 @@ import weapons from './assets/images/weapons.webp';
 const backgrounds = [room1, room2, room3, room4, room5, victory, defeat, intro].map(loadImage);
 const sheets = {
   bosses: loadImage(bosses),
+  heroes: loadImage(heroes),
   icons: loadImage(icons),
   minions: loadImage(minions),
   potions: loadImage(potions),
@@ -46,7 +49,7 @@ function crop(sheet, x, y, w, h, size) {
 }
 
 function tile(sheet, k, sz) {
-  const n = sheet === 'icons' ? 2 : sheet === 'weapons' || sheet === 'potions' ? 3 : 4;
+  const n = sheet === 'icons' || sheet === 'heroes' ? 2 : sheet === 'weapons' || sheet === 'potions' ? 3 : 4;
   const step = 1254 / n;
   const row = Math.floor(k / n);
   const start =
@@ -59,8 +62,22 @@ function tile(sheet, k, sz) {
   return crop(sheet, x + 4, y + 4, w, h, d);
 }
 
+// shortcut: Adventure extras use an interface icon, replace when they have illustrations.
+function emblem(symbol, size = 198) {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#1c1033';
+  ctx.fillRect(0, 0, size, size);
+  ctx.scale(size / 28, size / 28);
+  ctx.translate(6, 6);
+  ctx.fillStyle = '#ffda89';
+  ctx.fill(new Path2D(shapes[symbol]), 'evenodd');
+  return canvas;
+}
+
 function cardArt(c, sz) {
-  return tile(c.sheet, c.tile, sz);
+  return c.symbol ? emblem(c.symbol, sz) : tile(c.sheet, c.tile, sz);
 }
 
 function backdrop(n) {

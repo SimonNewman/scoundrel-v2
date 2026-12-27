@@ -1,0 +1,41 @@
+import { $, q } from '../dom.js';
+import { cardArt } from '../artwork.js';
+import { openPanel } from './Dialog.js';
+import { icon } from '../components/Icon.js';
+import { heroes } from '../game/heroes.js';
+import { adventurePool } from '../game/deck.js';
+
+export function showAdventure(play, hero = heroes[0]) {
+  const facts = [
+    ['Difficulty', `${hero.difficulty} (provisional)`],
+    ['Health', hero.hp],
+    ['Starts with', hero.starts],
+    ['Each Joker', hero.joker],
+  ];
+  openPanel(
+    'Adventure',
+    `<div class="tabs">${heroes
+      .map((h) => `<button class="tab ${h === hero ? 'selected' : ''}" aria-pressed="${h === hero}">${h.name}</button>`)
+      .join('')}</div>
+    <div class="page">
+      <p class="details">“${hero.motto}”<br><b>${hero.style}</b></p>
+      <div class="hero-card"><dl class="tally">${facts.map(([name, value]) => `<div><dt>${name}</dt><dd>${value}</dd></div>`).join('')}</dl></div>
+      ${hero.abilities.map(([symbol, name, text]) => `<div class="row">${icon(symbol)}<div><h3>${name}</h3><p>${text}</p></div></div>`).join('')}
+      <p class="details">${
+        hero.playable
+          ? `Early prototype: ${adventurePool(hero).length} cards, including two Merchants who have nothing to trade yet.`
+          : 'Not playable yet. These abilities are still being built.'
+      }</p>
+    </div>
+    <button id="playHero" class="btn ruby" ${hero.playable ? '' : 'disabled'}>${hero.playable ? 'Play ' + hero.name : 'Coming Later'}</button>`,
+    'guide adventure',
+  );
+  q('.hero-card').prepend(cardArt(hero, 198));
+  document.querySelectorAll('.tab').forEach((tab, i) => {
+    tab.onclick = () => {
+      showAdventure(play, heroes[i]);
+      document.querySelectorAll('.tab')[i].focus();
+    };
+  });
+  $('playHero').onclick = () => play(hero);
+}

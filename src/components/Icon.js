@@ -1,4 +1,4 @@
-const shapes = {
+export const shapes = {
   dice: 'M2 1h12v1h1v12h-1v1H2v-1H1V2h1ZM3 3v3h3V3Zm7 0v3h3V3ZM7 7v2h2V7Zm-4 3v3h3v-3Zm7 0v3h3v-3Z',
   copy: 'M1 1h10v3H9V3H3v6h1v2H1ZM5 5h10v10H5Zm2 2v6h6V7Z',
   replay:

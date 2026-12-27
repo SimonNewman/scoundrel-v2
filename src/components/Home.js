@@ -4,6 +4,7 @@ import { sound } from '../effects/audio.js';
 import { guide } from '../dialogs/Guide.js';
 import { statistics } from '../dialogs/Statistics.js';
 import { showAchievements } from '../dialogs/Achievements.js';
+import { showAdventure } from '../dialogs/Adventure.js';
 import { frames } from '../effects/animations.js';
 import { randomSeed } from '../game/deck.js';
 import { logo } from '../artwork.js';
@@ -19,11 +20,12 @@ export function mountHome(main, start, daily) {
     <form class="options" id="newRun" autocomplete="off">
       <button id="start" type="submit" class="btn ruby">${icon('play')}New Game</button>
       <div class="home-links">
+        <button id="adventure" type="button" class="btn">Adventure</button>
         <button id="daily" type="button" class="btn">Daily Dungeon</button>
         <button id="practice" type="submit" class="btn">Practice</button>
+        <button id="learn" type="button" class="btn">How to Play</button>
       </div>
       <div class="home-links records">
-        <button id="learn" type="button" class="link">How to Play</button>
         <button id="stats" type="button" class="link">Statistics</button>
         <button id="trophies" type="button" class="link">Achievements</button>
       </div>
@@ -59,6 +61,11 @@ export function mountHome(main, start, daily) {
   };
 
   $('learn').onclick = () => guide();
+  $('adventure').onclick = () =>
+    showAdventure((hero) => {
+      start($('seed').value, false, hero);
+      $('seed').value = '';
+    });
   $('daily').onclick = daily;
   $('stats').onclick = statistics;
   $('trophies').onclick = () => showAchievements();

@@ -5,7 +5,8 @@ import { openPanel, closePanel } from './Dialog.js';
 
 export function previewSupply(state, index, resolve) {
   const card = state.hand[index];
-  const action = card.type === 'weapon' ? 'Equip' : state.drank ? 'Discard' : 'Drink';
+  const action =
+    card.type === 'weapon' ? 'Equip' : card.type !== 'potion' ? 'Pass By' : state.drank ? 'Discard' : 'Drink';
   openPanel(
     card.name,
     `<p class="details">${describe(card, state)}</p>
