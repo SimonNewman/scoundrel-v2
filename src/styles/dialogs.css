@@ -135,11 +135,41 @@ dialog[open] .window {
   padding: 4rem;
   color: #fff0c2;
 }
-#guideClose {
-  margin-top: 9rem;
-  width: 235rem;
+.guide-actions {
+  display: flex;
+  width: 100%;
+  justify-content: center;
+  gap: 14rem;
+}
+.guide-actions .btn, .guide-actions .btn + .btn {
+  margin: 0;
+  width: 45%;
   height: 64rem;
   font-size: 33rem;
+}
+.lesson-hand {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: 100%;
+  gap: 12rem;
+}
+.lesson-hand .choose {
+  flex-direction: column;
+  gap: 6rem;
+  text-align: center;
+  padding: 9rem;
+}
+.lesson-hand .choose:enabled {
+  background: var(--gold);
+}
+#lessonAvoid:disabled {
+  filter: saturate(0.25) brightness(0.68);
+}
+.lesson-hand small {
+  text-transform: capitalize;
+}
+.lesson .details {
+  min-height: 3.5em;
 }
 .details {
   color: var(--ash);

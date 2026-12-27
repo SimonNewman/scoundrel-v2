@@ -69,6 +69,12 @@ try {
     assert.equal(await track(), 'Goodhaven');
   }
   await click('#learn');
+  await page.focus('#tutorial');
+  await press('Enter');
+  await press('Tab');
+  await press('Enter');
+  assert.match(await page.textContent('#instruction'), /Husk/);
+  await click('#lessonBack');
   await click('.tab:last-child');
   await click('#guideClose');
   await start('TEST');
@@ -275,6 +281,32 @@ try {
   }
   await take('#armed');
   assert.equal(await phone.textContent('#life'), '16 / 20');
+  await tap('#guide');
+  await tap('#tutorial');
+  const lessonCard = () => tap('.lesson-hand button:enabled');
+  await lessonCard();
+  await lessonCard();
+  await tap('#bare');
+  assert.match(await phone.textContent('#instruction'), /again/);
+  await lessonCard();
+  await tap('#armed');
+  assert.match(await phone.textContent('.lesson strong'), /18 HP/);
+  await lessonCard();
+  assert.match(await phone.textContent('.lesson strong'), /Room 2 · 20 HP/);
+  assert.match(await phone.textContent('.lesson-hand'), /Fire WardenHeld/);
+  await tap('#lessonAvoid');
+  await lessonCard();
+  assert(await phone.isDisabled('#armed'));
+  await tap('#cancelFight');
+  await lessonCard();
+  await tap('#bare');
+  assert.match(await phone.textContent('#panel'), /7 HP.*unscored/);
+  await tap('#repeatLesson');
+  assert.match(await phone.textContent('.lesson strong'), /Room 1 · 20 HP/);
+  await tap('#lessonBack');
+  await tap('#guideClose');
+  assert.equal(await phone.textContent('#life'), '16 / 20');
+  assert.deepEqual(await phone.locator('.cardname').allTextContents(), ['Storm Axe', 'Ambrosia']);
   await tap('#pause');
   assert.equal(await phone.textContent('#menuSeed b'), 'BATTLE');
   assert.deepEqual(errors, []);

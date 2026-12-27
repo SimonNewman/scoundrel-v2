@@ -3,7 +3,7 @@ import * as Rules from '../game/rules.js';
 import { openPanel, closePanel } from './Dialog.js';
 import { cardArt, tile } from '../artwork.js';
 
-export function fight(state, index, resolve) {
+export function fight(state, index, resolve, cancel = closePanel) {
   const c = state.hand[index];
   const w = state.weapon,
     can = Rules.canStrike(state, c);
@@ -35,5 +35,5 @@ export function fight(state, index, resolve) {
   }
   $('bare').prepend(tile('icons', 1));
   $('bare').onclick = () => resolve(index, false);
-  $('cancelFight').onclick = closePanel;
+  $('cancelFight').onclick = cancel;
 }

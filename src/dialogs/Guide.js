@@ -1,6 +1,7 @@
 import { $ } from '../dom.js';
 import { openPanel, closePanel } from './Dialog.js';
 import { icon } from '../components/Icon.js';
+import { tutorial } from './Tutorial.js';
 
 export function guide(page = 0, back) {
   const chapters = ['The Dungeon', 'Scoring', 'Controls'];
@@ -87,9 +88,11 @@ export function guide(page = 0, back) {
   openPanel(
     'How to Play',
     `<div class="tabs">${tabs}</div><div class="page">${rows}</div>
-    <button class="btn" id="guideClose">${back ? 'Back' : 'Got It'}</button>`,
+    <div class="guide-actions"><button class="btn ruby" id="tutorial">Try Tutorial</button>
+    <button class="btn" id="guideClose">${back ? 'Back' : 'Got It'}</button></div>`,
     'guide',
   );
   document.querySelectorAll('.tab').forEach((el, i) => (el.onclick = () => guide(i, back)));
   $('guideClose').onclick = back ?? closePanel;
+  $('tutorial').onclick = () => tutorial(() => guide(page, back));
 }
