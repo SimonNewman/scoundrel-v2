@@ -6,7 +6,7 @@ import { createRun, openRun, saveRun, isCurrentRun, runName } from './save.js';
 import { $ } from '../dom.js';
 import { backdrop } from '../artwork.js';
 import { sound, music } from '../effects/audio.js';
-import { sleep } from '../effects/animations.js';
+import { sleep, floatText } from '../effects/animations.js';
 import { mountHome, updateHome, animateHome } from '../components/Home.js';
 import { mountNavigation } from '../components/Navigation.js';
 import { mountBoard, deal, updateBoard, animatePlay, animateAvoid } from '../components/Board.js';
@@ -17,6 +17,7 @@ import { closePanel } from '../dialogs/Dialog.js';
 import { guide } from '../dialogs/Guide.js';
 import { showMenu, confirm } from '../dialogs/Menu.js';
 import { showDaily } from '../dialogs/Daily.js';
+import { showSpells } from '../dialogs/Spells.js';
 import { fight } from '../dialogs/Combat.js';
 import { previewSupply } from '../dialogs/Supply.js';
 
@@ -31,7 +32,7 @@ const actions = { start, daily, home, menu, pick, undo, isBusy };
 export function initGame(main) {
   mountNavigation(main, menu);
   mountHome(main, { start, resume, daily: () => showDaily(actions) });
-  mountBoard(main, avoid, undo);
+  mountBoard(main, avoid, undo, spells);
   main.insertAdjacentHTML('beforeend', '<section id="result" hidden></section>');
   document.addEventListener('keydown', handleKey);
   home();
@@ -145,6 +146,7 @@ function handleKey(e) {
   }
   if (/^[1-4]$/.test(key)) pick(Number(key) - 1);
   if (key === 'a') avoid();
+  if (key === 's') spells();
 }
 
 function setBusy(locked) {
@@ -177,25 +179,42 @@ function unlock(event) {
   if (isScored()) (state.unlocked ??= []).push(...award(state, event));
 }
 
+function spells() {
+  if (busy || $('panel').open || state?.hero?.id !== 'wizard' || state.done) return;
+  clearHint();
+  showSpells(state, (spell) => resolve(undefined, false, spell));
+}
+
 function pick(index, touch = false) {
   if (busy || state.done || !state.hand[index] || $('panel').open) return;
   const card = state.hand[index];
   if (touch) clearHint();
-  if (card.type === 'monster' && (touch || state.weapon || card.value >= state.hp))
+  if (
+    card.type === 'monster' &&
+    (touch || state.weapon || card.value >= state.hp || Rules.canCast(state, 'fireball', index))
+  )
     fight(state, index, resolve);
   else if (touch) previewSupply(state, index, resolve);
   else resolve(index, false);
 }
 
-async function resolve(index, armed) {
+async function resolve(index, armed, spell) {
   if (busy || leaveIfStale()) return;
-  const event = Rules.play(state, index, armed);
+  const event = spell ? Rules.castSpell(state, spell, index) : Rules.play(state, index, armed);
   if (!event) return;
   unlock(event);
   // Save before the animations so closing the page cannot lose the result.
-  save({ index, armed });
+  save(spell ? { spell, index } : { index, armed });
   const unsaved = state.done && isScored() && !recordRun(state);
   closePanel();
+  if (!event.card) {
+    updateBoard(state, false);
+    const healing = spell === 'restoration';
+    sound(healing ? 'potion' : 'weapon');
+    const box = $(healing ? 'health' : 'equipped').getBoundingClientRect();
+    floatText(box, healing ? '+' + event.delta + ' HP' : 'Limit reset', healing ? '#95ffb7' : '#8be7ff');
+    return;
+  }
   setBusy(true);
   const highlightReward = animatePlay(index, event, state.done === 'lost');
   if (!event.advance || state.done) updateBoard(state, busy);

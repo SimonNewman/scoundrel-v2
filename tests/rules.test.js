@@ -417,6 +417,76 @@ test('a Merchant and a Joker each use a choice without harm, and healing stops a
   assert.deepEqual([s.done, s.hp, s.score], ['won', 25, 35]);
 });
 
+const wizard = heroes.find((h) => h.id === 'wizard');
+
+test('Fireball resolves a monster, preserves the weapon limit and can win the final room', () => {
+  const [axe, small, boss] = [['weapon', 3], ['monster', 4], ['monster', 14]].map(
+    ([type, value]) => Rules.pool.find((c) => c.type === type && c.value === value),
+  );
+  const s = Rules.start('fire', [axe, small, boss], wizard);
+  assert(wizard.playable);
+  assert.deepEqual([s.hp, s.charges], [20, 1]);
+  Rules.play(s, 0);
+  Rules.play(s, 1, true);
+  assert.equal(Rules.canStrike(s, boss), false);
+  const event = Rules.castSpell(s, 'fireball', 2);
+  assert.deepEqual([event.card, event.delta, event.spell], [boss, 0, 'fireball']);
+  assert.deepEqual([s.hp, s.charges, s.slain, s.taken], [19, 0, 2, 3]);
+  assert.deepEqual([s.weapon, s.kills, s.score, s.done], [axe, [small], 19, 'won']);
+});
+
+test('Restoration caps healing without using a potion or another room choice', () => {
+  for (const [damage, healed] of [[4, 4], [14, 10]]) {
+    const s = Rules.start('heal', undefined, wizard);
+    s.hp -= damage;
+    const event = Rules.castSpell(s, 'restoration');
+    assert.deepEqual([event.delta, s.hp, s.charges], [healed, 20 - damage + healed, 0]);
+    assert.deepEqual([s.drank, s.taken, s.room], [false, 0, 1]);
+    assert.equal(Rules.castSpell(s, 'restoration'), undefined);
+  }
+});
+
+test('Enchantment removes the weapon restriction and replay restores both utility spells', () => {
+  // Hand Axe, Lich King, Joker, Red Dragon.
+  const s = Rules.start('5029', undefined, wizard);
+  Rules.play(s, 0);
+  Rules.play(s, 1, true);
+  assert.equal(Rules.canStrike(s, s.hand[3]), false);
+  const weapon = s.weapon;
+  Rules.castSpell(s, 'enchantment');
+  assert.equal(Rules.canStrike(s, s.hand[3]), true);
+  assert.equal(s.weapon, weapon);
+  assert.deepEqual([s.charges, s.taken, s.slain], [0, 2, 1]);
+  Rules.play(s, 2);
+  Rules.castSpell(s, 'restoration');
+  const replayed = Rules.replay(Rules.start('5029', undefined, wizard), [
+    { index: 0 }, { index: 1, armed: true }, { spell: 'enchantment' },
+    { index: 2 }, { spell: 'restoration' },
+  ]);
+  for (const run of [s, replayed]) {
+    assert.deepEqual([run.hp, run.charges, run.room, run.kills, run.weapon], [20, 0, 2, [], weapon]);
+  }
+});
+
+test('invalid spells cannot change a run or waste a charge', () => {
+  const s = Rules.start('470', undefined, wizard);
+  for (const spell of ['fireball', 'enchantment', 'restoration', 'unknown'])
+    assert.equal(Rules.castSpell(s, spell, 0), undefined);
+  assert.equal(Rules.castSpell(s, 'fireball', 99), undefined);
+  assert.deepEqual([s.charges, s.taken, Rules.left(s)], [1, 0, 48]);
+  Rules.castSpell(s, 'fireball', 3);
+  assert.equal(Rules.castSpell(s, 'fireball', 3), undefined);
+  assert.deepEqual([s.charges, s.taken, s.slain], [0, 1, 1]);
+  for (const hero of [undefined, ...heroes.filter((h) => h !== wizard)]) {
+    const other = Rules.start('other', Rules.pool.slice(0, 4), hero);
+    other.hp = 5;
+    const before = other.charges;
+    assert.equal(Rules.castSpell(other, 'fireball', 0), undefined);
+    assert.equal(Rules.castSpell(other, 'restoration'), undefined);
+    assert.deepEqual([other.hp, other.charges, other.taken], [5, before, 0]);
+  }
+});
+
 test('a saved run resumes in the same position, and stale or damaged saves are ignored', () => {
   const store = {};
   globalThis.localStorage = {
@@ -425,7 +495,7 @@ test('a saved run resumes in the same position, and stale or damaged saves are i
     removeItem: (key) => { delete store[key]; },
   };
   const same = (a, b) => {
-    for (const key of ['seed', 'hero', 'hp', 'weapon', 'kills', 'slain', 'room', 'taken', 'drank', 'avoided', 'avoids', 'held', 'scene', 'hand', 'deck', 'moves', 'practiceMoves'])
+    for (const key of ['seed', 'hero', 'hp', 'charges', 'weapon', 'kills', 'slain', 'room', 'taken', 'drank', 'avoided', 'avoids', 'held', 'scene', 'hand', 'deck', 'moves', 'practiceMoves'])
       assert.deepEqual(a[key], b[key], key);
   };
   try {
@@ -446,6 +516,11 @@ test('a saved run resumes in the same position, and stale or damaged saves are i
       assert.deepEqual(store, {});
       assert.equal(Save.openRun(), undefined);
     }
+
+    const mage = Save.createRun('470', false, wizard);
+    Rules.castSpell(mage, 'fireball', 3);
+    Save.saveRun(mage, { spell: 'fireball', index: 3 });
+    same(Save.openRun(), mage);
 
     const s = Save.createRun('BATTLE');
     const tab = Save.openRun();

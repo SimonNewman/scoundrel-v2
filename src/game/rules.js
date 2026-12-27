@@ -67,6 +67,7 @@ function undo(s) {
 function replay(s, moves) {
   for (const move of moves) {
     if (move.avoid) avoid(s);
+    else if (move.spell) castSpell(s, move.spell, move.index);
     else play(s, move.index, move.armed);
   }
   return s;
@@ -89,9 +90,34 @@ export function spendCharge(s) {
   return true;
 }
 
+export function canCast(s, spell, index) {
+  if (s.hero?.id !== 'wizard' || s.done || s.charges < 1) return false;
+  switch (spell) {
+    case 'fireball': return Number.isInteger(index) && s.hand[index]?.type === 'monster';
+    case 'restoration': return s.hp < s.maxHp;
+    case 'enchantment': return !!s.weapon && s.kills.length > 0;
+    default: return false;
+  }
+}
+
+export function castSpell(s, spell, index) {
+  if (!canCast(s, spell, index) || !spendCharge(s)) return;
+  // Only Fireball resolves a card and counts towards the room's three choices.
+  if (spell === 'fireball') return takeCard(s, index, false, true);
+  const before = s.hp;
+  if (spell === 'restoration') s.hp = Math.min(s.hp + 10, s.maxHp);
+  if (spell === 'enchantment') s.kills = [];
+  return { spell, delta: s.hp - before };
+}
+
 function play(s, index, armed = false) {
   const c = s.hand[index];
   if (!c || s.done || (armed && (c.type !== 'monster' || !canStrike(s, c)))) return;
+  return takeCard(s, index, armed, false);
+}
+
+function takeCard(s, index, armed, fireball) {
+  const c = s.hand[index];
   s.practiceMoves?.push({ index, armed });
   const before = s.hp;
   const waste = c.type === 'potion' && s.drank;
@@ -104,7 +130,7 @@ function play(s, index, armed = false) {
     if (!waste) s.hp = Math.min(s.maxHp, s.hp + c.value);
     s.drank = true;
   } else if (c.type === 'monster') {
-    s.hp -= hpLoss(s, c, armed);
+    if (!fireball) s.hp -= hpLoss(s, c, armed);
     if (armed) s.kills.push(c);
     if (s.hp > 0) s.slain++;
   } else if (c.type === 'joker' && s.hero?.charge) {
@@ -128,7 +154,9 @@ function play(s, index, armed = false) {
     s.avoided = false;
     fill(s, s.hand.find(Boolean));
   }
-  return { card: c, delta: s.hp - before, advance, waste, armed };
+  const event = { card: c, delta: s.hp - before, advance, waste, armed };
+  if (fireball) event.spell = 'fireball';
+  return event;
 }
 
 export { pool, start, practice, undo, replay, randomSeed, avoid, canAvoid, play, needed, canStrike, hpLoss, left };

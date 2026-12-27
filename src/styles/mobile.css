@@ -181,11 +181,11 @@
   #actions {
     grid-column: 1 / -1;
   }
-  #actions:has(#undo:not([hidden])) #avoid, #undo {
+  #actions:has(.secondary:not([hidden])) #avoid, #actions .secondary {
     width: 100%;
     font-size: max(18px, 31rem);
   }
-  #undo {
+  #actions .secondary {
     flex: 1;
   }
   #avoid {

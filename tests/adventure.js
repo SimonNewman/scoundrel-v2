@@ -15,14 +15,14 @@ try {
   page.on('pageerror', (error) => errors.push(error.message));
   await page.goto(pathToFileURL('dist/index.html').href);
 
-  // Seed 470 deals Jokers in slots 1 and 3. Enable each locked class only in
-  // this test page until the abilities ship in TASK-12 through TASK-14.
-  for (const [i, type, start] of [[1, 'spell', 1], [2, 'tactical', 0], [3, 'shield', 1]]) {
+  // Seed 470 deals Jokers in slots 1 and 3. Only Ranger and Knight still
+  // need to be enabled in the test page until TASK-13 and TASK-14 ship.
+  for (const [i, type, start] of [[2, 'tactical', 0], [3, 'shield', 1], [1, 'spell', 1]]) {
     await page.tap('#playGame');
     await page.fill('#seed', '470');
     await page.tap('#adventure');
     await page.locator('.tab').nth(i).tap();
-    await page.locator('#playHero').evaluate((button) => { button.disabled = false; });
+    if (i !== 1) await page.locator('#playHero').evaluate((button) => { button.disabled = false; });
     await page.tap('#playHero');
     const charges = page.locator('#charges');
     assert(await charges.isVisible());
@@ -40,6 +40,23 @@ try {
     await page.keyboard.press('3');
     await page.waitForSelector('#pause:enabled');
     assert.equal(await charges.textContent(), `${start + 2} ${type} charges`);
+    if (i === 1) {
+      await page.keyboard.press('4');
+      await page.tap('#fireball');
+      await page.waitForSelector('#pause:enabled');
+      assert.equal(await charges.textContent(), '2 spell charges');
+      assert.equal(await page.textContent('#life'), '20 / 20');
+      assert.equal(await page.textContent('#room'), 'Room 2 / 16');
+      await page.reload();
+      await page.tap('#continue');
+      assert.equal(await charges.textContent(), '2 spell charges');
+      assert.equal(await page.textContent('#left'), '45');
+      // Return to a fresh run so starting the Scoundrel needs no overwrite prompt.
+      await page.tap('#pause');
+      await page.tap('#restartSeed');
+      await page.tap('#confirm');
+      assert.equal(await charges.textContent(), '1 spell charge');
+    }
     await page.tap('#pause');
     await page.tap('#quit');
     await page.tap('#confirm');
@@ -58,7 +75,7 @@ try {
     await page.locator('.tab').nth(i).tap();
     assert.match(await page.textContent('.page'), new RegExp(ability));
     assert.match(await page.textContent('.page'), /provisional/);
-    assert(await page.isDisabled('#playHero'));
+    assert.equal(await page.isDisabled('#playHero'), i !== 1);
     portraits.add(await page.locator('.hero-card canvas').evaluate((c) => c.toDataURL()));
   }
   assert.equal(portraits.size, 3);
@@ -98,6 +115,47 @@ try {
   assert(await page.isHidden('#charges'));
   assert.equal(await page.textContent('#left'), '44');
   assert.equal(await page.textContent('#room'), 'Room 1 / 15');
+  assert(await page.isHidden('#spells'));
+  await page.tap('#pause');
+  await page.tap('#quit');
+  await page.tap('#confirm');
+
+  // Equip the Hand Axe and defeat the Lich King. The Red Dragon is now
+  // above the weapon limit, and a Joker is available for a second spell.
+  await page.tap('#playGame');
+  await page.fill('#seed', '5029');
+  await page.tap('#adventure');
+  await page.locator('.tab').nth(1).tap();
+  await page.tap('#playHero');
+  await page.tap('#spells');
+  assert(await page.isDisabled('#restoration'));
+  assert(await page.isDisabled('#enchantment'));
+  await page.tap('#cancelSpells');
+  await page.tap('.weapon.card');
+  await page.tap('#take');
+  await page.waitForSelector('#pause:enabled');
+  await page.tap('.card[data-index="1"]');
+  await page.tap('#armed');
+  await page.waitForSelector('#pause:enabled');
+  assert.equal(await page.textContent('#life'), '10 / 20');
+  await page.tap('.card[data-index="3"]');
+  assert(await page.isDisabled('#armed'));
+  await page.tap('#cancelFight');
+  await page.keyboard.press('s');
+  await page.tap('#enchantment');
+  assert.equal(await page.textContent('#charges'), '0 spell charges');
+  await page.tap('.card[data-index="3"]');
+  assert(await page.isEnabled('#armed'));
+  assert(await page.isDisabled('#fireball'));
+  await page.tap('#cancelFight');
+  await page.tap('.joker');
+  await page.tap('#take');
+  await page.waitForSelector('#pause:enabled');
+  await page.tap('#spells');
+  await page.tap('#restoration');
+  assert.equal(await page.textContent('#life'), '20 / 20');
+  assert.equal(await page.textContent('#charges'), '0 spell charges');
+  assert.equal(await page.textContent('#left'), '45');
   assert.deepEqual(errors, []);
   console.log('Adventure browser checks passed');
 } finally {

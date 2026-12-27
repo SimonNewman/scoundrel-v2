@@ -108,7 +108,7 @@
 #avoidArea {
   flex: 1;
 }
-#avoid, #undo {
+#avoid, #actions .secondary {
   width: 234rem;
   height: 70rem;
   font-size: 33rem;
@@ -117,17 +117,17 @@
 #avoid .icon {
   font-size: 23rem;
 }
-#actions:has(#undo:not([hidden])) #avoid {
+#actions:has(.secondary:not([hidden])) #avoid {
   width: 152rem;
   font-size: max(15px, 28rem);
   letter-spacing: 0;
 }
-#undo {
+#actions .secondary {
   width: max(44px, 90rem);
   font-size: max(15px, 28rem);
   letter-spacing: 0;
 }
-#actions:has(#undo:not([hidden])) .icon {
+#actions:has(.secondary:not([hidden])) .icon {
   display: none;
 }
 #actions button:disabled {

@@ -8,7 +8,7 @@ import { burst, shatter } from '../effects/atmosphere.js';
 import { makeCard, clearHint, markSpent } from './Card.js';
 import { mountHUD, updateHUD } from './HUD.js';
 
-export function mountBoard(main, avoid, undo) {
+export function mountBoard(main, avoid, undo, spells) {
   main.insertAdjacentHTML(
     'beforeend',
     `<section id="play" hidden>
@@ -29,7 +29,7 @@ export function mountBoard(main, avoid, undo) {
     </div></section>`,
   );
   $('pack').append(tile('icons', 2));
-  mountHUD(avoid, undo);
+  mountHUD(avoid, undo, spells);
 }
 
 export function updateBoard(s, busy) {
@@ -124,7 +124,7 @@ export function animatePlay(index, event, lost) {
     potion: delta ? '+' + delta + ' HP' : 'Full health',
     waste: pass ? 'Passed by' : 'Discarded',
     weapon: 'Equipped',
-    monster: lost ? 'Defeated' : delta ? delta + ' HP' : 'Blocked!',
+    monster: event.spell === 'fireball' ? 'Fireball!' : lost ? 'Defeated' : delta ? delta + ' HP' : 'Blocked!',
   }[type];
   const color = {
     joker: '#ffda89',

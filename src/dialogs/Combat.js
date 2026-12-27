@@ -20,11 +20,17 @@ export function fight(state, index, resolve, cancel = closePanel) {
     <strong>${w.name} · ${w.value}<small>${can ? 'Next target up to ' + c.value : 'Targets ' + state.kills.at(-1).value + ' or less'}</small></strong>
     ${can ? cost(true) : '<span>Too strong</span>'}</button>`
     : '';
+  const fireball = state.hero?.id === 'wizard'
+    ? `<button id="fireball" class="choose" ${Rules.canCast(state, 'fireball', index) ? '' : 'disabled'}>
+        <strong>Fireball<small>${state.charges ? 'Spend 1 spell charge' : 'No charges left'}</small></strong>
+        <span class="safe">No damage</span></button>`
+    : '';
   openPanel(
     'Fight Monster',
     `<div class="enemy"><div><h3>${c.name} · ${c.value}</h3><span>${state.hp} health remaining</span></div></div>
     <div class="choices">${armed}
       <button id="bare" class="choose"><strong>Bare Hands<small>${w ? 'Keep weapon limit' : 'Take full damage'}</small></strong>${cost(false)}</button>
+      ${fireball}
     </div><button class="link" id="cancelFight">Cancel</button>`,
     'battle',
   );
@@ -35,5 +41,6 @@ export function fight(state, index, resolve, cancel = closePanel) {
   }
   $('bare').prepend(tile('icons', 1));
   $('bare').onclick = () => resolve(index, false);
+  if (fireball) $('fireball').onclick = () => resolve(index, false, 'fireball');
   $('cancelFight').onclick = cancel;
 }

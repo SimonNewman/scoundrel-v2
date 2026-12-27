@@ -18,6 +18,7 @@ export const heroes = [
   },
   {
     id: 'wizard',
+    playable: true,
     name: 'Wizard',
     sheet: 'heroes',
     tile: 0,
@@ -27,9 +28,9 @@ export const heroes = [
     hp: 20,
     charge: { type: 'spell', start: 1 },
     abilities: [
-      ['monster', 'Fireball · 1 charge', 'Destroy a monster without taking damage.'],
-      ['heart', 'Restoration · 1 charge', 'Restore 10 health.'],
-      ['weapon', 'Enchantment · 1 charge', 'Reset your weapon’s attack limit.'],
+      ['monster', 'Fireball · 1 charge', 'Choose Fireball in combat to destroy a monster without taking damage.'],
+      ['heart', 'Restoration · 1 charge', 'Open Spells to restore up to 10 health.'],
+      ['weapon', 'Enchantment · 1 charge', 'Open Spells to reset your weapon’s attack limit.'],
     ],
   },
   {
