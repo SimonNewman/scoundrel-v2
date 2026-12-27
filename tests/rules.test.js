@@ -4,6 +4,7 @@ import * as Rules from '../src/game/rules.js';
 import { readStats, recordRun } from '../src/game/stats.js';
 import { heroes } from '../src/game/heroes.js';
 import { adventurePool } from '../src/game/deck.js';
+import * as Save from '../src/game/save.js';
 import * as Daily from '../src/game/daily.js';
 import { achievements, award, readUnlocked } from '../src/game/achievements.js';
 
@@ -366,4 +367,65 @@ test('passing a special card uses a choice without harm, and healing stops at cl
   assert.equal(Rules.play(s, 2).delta, -3);
   assert.equal(Rules.play(s, 0).delta, 3);
   assert.deepEqual([s.done, s.hp, s.score], ['won', 25, 35]);
+});
+
+test('a saved run resumes in the same position, and stale or damaged saves are ignored', () => {
+  const store = {};
+  globalThis.localStorage = {
+    getItem: (key) => store[key] ?? null,
+    setItem: (key, value) => { store[key] = value; },
+    removeItem: (key) => { delete store[key]; },
+  };
+  const same = (a, b) => {
+    for (const key of ['seed', 'hero', 'hp', 'weapon', 'kills', 'slain', 'room', 'taken', 'drank', 'avoided', 'avoids', 'held', 'scene', 'hand', 'deck', 'moves', 'practiceMoves'])
+      assert.deepEqual(a[key], b[key], key);
+  };
+  try {
+    assert.equal(Save.openRun(), undefined);
+    for (const [practice, hero, name] of [[false, undefined, 'Classic'], [true, undefined, 'Practice'], [false, heroes[0], 'Adventure']]) {
+      const s = Save.createRun('BATTLE', practice, hero);
+      assert.equal(Save.runName(s), name);
+      Rules.avoid(s);
+      Save.saveRun(s, { avoid: true });
+      while (!s.done) {
+        same(Save.openRun(), s);
+        assert(Save.isCurrentRun(s));
+        const index = s.hand.findIndex(Boolean);
+        const armed = s.hand[index].type === 'monster' && Rules.canStrike(s, s.hand[index]);
+        Rules.play(s, index, armed);
+        Save.saveRun(s, { index, armed });
+      }
+      assert.deepEqual(store, {});
+      assert.equal(Save.openRun(), undefined);
+    }
+
+    const s = Save.createRun('BATTLE');
+    const tab = Save.openRun();
+    Rules.play(s, 0);
+    Save.saveRun(s, { index: 0 });
+    assert(Save.isCurrentRun(s));
+    assert.equal(Save.isCurrentRun(tab), false);
+    const [key] = Object.keys(store);
+    const saved = store[key];
+    for (const change of [{ cards: 'other rules' }, { moves: null }, { hero: 'wizard' }]) {
+      store[key] = JSON.stringify({ ...JSON.parse(saved), ...change });
+      assert.equal(Save.openRun(), undefined);
+    }
+    store[key] = '{';
+    assert.equal(Save.openRun(), undefined);
+    Save.createRun('OTHER');
+    assert.equal(Save.isCurrentRun(s), false);
+    delete store[key];
+    assert.equal(Save.isCurrentRun(s), false);
+  } finally {
+    delete globalThis.localStorage;
+  }
+});
+
+test('an unfinished run lasts for the visit when storage is blocked', () => {
+  const s = Save.createRun('BATTLE');
+  Rules.play(s, 0);
+  Save.saveRun(s, { index: 0 });
+  assert.equal(Save.openRun().hp, s.hp);
+  assert(Save.isCurrentRun(s));
 });

@@ -1,0 +1,30 @@
+/* Play Game and Settings dialogs */
+.modes .choices {
+  grid-template-columns: minmax(0, 1fr);
+}
+.modes .seed-entry {
+  width: 100%;
+}
+.modes .choose strong {
+  min-width: 0;
+}
+.modes .choose .icon {
+  flex: none;
+  width: 48rem;
+  height: 48rem;
+  color: var(--gold);
+}
+.settings .btn {
+  justify-content: space-between;
+  width: 100%;
+  padding-inline: 28rem;
+}
+.settings #settingsDone {
+  justify-content: center;
+}
+.settings .btn b {
+  color: var(--gold);
+}
+.settings .btn:disabled {
+  filter: saturate(0.25) brightness(0.68);
+}

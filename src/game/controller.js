@@ -2,11 +2,12 @@ import * as Rules from './rules.js';
 import { recordRun } from './stats.js';
 import { award } from './achievements.js';
 import { openDaily, isCurrent, saveMove } from './daily.js';
+import { createRun, openRun, saveRun, isCurrentRun, runName } from './save.js';
 import { $ } from '../dom.js';
 import { backdrop } from '../artwork.js';
 import { sound, music } from '../effects/audio.js';
 import { sleep } from '../effects/animations.js';
-import { mountHome, animateHome } from '../components/Home.js';
+import { mountHome, updateHome, animateHome } from '../components/Home.js';
 import { mountNavigation } from '../components/Navigation.js';
 import { mountBoard, deal, updateBoard, animatePlay, animateAvoid } from '../components/Board.js';
 import { clearHint } from '../components/Card.js';
@@ -14,7 +15,7 @@ import { showAvoidHint } from '../components/HUD.js';
 import { renderResult } from '../components/Result.js';
 import { closePanel } from '../dialogs/Dialog.js';
 import { guide } from '../dialogs/Guide.js';
-import { showMenu } from '../dialogs/Menu.js';
+import { showMenu, confirm } from '../dialogs/Menu.js';
 import { showDaily } from '../dialogs/Daily.js';
 import { fight } from '../dialogs/Combat.js';
 import { previewSupply } from '../dialogs/Supply.js';
@@ -29,7 +30,7 @@ const actions = { start, daily, home, menu, pick, undo, isBusy };
 
 export function initGame(main) {
   mountNavigation(main, menu);
-  mountHome(main, start, () => showDaily(actions));
+  mountHome(main, { start, resume, daily: () => showDaily(actions) });
   mountBoard(main, avoid, undo);
   main.insertAdjacentHTML('beforeend', '<section id="result" hidden></section>');
   document.addEventListener('keydown', handleKey);
@@ -53,40 +54,68 @@ function home() {
   music('home');
   $('hand').replaceChildren();
   $('result').replaceChildren();
+  updateHome(openRun());
   animateHome();
 }
 
 function start(seed = '', practice = !!state?.practiceMoves, hero = state?.hero) {
-  state = practice ? Rules.practice(seed) : Rules.start(seed, undefined, hero);
+  const begin = () => enter(createRun(seed, practice, hero));
+  // The game menu has already asked before replacing the run in play.
+  const saved = openRun();
+  if (!saved?.moves.length || saved.id === state?.id) return begin();
+  confirm(
+    'Start New Run',
+    `This ends your saved ${runName(saved)} run in room ${saved.room}.`,
+    begin,
+    'Keep Saved Run',
+  );
+}
+
+function resume() {
+  const saved = openRun();
+  if (saved) return enter(saved);
+  // Another tab may have finished it since the title screen opened.
+  home();
+  $('notice').textContent = 'That run is no longer saved.';
+}
+
+function enter(next, restoring) {
+  state = next;
   show('play');
   music('play');
-  deal(state, actions);
+  deal(state, actions, restoring);
 }
 
 function daily(date) {
   const attempt = openDaily(date);
   // Another tab may have finished it since the dialog opened.
   if (!attempt) return showDaily(actions, date);
-  state = attempt;
-  show('play');
-  music('play');
-  deal(state, actions);
+  enter(attempt);
 }
 
-// Stops a tab that has fallen behind from replacing the scored attempt.
+// Stops a tab that has fallen behind from replacing newer progress.
 function leaveIfStale() {
-  if (!state.daily || isCurrent(state)) return false;
+  if (state.daily ? isCurrent(state) : isCurrentRun(state)) return false;
+  const message = state.daily
+    ? 'This Daily attempt was continued in another tab.'
+    : 'This run was continued or replaced in another tab.';
   home();
-  $('notice').textContent = 'This Daily attempt was continued in another tab.';
+  $('notice').textContent = message;
   return true;
 }
 
 function undo() {
   if (busy || $('panel').open || !state?.practiceMoves?.length) return;
-  state = Rules.undo(state);
-  show('play');
-  music('play');
-  deal(state, actions, true);
+  if (leaveIfStale()) return;
+  const { id } = state;
+  const next = Object.assign(Rules.undo(state), { id, moves: [] });
+  saveRun(next);
+  enter(next, true);
+}
+
+function save(move) {
+  if (state.daily) saveMove(state, move);
+  else saveRun(state, move);
 }
 
 function menu() {
@@ -138,7 +167,7 @@ async function avoid() {
   animateAvoid();
   await sleep(480);
   Rules.avoid(state);
-  if (state.daily) saveMove(state, { avoid: true });
+  save({ avoid: true });
   unlock();
   setBusy(false);
   deal(state, actions);
@@ -164,7 +193,7 @@ async function resolve(index, armed) {
   if (!event) return;
   unlock(event);
   // Save before the animations so closing the page cannot lose the result.
-  if (state.daily) saveMove(state, { index, armed });
+  save({ index, armed });
   const unsaved = state.done && isScored() && !recordRun(state);
   closePanel();
   setBusy(true);

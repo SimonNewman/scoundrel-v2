@@ -19,6 +19,7 @@ try {
   let seed = 0;
   while (Rules.start(String(seed), undefined, heroes[0]).hand[0].type !== 'merchant') seed++;
   const model = Rules.start(String(seed), undefined, heroes[0]);
+  await page.tap('#playGame');
   await page.fill('#seed', String(seed));
   await page.tap('#adventure');
   assert.deepEqual(await page.locator('.tab').allTextContents(), ['Scoundrel', 'Wizard', 'Ranger', 'Knight']);
@@ -60,6 +61,7 @@ try {
   await page.tap('#pause');
   await page.tap('#quit');
   await page.tap('#confirm');
+  await page.tap('#playGame');
   await page.fill('#seed', 'TEST');
   await page.tap('#start');
   assert.equal(await page.textContent('#left'), '44');

@@ -1,6 +1,7 @@
 import { $ } from '../dom.js';
 import { icon } from './Icon.js';
 import { guide } from '../dialogs/Guide.js';
+import { updateSettings } from '../dialogs/Settings.js';
 import { muted, toggleMute } from '../effects/audio.js';
 
 let noticeTimer;
@@ -21,6 +22,7 @@ function updateControls() {
     b.setAttribute('aria-label', name);
     b.title = `${name} (${hotkey})`;
   }
+  updateSettings();
 }
 
 async function fullScreen() {
@@ -53,4 +55,5 @@ export function mountNavigation(main, menu) {
   $('expand').onclick = fullScreen;
   document.addEventListener('fullscreenchange', updateControls);
   document.addEventListener('webkitfullscreenchange', updateControls);
+  updateControls();
 }

@@ -15,24 +15,26 @@ export function showMenu({ seed, daily }, { start, home, isBusy, menu }) {
   );
   $('resume').onclick = closePanel;
   $('rules').onclick = () => guide(0, menu);
-  if (daily) {
-    $('quit').onclick = () =>
-      quit('Back to Title', 'Your Daily attempt is saved. Resume it today from the title screen.', home);
-    return;
-  }
+  $('quit').onclick = () =>
+    confirm(
+      'Back to Title',
+      daily
+        ? 'Your Daily attempt is saved. Resume it today from the title screen.'
+        : 'Your run is saved. Continue it from the title screen.',
+      home,
+    );
+  if (daily) return;
   bindSeed($('menuSeed'), seed, isBusy);
   $('restartSeed').onclick = () =>
-    quit('Replay Seed', 'Restart this dungeon from room one?', () => start(seed));
+    confirm('Replay Seed', 'Restart this dungeon from room one?', () => start(seed));
   $('restart').onclick = () =>
-    quit('New Game', 'End this run and start with a random seed?', () => start());
-  $('quit').onclick = () =>
-    quit('Back to Title', 'End this run and return to the title screen?', home);
+    confirm('New Game', 'End this run and start with a random seed?', () => start());
 }
 
-function quit(label, question, action) {
+export function confirm(label, question, action, back = 'Keep Playing') {
   openPanel(
     label,
-    `<div class="details">${question}</div><button id="confirm" class="btn ruby">${label}</button><button id="back" class="btn">Keep Playing</button>`,
+    `<div class="details">${question}</div><button id="confirm" class="btn ruby">${label}</button><button id="back" class="btn">${back}</button>`,
   );
   $('confirm').onclick = action;
   $('back').onclick = closePanel;

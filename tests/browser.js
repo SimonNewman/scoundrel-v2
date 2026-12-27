@@ -34,6 +34,7 @@ try {
   const click = (selector) => page.locator(selector).click();
   const press = (key) => page.keyboard.press(key);
   const start = async (seed) => {
+    await click('#playGame');
     await page.fill('#seed', seed);
     await click('#start');
     await page.waitForSelector('#play');
@@ -77,6 +78,7 @@ try {
   await click('#lessonBack');
   await click('.tab:last-child');
   await click('#guideClose');
+  await click('#playGame');
   await page.fill('#seed', 'TEST');
   await click('#practice');
   assert(await page.isDisabled('#undo'));
@@ -226,6 +228,7 @@ try {
   await tap('.tab:last-child');
   assert(await phone.locator('.page').evaluate((el) => el.scrollHeight > el.clientHeight));
   await tap('#guideClose');
+  await tap('#playGame');
   await tap('#seed');
   await phone.setViewportSize({ width: 320, height: 300 });
   await phone.fill('#seed', 'PLAY');
@@ -286,13 +289,17 @@ try {
   }
   await playTouchRoom();
   await phone.setViewportSize({ width: 844, height: 390 });
+  await tap('#playGame');
   await phone.fill('#seed', 'PLAY');
   await tap('#start');
+  await tap('#confirm');
   await playTouchRoom();
 
+  await tap('#playGame');
   await phone.fill('#seed', 'BATTLE');
   await phone.emulateMedia({ reducedMotion: 'no-preference' });
   await tap('#start');
+  await tap('#confirm');
   await phone.waitForSelector('body.still');
   await tapCard(0);
   assert.equal(await phone.locator('body.still').count(), 0);
@@ -353,8 +360,10 @@ try {
   assert.equal(await phone.textContent('#menuSeed b'), 'BATTLE');
   await tap('#quit');
   await tap('#confirm');
+  await tap('#playGame');
   await phone.fill('#seed', 'PLAY');
   await tap('#practice');
+  await tap('#confirm');
   await take('#avoid');
   await tap('#undo');
   assert(await phone.isEnabled('#avoid'));

@@ -67,8 +67,18 @@ export function music(screen) {
 for (const type of ['pointerdown', 'keydown'])
   document.addEventListener(type, () => !muted && current?.paused && resume(current), true);
 
+// Remembers the sound setting between visits.
+const MUTED = 'scoundrel.muted';
+function readMuted() {
+  try {
+    return localStorage.getItem(MUTED) === 'true';
+  } catch {
+    return false;
+  }
+}
+
 let audioContext,
-  muted = false;
+  muted = readMuted();
 function sound(key) {
   if (muted) return;
   const urls = clips[folder[key]];
@@ -158,6 +168,11 @@ function sound(key) {
 
 export function toggleMute() {
   muted = !muted;
+  try {
+    localStorage.setItem(MUTED, muted);
+  } catch {
+    // Storage can be blocked. The setting still applies to this visit.
+  }
   const a = current;
   if (a) muted ? fade(a, 0, () => a.pause()) : resume(a);
   if (!muted) sound('click');

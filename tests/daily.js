@@ -55,6 +55,8 @@ try {
   await other.tap('#playDaily');
   assert.equal(await other.textContent('#life'), `${model.hp} / 20`);
   assert.equal(await other.textContent('#left'), '43');
+  // Chromium does not deliver taps to a background tab after a reload.
+  await page.bringToFront();
   await page.reload();
   await page.tap('#daily');
   await page.tap('#playDaily');

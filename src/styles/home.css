@@ -66,13 +66,13 @@
 .options {
   position: absolute;
   left: 50%;
-  top: 69%;
+  top: 70%;
   margin: 0;
   translate: -50% -50%;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   width: 357rem;
-  gap: 14rem;
+  gap: 11rem;
   justify-items: center;
 }
 .home-links {
@@ -83,22 +83,25 @@
 }
 .home-links .btn {
   flex: 1 1 40%;
-  height: 66rem;
+  height: 60rem;
   width: auto;
   font-size: max(17px, 29rem);
   letter-spacing: 0;
 }
-.records {
-  justify-content: space-evenly;
-  gap: 6rem;
+#continue, #playGame {
+  height: 80rem;
 }
-.records .link {
-  padding-inline: 0;
-  white-space: nowrap;
+#daily {
+  height: 70rem;
 }
-#start {
-  height: 90rem;
-  font-size: 48rem;
+#continue span {
+  line-height: 0.85;
+}
+#continue small {
+  display: block;
+  font-size: max(15px, 25rem);
+  letter-spacing: 0;
+  margin-top: 5rem;
 }
 #credit {
   position: absolute;
