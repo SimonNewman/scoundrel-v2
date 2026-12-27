@@ -1,5 +1,7 @@
 # Scoundrel V2
 
+[Play on GitHub Pages](https://simonnewman.github.io/scoundrel-v2/). Pushes to `main` run the rules tests, build the game and deploy `dist/` using [GitHub Actions](.github/workflows/pages.yml). Keep the Pages publishing source set to **GitHub Actions** so visitors get the built game.
+
 Open **[dist/index.html](dist/index.html)** directly in a browser to play offline. You can share that single file. The original `Scoundrel v2.html` is a backup and is never read or overwritten by the build.
 
 ## Development
