@@ -1,4 +1,5 @@
 import * as Rules from './rules.js';
+import { recordRun } from './stats.js';
 import { $ } from '../dom.js';
 import { backdrop } from '../artwork.js';
 import { sound, music } from '../effects/audio.js';
@@ -131,6 +132,8 @@ async function resolve(index, armed) {
   if (busy) return;
   const event = Rules.play(state, index, armed);
   if (!event) return;
+  // Save before the animations so closing the page cannot lose the result.
+  const unsaved = state.done && !state.practiceMoves && !recordRun(state);
   closePanel();
   setBusy(true);
   const highlightReward = animatePlay(index, event, state.done === 'lost');
@@ -147,6 +150,7 @@ async function resolve(index, armed) {
     sound(state.done);
     if (state.done === 'won') music('won');
     renderResult(state, actions);
+    if (unsaved) $('notice').textContent = 'This browser could not save your statistics.';
     return;
   }
   if (event.advance) await sleep(200);

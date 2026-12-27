@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as Rules from '../src/game/rules.js';
+import { readStats, recordRun } from '../src/game/stats.js';
 
 test('Practice can rewind avoidance, room changes and weapon history without shifting the deal', () => {
   let s = Rules.practice('BATTLE');
@@ -182,5 +183,24 @@ test('a final potion must reach the health cap to earn its full bonus', () => {
     assert.equal(s.done, 'won');
     assert.equal(s.hp, damage === 6 ? 19 : 20);
     assert.equal(s.score, damage === 6 ? 19 : 25);
+  }
+});
+
+test('statistics add up runs and survive blocked or damaged storage', () => {
+  let saved = null;
+  globalThis.localStorage = { getItem: () => saved, setItem: (_, value) => (saved = value) };
+  try {
+    assert.deepEqual(readStats(), { runs: 0, wins: 0, slain: 0, total: 0, best: null });
+    assert(recordRun({ done: 'lost', slain: 3, score: -187 }));
+    assert.equal(readStats().best, -187);
+    assert(recordRun({ done: 'won', slain: 26, score: 12 }));
+    assert(recordRun({ done: 'lost', slain: 10, score: -50 }));
+    assert.deepEqual(readStats(), { runs: 3, wins: 1, slain: 39, total: -225, best: 12 });
+    for (saved of ['{broken', 'null', '{"runs":"x"}']) assert.equal(readStats().runs, 0);
+    globalThis.localStorage = undefined;
+    assert.equal(readStats().runs, 0);
+    assert.equal(recordRun({ done: 'won', slain: 26, score: 1 }), false);
+  } finally {
+    delete globalThis.localStorage;
   }
 });

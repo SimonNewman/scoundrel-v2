@@ -6,6 +6,7 @@ import './styles/hud.css';
 import './styles/dialogs.css';
 import './styles/result.css';
 import './styles/seed.css';
+import './styles/tally.css';
 import './styles/animations.css';
 import './styles/mobile.css';
 import { loadArtwork } from './artwork.js';

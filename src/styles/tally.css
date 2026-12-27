@@ -1,0 +1,21 @@
+.tally {
+  display: grid;
+  gap: 10rem;
+  width: 100%;
+  margin: 0;
+  font-size: max(18px, 30rem);
+}
+.tally div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16rem;
+  text-align: left;
+}
+.tally dt {
+  color: #ddd5e6;
+}
+.tally dd {
+  margin: 0;
+  color: var(--gold);
+  white-space: nowrap;
+}

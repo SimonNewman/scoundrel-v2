@@ -23,8 +23,9 @@ For browser tests, run `npx playwright-core install chromium` once or set `CHROM
 - `index.html` contains the page shell. `src/main.js` loads styles and assets and starts the game.
 - `src/game/deck.js` defines the cards and seeded shuffle. Keep the card order and seed streams stable for existing replays.
 - `src/game/rules.js` handles game state, combat, room progression and scoring. It runs without a browser.
+- `src/game/stats.js` saves Classic totals in the browser's local storage.
 - `src/game/controller.js` coordinates input, screens and turn timing. Components receive state and action callbacks.
-- `src/components/` contains the screens, board, individual cards, HUD, navigation, icons and seed controls. `src/dialogs/` contains combat, guide and menu content plus the shared dialog.
+- `src/components/` contains the screens, board, individual cards, HUD, navigation, icons and seed controls. `src/dialogs/` contains combat, guide, statistics and menu content plus the shared dialog.
 - `src/styles/` groups CSS by component. The root font size scales with the viewport. At 1600 × 900, one rem equals one pixel.
 - `src/effects/` contains canvas lighting and particles, motion helpers and synthesised sound effects.
 

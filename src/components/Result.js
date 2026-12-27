@@ -5,18 +5,20 @@ import { bindSeed } from './Seed.js';
 
 export function renderResult(state, { start, home, undo, isBusy }) {
   const win = state.done === 'won';
-  const note = win
-    ? state.bonus
-      ? `20 health + ${state.bonus} final potion bonus`
-      : `${state.hp} health remaining`
-    : `${state.penalty} damage from remaining monsters`;
+  const adjustment = win
+    ? ['Final potion bonus', `+${state.bonus}`]
+    : ['Monsters left undefeated', `-${state.penalty}`];
   $('result').innerHTML = `<div class="summary ${state.done}">
     <div class="gilded">${icon(win ? 'crown' : 'monster')}</div>
     <h1>${win ? 'Dungeon Cleared' : 'You Have Fallen'}</h1>
     <div class="frame">
       ${state.practiceMoves
         ? '<h2>Practice</h2><button class="btn" id="undoResult">Undo last move</button>'
-        : `<h2>Score &nbsp;${state.score}</h2><p>${note}</p>`}
+        : `<h2>Score &nbsp;${state.score}</h2>
+          <dl class="tally">
+            <div><dt>Health remaining</dt><dd>${state.hp}</dd></div>
+            <div><dt>${adjustment[0]}</dt><dd>${adjustment[1]}</dd></div>
+          </dl>`}
       <p>Room ${state.room} / 15 &nbsp; · &nbsp; ${state.slain} monster${state.slain === 1 ? '' : 's'} slain</p>
       <button class="seed-copy" id="endSeed"></button>
     </div>

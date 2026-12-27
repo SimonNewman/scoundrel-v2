@@ -95,6 +95,10 @@ try {
   await click('#pause');
   await click('#quit');
   await click('#confirm');
+  const tally = () => page.locator('.tally dd').allTextContents();
+  await click('#stats');
+  assert.deepEqual(await tally(), ['0', '0', '–', '–', '0']);
+  await click('#statsDone');
   await start('TEST');
   assert(await page.isHidden('#undo'));
   assert.deepEqual(await names(), ['Herb Vial', 'Dire Wolf', 'War Troll', 'Hydra']);
@@ -127,6 +131,7 @@ try {
   assert.equal(await page.textContent('#bare .dead'), '-8 HP · Lethal');
   await click('#bare');
   await page.waitForSelector('.summary.lost');
+  assert.deepEqual(await tally(), ['0', '-187']);
   await click('#replay');
   assert.equal(await page.$('#runSeed'), null);
   await click('#pause');
@@ -163,6 +168,11 @@ try {
   await click('#bare');
   await page.waitForSelector('.summary.lost');
   await click('#return');
+  await page.reload();
+  await click('#stats');
+  assert.equal((await tally())[0], '2');
+  assert.equal((await tally())[1], '0 (0%)');
+  await click('#statsDone');
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await start('BATTLE');
   await click('.card[data-index="0"]');
