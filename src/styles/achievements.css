@@ -1,0 +1,19 @@
+.trophies {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320rem), 1fr));
+  gap: 12rem 28rem;
+  margin: 0;
+  list-style: none;
+}
+.trophies .row {
+  align-items: start;
+}
+.trophies small {
+  color: #7ef8b1;
+  font-size: max(16px, 24rem);
+}
+.trophies .locked small {
+  color: var(--ash);
+}
+.trophies .locked .icon {
+  color: #6d6680;
+}

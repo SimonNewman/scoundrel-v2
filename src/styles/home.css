@@ -84,6 +84,9 @@
   font-size: max(17px, 29rem);
   letter-spacing: 0;
 }
+.records {
+  justify-content: space-evenly;
+}
 #start {
   height: 90rem;
   font-size: 48rem;

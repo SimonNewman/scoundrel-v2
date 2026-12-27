@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as Rules from '../src/game/rules.js';
 import { readStats, recordRun } from '../src/game/stats.js';
+import { achievements, award, readUnlocked } from '../src/game/achievements.js';
 
 test('Practice can rewind avoidance, room changes and weapon history without shifting the deal', () => {
   let s = Rules.practice('BATTLE');
@@ -200,6 +201,56 @@ test('statistics add up runs and survive blocked or damaged storage', () => {
     globalThis.localStorage = undefined;
     assert.equal(readStats().runs, 0);
     assert.equal(recordRun({ done: 'won', slain: 26, score: 1 }), false);
+  } finally {
+    delete globalThis.localStorage;
+  }
+});
+
+test('achievements unlock on their exact requirement', () => {
+  const earned = (changes, event) => {
+    const s = { ...Rules.start('goals'), ...changes };
+    return achievements.filter((a) => a.test(s, event)).map((a) => a.id);
+  };
+  const win = { done: 'won', slain: 26, avoids: 1, hp: 7, score: 7 };
+  const base = ['first-blood', 'dungeon-delver'];
+  assert.deepEqual(earned({}), []);
+  assert.deepEqual(earned({ slain: 1 }), ['first-blood']);
+  assert.deepEqual(earned(win), base);
+  assert.deepEqual(earned({ ...win, hp: 1, score: 1 }), [...base, 'against-all-odds']);
+  assert.deepEqual(earned({ ...win, hp: 20, score: 29 }), [...base, 'unscathed']);
+  assert.deepEqual(earned({ ...win, hp: 20, score: 30 }), [...base, 'unscathed', 'perfect-score']);
+  assert.deepEqual(earned({ ...win, avoids: 0 }), [...base, 'true-scoundrel']);
+  assert.deepEqual(earned({ avoids: 4 }), []);
+  assert.deepEqual(earned({ avoids: 5 }), ['pacifists-luck']);
+  assert.deepEqual(earned({ kills: Array(5) }), []);
+  assert.deepEqual(earned({ kills: Array(6) }), ['master-swordsman']);
+  const hit = (value, armed) => earned({}, { card: { type: 'monster', value }, armed });
+  assert.deepEqual(hit(14, false), ['david-and-goliath']);
+  assert.deepEqual(hit(14, true), []);
+  assert.deepEqual(hit(13, false), []);
+});
+
+test('achievements unlock once, persist and ignore a fatal blow', () => {
+  let saved = '{broken';
+  globalThis.localStorage = { getItem: () => saved, setItem: (_, value) => (saved = value) };
+  try {
+    const ace = Rules.pool.find((c) => c.type === 'monster' && c.value === 14);
+    const s = Rules.start('aces', [ace, ace, ace, ace]);
+    assert.deepEqual(award(s, Rules.play(s, 0)), ['first-blood', 'david-and-goliath']);
+    assert.deepEqual(JSON.parse(saved), ['first-blood', 'david-and-goliath']);
+    assert.deepEqual(award(s), []);
+    s.kills = Array(6);
+    assert.deepEqual(award(s, Rules.play(s, 1)), []);
+    const avoider = Rules.start('avoid');
+    assert.equal(avoider.avoids, 0);
+    Rules.avoid(avoider);
+    Rules.avoid(avoider);
+    assert.equal(avoider.avoids, 1);
+    globalThis.localStorage = undefined;
+    avoider.avoids = 5;
+    assert.deepEqual(award(avoider), ['pacifists-luck']);
+    assert.deepEqual(award(avoider), []);
+    assert(readUnlocked().has('first-blood'));
   } finally {
     delete globalThis.localStorage;
   }

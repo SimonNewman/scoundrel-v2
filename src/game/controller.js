@@ -1,5 +1,6 @@
 import * as Rules from './rules.js';
 import { recordRun } from './stats.js';
+import { award } from './achievements.js';
 import { $ } from '../dom.js';
 import { backdrop } from '../artwork.js';
 import { sound, music } from '../effects/audio.js';
@@ -114,8 +115,13 @@ async function avoid() {
   animateAvoid();
   await sleep(480);
   Rules.avoid(state);
+  unlock();
   setBusy(false);
   deal(state, actions);
+}
+
+function unlock(event) {
+  if (!state.practiceMoves) (state.unlocked ??= []).push(...award(state, event));
 }
 
 function pick(index, touch = false) {
@@ -132,6 +138,7 @@ async function resolve(index, armed) {
   if (busy) return;
   const event = Rules.play(state, index, armed);
   if (!event) return;
+  unlock(event);
   // Save before the animations so closing the page cannot lose the result.
   const unsaved = state.done && !state.practiceMoves && !recordRun(state);
   closePanel();
@@ -150,7 +157,7 @@ async function resolve(index, armed) {
     sound(state.done);
     if (state.done === 'won') music('won');
     renderResult(state, actions);
-    if (unsaved) $('notice').textContent = 'This browser could not save your statistics.';
+    if (unsaved) $('notice').textContent = 'This browser could not save your progress.';
     return;
   }
   if (event.advance) await sleep(200);

@@ -3,6 +3,7 @@ import { icon } from './Icon.js';
 import { sound } from '../effects/audio.js';
 import { guide } from '../dialogs/Guide.js';
 import { statistics } from '../dialogs/Statistics.js';
+import { showAchievements } from '../dialogs/Achievements.js';
 import { frames } from '../effects/animations.js';
 import { randomSeed } from '../game/deck.js';
 import { logo } from '../artwork.js';
@@ -21,7 +22,10 @@ export function mountHome(main, start) {
         <button id="practice" type="submit" class="btn">Practice</button>
         <button id="learn" type="button" class="btn">How to Play</button>
       </div>
-      <button id="stats" type="button" class="link">Statistics</button>
+      <div class="home-links records">
+        <button id="stats" type="button" class="link">Statistics</button>
+        <button id="trophies" type="button" class="link">Achievements</button>
+      </div>
       <div class="seed-entry">
         <label for="seed">Seed</label>
         <input id="seed" type="text" maxlength="32" placeholder="Random" autocomplete="off" autocapitalize="off" spellcheck="false" title="Enter a seed to repeat a deal. Leave blank for a random game.">
@@ -55,6 +59,7 @@ export function mountHome(main, start) {
 
   $('learn').onclick = () => guide();
   $('stats').onclick = statistics;
+  $('trophies').onclick = () => showAchievements();
 }
 
 export function animateHome() {

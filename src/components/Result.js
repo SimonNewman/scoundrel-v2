@@ -2,12 +2,14 @@ import { $, q } from '../dom.js';
 import { icon } from './Icon.js';
 import { frames } from '../effects/animations.js';
 import { bindSeed } from './Seed.js';
+import { showAchievements } from '../dialogs/Achievements.js';
 
 export function renderResult(state, { start, home, undo, isBusy }) {
   const win = state.done === 'won';
   const adjustment = win
     ? ['Final potion bonus', `+${state.bonus}`]
     : ['Monsters left undefeated', `-${state.penalty}`];
+  const fresh = state.unlocked ?? [];
   $('result').innerHTML = `<div class="summary ${state.done}">
     <div class="gilded">${icon(win ? 'crown' : 'monster')}</div>
     <h1>${win ? 'Dungeon Cleared' : 'You Have Fallen'}</h1>
@@ -20,6 +22,7 @@ export function renderResult(state, { start, home, undo, isBusy }) {
             <div><dt>${adjustment[0]}</dt><dd>${adjustment[1]}</dd></div>
           </dl>`}
       <p>Room ${state.room} / 15 &nbsp; · &nbsp; ${state.slain} monster${state.slain === 1 ? '' : 's'} slain</p>
+      ${fresh.length ? `<button class="link" id="unlocked">${fresh.length} new achievement${fresh.length === 1 ? '' : 's'}</button>` : ''}
       <button class="seed-copy" id="endSeed"></button>
     </div>
     <button class="btn ruby" id="again">${icon('play')}New Game</button>
@@ -28,6 +31,7 @@ export function renderResult(state, { start, home, undo, isBusy }) {
   </div>`;
   bindSeed($('endSeed'), state.seed, isBusy);
   if (state.practiceMoves) $('undoResult').onclick = undo;
+  if (fresh.length) $('unlocked').onclick = () => showAchievements(fresh);
   $('again').onclick = () => start();
   $('return').onclick = home;
   $('replay').onclick = () => start(state.seed);

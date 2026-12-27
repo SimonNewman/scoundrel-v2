@@ -30,6 +30,7 @@ function start(seed = '', deck) {
     kills: [],
     slain: 0,
     avoided: false,
+    avoids: 0,
     room: 1,
     done: null,
     score: 0,
@@ -64,6 +65,7 @@ function avoid(s) {
   s.deck.push(...s.hand);
   s.hand.fill(null);
   s.avoided = true;
+  s.avoids++;
   fill(s);
   return true;
 }

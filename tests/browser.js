@@ -99,6 +99,9 @@ try {
   await click('#stats');
   assert.deepEqual(await tally(), ['0', '0', '–', '–', '0']);
   await click('#statsDone');
+  await click('#trophies');
+  assert.equal(await page.locator('.trophies .locked').count(), 9);
+  await click('#trophiesDone');
   await start('TEST');
   assert(await page.isHidden('#undo'));
   assert.deepEqual(await names(), ['Herb Vial', 'Dire Wolf', 'War Troll', 'Hydra']);
@@ -132,6 +135,10 @@ try {
   await click('#bare');
   await page.waitForSelector('.summary.lost');
   assert.deepEqual(await tally(), ['0', '-187']);
+  assert.equal(await page.textContent('#unlocked'), '1 new achievement');
+  await click('#unlocked');
+  assert.equal(await page.textContent('.trophies .new h3'), 'First Blood');
+  await click('#trophiesDone');
   await click('#replay');
   assert.equal(await page.$('#runSeed'), null);
   await click('#pause');
@@ -143,6 +150,8 @@ try {
   await ready();
   await page.hover('#actions');
   assert.match(await page.textContent('#hint'), /before taking a card/);
+  // A parked mouse would replace the card's hint when Avoid Room unlocks.
+  await page.mouse.move(0, 0);
   await press('2');
   await ready();
   const target = '.card[data-index="2"]';
@@ -167,8 +176,12 @@ try {
   assert.equal(await page.textContent('#armed small'), 'Targets 6 or less');
   await click('#bare');
   await page.waitForSelector('.summary.lost');
+  assert.equal(await page.locator('#unlocked').count(), 0);
   await click('#return');
   await page.reload();
+  await click('#trophies');
+  assert.deepEqual(await page.locator('.trophies .unlocked h3').allTextContents(), ['First Blood']);
+  await click('#trophiesDone');
   await click('#stats');
   assert.equal((await tally())[0], '2');
   assert.equal((await tally())[1], '0 (0%)');
