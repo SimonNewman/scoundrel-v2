@@ -12,7 +12,7 @@ export function showSpells(state, cast) {
   openPanel(
     'Spells',
     `<p class="details"><b>${chargeText(state.hero, state.charges)}</b><br>${
-      state.charges ? 'Each spell costs one charge.' : 'Take a Joker to gain a charge.'
+      state.charges ? 'Each spell costs one charge.' : 'Channel a Shrine to gain a charge.'
     }</p>
     <div class="choices">
       <button id="restoration" class="choose" ${canCast(state, 'restoration') ? '' : 'disabled'}>

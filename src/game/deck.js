@@ -62,7 +62,7 @@ Object.freeze(pool);
 // Only classes that use charges receive Jokers. Keep them out of Classic's pool.
 const jokers = [0, 1].map((n) =>
   Object.freeze({
-    type: 'joker', name: 'Joker', kind: '+1 charge', rank: '★', symbol: 'dice',
+    type: 'joker', name: 'Shrine', kind: '+1 charge', rank: '♦', symbol: 'crystal',
     value: 0, id: pool.length + n,
   }),
 );

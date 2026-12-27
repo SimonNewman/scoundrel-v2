@@ -5,12 +5,29 @@
   filter: saturate(0.25) brightness(0.68);
 }
 .card.joker {
-  --tint: #ffda89;
-  --dark: #35204f;
-  --light: #a673e0;
-  --solid: #5b3391;
-  --border: #d9a45c;
-  --glow: #b36bff;
+  --tint: #e9beff;
+  --dark: #360c62;
+  --light: #d580ff;
+  --solid: #871cd6;
+  --border: #eaadff;
+  --glow: #ba47ff;
+}
+.card.joker .banner:before {
+  background: linear-gradient(#fff4ff, #dea6ff 35%, #a34fea 80%);
+}
+.shrine h2 {
+  color: #e9beff;
+}
+.shrine canvas {
+  box-shadow: 0 0 0 3rem #cf8dff, 0 0 24rem #a632f966;
+}
+.shrine #take:after {
+  background: linear-gradient(#a742da, #811abb 49%, #7310a8 50%, #531083);
+  box-shadow:
+    inset 0 4rem #d580ff,
+    inset 0 -5rem #360c62,
+    inset 4rem 0 #b65cea,
+    inset -4rem 0 #5b0e8e;
 }
 .adventure .row canvas,
 :is(#fireball, #restoration, #enchantment) canvas {

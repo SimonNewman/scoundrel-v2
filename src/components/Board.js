@@ -126,7 +126,7 @@ export function animatePlay(index, event, lost) {
     monster: event.spell === 'fireball' ? 'Fireball!' : lost ? 'Defeated' : delta ? delta + ' HP' : 'Blocked!',
   }[type];
   const color = {
-    joker: '#ffda89',
+    joker: '#ebc2ff',
     potion: '#95ffb7',
     waste: '#dfdcf4',
     weapon: '#8be7ff',

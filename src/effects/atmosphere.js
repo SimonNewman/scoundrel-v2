@@ -147,7 +147,7 @@ function burst(box, kind) {
     monster: ['#ff3626', '#ffb44b', '#fff0c1', '#c11e37'],
     potion: ['#27ed89', '#77ffbd', '#b8ff5b', '#fcffc1'],
     weapon: ['#54bdff', '#fbfbea', '#5684ff', '#ffde81'],
-    joker: ['#ffda89', '#f7dfff', '#b36bff'],
+    joker: ['#ea86ff', '#f7dfff', '#b36bff'],
     waste: ['#a9b6c8', '#d1c6b6'],
   }[kind];
   if (kind === 'monster') cuts.push({ x, y, age: 0 });

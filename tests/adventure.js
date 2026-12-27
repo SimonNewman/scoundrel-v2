@@ -17,7 +17,7 @@ try {
 
   const pixels = (selector) => page.locator(selector).evaluate((canvas) => canvas.toDataURL());
   let spellArt;
-  // Seed 901 deals Jokers in slots 1 and 3. Only Ranger and Knight still
+  // Seed 901 deals Shrines in slots 1 and 3. Only Ranger and Knight still
   // need to be enabled in the test page until TASK-13 and TASK-14 ship.
   for (const [i, type, start] of [[2, 'tactical', 0], [3, 'shield', 1], [1, 'spell', 1]]) {
     await page.tap('#playGame');
@@ -25,7 +25,7 @@ try {
     await page.tap('#adventure');
     await page.locator('.tab').nth(i).tap();
     if (i === 1) {
-      assert.match(await page.textContent('.page'), /46 cards including two Jokers/);
+      assert.match(await page.textContent('.page'), /46 cards including two Shrines/);
       spellArt = await page.locator('.adventure .row canvas').evaluateAll((items) => items.map((c) => c.toDataURL()));
       assert.equal(new Set(spellArt).size, 3);
     } else {
@@ -33,13 +33,15 @@ try {
     }
     await page.tap('#playHero');
     assert.equal(await page.textContent('#left'), '46');
+    assert.deepEqual(await page.locator('.joker .cardname').allTextContents(), ['Shrine', 'Shrine']);
     const charges = page.locator('#charges');
     assert(await charges.isVisible());
     const initial = await charges.textContent();
     assert.equal(initial, start ? `1 ${type} charge` : '0 tactical charges');
     await page.tap('.joker[data-index="0"]');
+    assert.equal(await page.textContent('#panelTitle'), 'Shrine');
     assert.match(await page.textContent('#panel'), new RegExp('1 ' + type + ' charge'));
-    assert.equal(await page.textContent('#take'), 'Gain Charge');
+    assert.equal(await page.textContent('#take'), 'Channel Power');
     await page.tap('#cancelSupply');
     assert.equal(await charges.textContent(), initial);
     await page.tap('.joker[data-index="0"]');
@@ -125,7 +127,7 @@ try {
   await page.tap('#confirm');
 
   // Equip the Dagger and defeat the Hydra. The Red Dragon is now
-  // above the weapon limit, and a Joker is available for a second spell.
+  // above the weapon limit, and a Shrine is available for a second spell.
   await page.tap('#playGame');
   await page.fill('#seed', '47892');
   await page.tap('#adventure');

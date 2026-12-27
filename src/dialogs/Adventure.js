@@ -10,7 +10,7 @@ export function showAdventure(play, hero = heroes[0]) {
     ['Difficulty', `${hero.difficulty} (provisional)`],
     ['Health', hero.hp],
     ['Starts with', hero.starts ?? chargeText(hero, hero.charge.start)],
-    ['Each Joker', hero.charge ? '+' + chargeText(hero, 1) : 'No Jokers in the deck'],
+    ['Each Shrine', hero.charge ? '+' + chargeText(hero, 1) : 'No Shrines in the deck'],
   ];
   openPanel(
     'Adventure',
@@ -23,7 +23,7 @@ export function showAdventure(play, hero = heroes[0]) {
       ${hero.abilities.map(([symbol, name, text]) => `<div class="row">${hero.id === 'wizard' ? '' : icon(symbol)}<div><h3>${name}</h3><p>${text}</p></div></div>`).join('')}
       <p class="details">${
         hero.playable
-          ? `Adventure prototype · ${adventurePool(hero).length} cards${hero.charge ? ' including two Jokers' : ''}`
+          ? `Adventure prototype · ${adventurePool(hero).length} cards${hero.charge ? ' including two Shrines' : ''}`
           : 'Not playable yet. These abilities are still being built.'
       }</p>
     </div>

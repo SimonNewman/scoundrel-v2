@@ -2,7 +2,7 @@
 id: doc-1
 title: Scoundrel product proposal and roadmap
 created_date: '2026-12-27T15:01:57Z'
-updated_date: '2026-12-27T21:15:14Z'
+updated_date: '2026-12-27T21:27:08Z'
 labels:
   - product
   - design
@@ -27,7 +27,7 @@ labels:
 | Personal statistics | Yes | Yes | Yes |
 | Achievements | Yes | Yes | Yes |
 
-The planned Adventure deck has 50 cards for the Scoundrel, who receives no Jokers. The free Daily Challenge uses Classic rules.
+The planned Adventure deck has 50 cards for the Scoundrel, who receives no Shrines. The free Daily Challenge uses Classic rules.
 
 ## 2. Monetisation
 
@@ -58,7 +58,7 @@ Make the free game feel complete. Give card interactions satisfying feedback, pr
 
 ## 4. Adventure Mode — premium
 
-The prototype uses the 44 Classic cards for the Scoundrel and adds two Jokers for the other classes. The full expansion adds six red encounters (Jacks, Queens and Aces). The two red Kings are deferred with [TASK-15](../archive/tasks/task-15%20-%20Trade-discarded-supplies-with-both-Kings.md). Resolve encounters within the same four-card rooms and keep the underlying combat rules consistent across modes.
+The prototype uses the 44 Classic cards for the Scoundrel and adds two purple Shrines for the other classes. Each Shrine represents a Joker in the physical deck. The full expansion adds six red encounters (Jacks, Queens and Aces). The two red Kings are deferred with [TASK-15](../archive/tasks/task-15%20-%20Trade-discarded-supplies-with-both-Kings.md). Resolve encounters within the same four-card rooms and keep the underlying combat rules consistent across modes.
 
 | Card | Name | Function |
 |---|---|---|
@@ -72,20 +72,20 @@ The prototype uses the 44 Classic cards for the Scoundrel and adds two Jokers fo
 | Q♦ | Queen of Steel | Choose an offensive blessing |
 | A♥ | Phoenix Heart | Single-use resurrection |
 | A♦ | Legendary Blade | Strength 14 weapon |
-| Joker × 2 | Class ability | Gain one ability charge per Joker |
+| Joker × 2 | Shrine | Channel power to gain one class charge |
 
-**52 cards** in total, including 26 monsters, nine potions, nine weapons, six special red cards and two Jokers.
+**52 cards** in total, including 26 monsters, nine potions, nine weapons, six special red cards and two Shrines.
 
 ## 5. Playable classes
 
 Give each class a distinct style of play. Difficulty ratings are provisional until playtesting.
 
-| Class | Difficulty | Starting HP | Playstyle | Starting resources | Each Joker |
+| Class | Difficulty | Starting HP | Playstyle | Starting resources | Each Shrine |
 |---|---|---:|---|---|---|
 | Wizard | Easy | 20 | Magic and survival | 1 spell charge | +1 spell charge |
 | Ranger | Normal | 20 | Preparation and resource management | 1 reusable backpack | +1 tactical charge |
 | Knight | Normal | 25 | Defensive combat | 1 shield charge | +1 shield charge |
-| Scoundrel | Hard | 20 | Pure strategy | None | No Jokers |
+| Scoundrel | Hard | 20 | Pure strategy | None | No Shrines |
 
 ### 🧙 The Wizard
 
@@ -128,7 +128,7 @@ Start at the maximum of 25 HP. Offer straightforward defensive choices for playe
 
 *“No magic. No armour. No second chances.”*
 
-Playable in Classic and Adventure. Start with no equipment, abilities or Jokers. The planned expansion adds six red encounters to the original 44 cards for a 50-card dungeon.
+Playable in Classic and Adventure. Start with no equipment, abilities or Shrines. The planned expansion adds six red encounters to the original 44 cards for a 50-card dungeon.
 
 ## 6. Special encounters
 
@@ -289,7 +289,7 @@ Allow browsing of class selection and ability descriptions before purchase. The 
 | Phase | Focus | Scope |
 |---|---|---|
 | 1 | Perfect the free game | Verify original rules, improve onboarding, preview damage, add Practice, personal statistics, achievements and Daily Challenges, and polish visuals |
-| 2 | Build the Adventure prototype | Class selection, Wizard, Ranger, Knight, Joker charges and difficulty playtests |
+| 2 | Build the Adventure prototype | Class selection, Wizard, Ranger, Knight, Shrine charges and difficulty playtests |
 | 3 | Complete the expansion | Necromancers, Queen blessings, legendary Aces, full-deck balance, Adventure achievements, premium unlock and purchase restoration |
 | 4 | Long-term features | Endless Mode, dungeon curses, additional classes, cosmetic unlocks and optional leaderboards |
 
@@ -383,4 +383,4 @@ Consider an original name, setting, artwork and identity built around the expand
 
 ## Recommendation
 
-Keep Classic, Practice and Daily free. A single permanent purchase should unlock Adventure and Endless. Launch with the Scoundrel, Wizard, Ranger and Knight. Let the cards carry the rules. Jokers power abilities, Jacks offer risks, Queens grant blessings and Aces bring legendary equipment and resurrection. Achievements, cosmetics, daily challenges, deeper floors and curses give players reasons to return while keeping the core game simple.
+Keep Classic, Practice and Daily free. A single permanent purchase should unlock Adventure and Endless. Launch with the Scoundrel, Wizard, Ranger and Knight. Let the cards carry the rules. Shrines power abilities, Jacks offer risks, Queens grant blessings and Aces bring legendary equipment and resurrection. Achievements, cosmetics, daily challenges, deeper floors and curses give players reasons to return while keeping the core game simple.

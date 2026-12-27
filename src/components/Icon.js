@@ -1,4 +1,5 @@
 export const shapes = {
+  crystal: 'M7 0h2v2h2v2h2v2h1v4h-2v2h-2v2H9v2H7v-2H6v-2H4v-2H2V6h1V4h2V2h2ZM7 4H6v2H5v3h1v2h1Z',
   dice: 'M2 1h12v1h1v12h-1v1H2v-1H1V2h1ZM3 3v3h3V3Zm7 0v3h3V3ZM7 7v2h2V7Zm-4 3v3h3v-3Zm7 0v3h3v-3Z',
   copy: 'M1 1h10v3H9V3H3v6h1v2H1ZM5 5h10v10H5Zm2 2v6h6V7Z',
   replay:
