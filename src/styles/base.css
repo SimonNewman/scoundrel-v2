@@ -1,0 +1,327 @@
+@font-face {
+  font-family: Jersey;
+  src: url(../assets/fonts/Jersey10.ttf) format('truetype');
+  font-display: block;
+}
+:root {
+  font-size: min(0.0625vw, 0.11111111vh);
+  --gold: #ffda89;
+  --cream: #fff1cf;
+  --shade: #090817;
+  --ash: #c5bdd1;
+  --cut: polygon(
+    0 8rem,
+    4rem 8rem,
+    4rem 4rem,
+    8rem 4rem,
+    8rem 0,
+    calc(100% - 8rem) 0,
+    calc(100% - 8rem) 4rem,
+    calc(100% - 4rem) 4rem,
+    calc(100% - 4rem) 8rem,
+    100% 8rem,
+    100% calc(100% - 8rem),
+    calc(100% - 4rem) calc(100% - 8rem),
+    calc(100% - 4rem) calc(100% - 4rem),
+    calc(100% - 8rem) calc(100% - 4rem),
+    calc(100% - 8rem) 100%,
+    8rem 100%,
+    8rem calc(100% - 4rem),
+    4rem calc(100% - 4rem),
+    4rem calc(100% - 8rem),
+    0 calc(100% - 8rem)
+  );
+  --brass: linear-gradient(
+    #ffe08e 0 5%,
+    #d49547 5% 11%,
+    #ad682d 11% 53%,
+    #74432b 53% 89%,
+    #e4a64e 89% 95%,
+    #8c5023 95%
+  );
+  --panel: linear-gradient(#302c43, #211e33 25%, #131223);
+}
+* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+body,
+html,
+main,
+section,
+#air,
+#fx,
+#veil {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  margin: 0;
+}
+body {
+  font:
+    30rem/1 Jersey,
+    monospace;
+  color: var(--cream);
+  background: #070615;
+  user-select: none;
+  text-shadow:
+    0 3rem #090619,
+    0 0 8rem #090619;
+}
+h1,
+h2,
+h3,
+p,
+b,
+strong {
+  font-weight: 400;
+  margin: 0;
+}
+img,
+canvas {
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  padding: 0;
+  outline: none;
+  text-shadow: inherit;
+  transition:
+    translate 0.12s steps(3),
+    filter 0.15s;
+}
+button:focus-visible {
+  outline: 4rem solid #fff7b8;
+  outline-offset: 5rem;
+}
+button:is(.square, .btn, .choose, .seed-copy) {
+  clip-path: var(--cut);
+}
+button:is(.square, .btn, .choose):focus-visible {
+  border-color: #fff7b8;
+  background: #fff7b8;
+  outline-offset: -4rem;
+}
+.seed-copy:focus-visible {
+  outline-offset: -4rem;
+}
+button:not(:disabled):active {
+  translate: 0 4rem;
+}
+button:disabled {
+  cursor: default;
+}
+.icon {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  flex: none;
+  pointer-events: none;
+  filter: drop-shadow(0 2rem #09071588);
+}
+#world {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  /* Always 16:9 like the artwork, covering the viewport and cropping the overflow. */
+  width: max(100vw, 177.78vh);
+  height: max(100vh, 56.25vw);
+  pointer-events: none;
+}
+#world img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+/* The title's torch pair is centred at 51.8% of the artwork. */
+#world img.intro {
+  transform-origin: right center;
+  scale: 1.037;
+}
+#air {
+  mix-blend-mode: screen;
+}
+#veil {
+  pointer-events: none;
+  background:
+    linear-gradient(#07051b35, transparent 23%, transparent 72%, #060414b0 100%),
+    radial-gradient(ellipse at 50% 47%, transparent 47%, #04041614 76%, #04041677);
+}
+body[data-view='play'] #veil {
+  background:
+    linear-gradient(#07071ce6, #0402133d 20%, #07031924 53%, #090715bd 90%, #060511d9),
+    radial-gradient(ellipse at center, #09061376, transparent 70%);
+}
+body[data-view='result'] #veil {
+  background:
+    radial-gradient(ellipse at center, #0e051eb8 7%, #0a091945 49%, transparent 70%),
+    linear-gradient(#06041133, transparent, #05031866);
+}
+nav {
+  position: absolute;
+  top: 30rem;
+  right: 35rem;
+  display: flex;
+  gap: 15rem;
+  z-index: 5;
+}
+.square,
+.btn,
+.frame {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 4rem solid #0c0918;
+  background: #100b16;
+}
+.frame {
+  box-shadow:
+    0 5rem 0 #080612,
+    0 9rem 15rem #06051175;
+}
+.square:before,
+.btn:before,
+.frame:before,
+.square:after,
+.btn:after,
+.frame:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  clip-path: var(--cut);
+  background: var(--brass);
+}
+.square:after,
+.btn:after,
+.frame:after {
+  inset: 4rem;
+  z-index: -1;
+  background: var(--panel);
+  box-shadow:
+    inset 0 3rem 0 #645575,
+    inset 0 -4rem #0e0a1c,
+    inset 3rem 0 #454158,
+    inset -3rem 0 #332841;
+}
+.square {
+  height: 59rem;
+  width: 59rem;
+  font-size: 29rem;
+  color: #ffdf94;
+}
+.square:after {
+  inset: 3rem;
+}
+.square:hover,
+.btn:not(:disabled):hover {
+  filter: brightness(1.21) drop-shadow(0 0 9rem #ffd37254);
+  translate: 0 -3rem;
+}
+.square:hover:active,
+.btn:not(:disabled):hover:active {
+  translate: 0 3rem;
+  filter: brightness(1.08);
+}
+.btn {
+  gap: 19rem;
+  height: 83rem;
+  width: 357rem;
+  font-size: 41rem;
+  letter-spacing: 1rem;
+  color: #fff0cd;
+  text-shadow:
+    0 4rem #100a1e,
+    2rem 0 #140914,
+    -2rem 0 #140914;
+}
+.btn .icon {
+  width: 31rem;
+  height: 31rem;
+  color: #ffd581;
+}
+.btn.ruby {
+  color: #fff2ba;
+  text-shadow:
+    0 4rem #611229,
+    2rem 0 #611229,
+    -2rem 0 #611229;
+}
+.btn.ruby:after {
+  background: linear-gradient(#bd2536, #a31b33 49%, #91162c 50%, #701022);
+  box-shadow:
+    inset 0 4rem #ec5f4d,
+    inset 0 -5rem #510e24,
+    inset 4rem 0 #da4343,
+    inset -4rem 0 #7c132c;
+}
+.btn.ruby:before {
+  background: linear-gradient(
+    #fff2a5 0 6%,
+    #ffc55d 6% 13%,
+    #cd7626 13% 57%,
+    #ffbd4a 57% 90%,
+    #ffe07b 90% 95%,
+    #95521f 95%
+  );
+}
+.btn.ruby .icon {
+  color: #ffe083;
+  filter: drop-shadow(0 3rem #731326);
+}
+.stud,
+.stud:after {
+  position: absolute;
+  width: 10rem;
+  height: 10rem;
+  background: #fac263;
+  box-shadow:
+    inset 3rem 3rem #ffea98,
+    inset -3rem -3rem #ae5922,
+    0 0 0 2rem #441432;
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+.stud {
+  left: 21rem;
+}
+.stud.end {
+  left: auto;
+  right: 21rem;
+}
+.frame:after {
+  background: linear-gradient(125deg, #282338, #131328 55%, #241e31);
+  box-shadow:
+    inset 0 0 0 3rem #090816,
+    inset 0 5rem #524152,
+    inset 0 -5rem #080511;
+}
+#notice {
+  position: absolute;
+  z-index: 12;
+  left: 50%;
+  bottom: 6%;
+  translate: -50%;
+  color: #fff4d9;
+  padding: 12rem 27rem;
+  background: #08051ede;
+  max-width: 85%;
+  text-align: center;
+  pointer-events: none;
+}
+#notice:empty {
+  display: none;
+}

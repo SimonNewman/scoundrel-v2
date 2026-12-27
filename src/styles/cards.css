@@ -1,0 +1,297 @@
+/* Card layers */
+.slot:hover,
+.slot:focus-within {
+  z-index: 3;
+}
+.card {
+  width: 100%;
+  height: 100%;
+  display: block;
+  position: relative;
+  isolation: isolate;
+  --tx: 0deg;
+  --ty: 0deg;
+  --mx: 50%;
+  --my: 10%;
+  --a: 0;
+  --tint: #ff6a62;
+  --dark: #3f101e;
+  --light: #fa5a48;
+  --solid: #9d1a32;
+  --border: #dc8055;
+  --glow: #ff4538;
+  transition:
+    transform 0.25s cubic-bezier(0.23, 0.9, 0.29, 1.3),
+    filter 0.2s;
+  filter: drop-shadow(0 13rem 7rem #050212b0) drop-shadow(0 0 var(--radius) var(--halo));
+}
+.card.weapon {
+  --tint: #7fd6ff;
+  --dark: #112553;
+  --light: #41adff;
+  --solid: #1951a4;
+  --border: #7cbeed;
+  --glow: #249cff;
+}
+.card.potion {
+  --tint: #73f8af;
+  --dark: #0b3734;
+  --light: #38c579;
+  --solid: #07805f;
+  --border: #56d598;
+  --glow: #31ff88;
+}
+.slot:not(.busy) .card:is(:hover, :focus-visible) {
+  transform: translateY(-19rem) rotateX(var(--tx)) rotateY(var(--ty)) scale(1.083);
+  /* color-mix on both ends: Chrome garbles the glow colour when transitioning from color-mix to a plain colour. */
+  filter: drop-shadow(0 25rem 13rem #040115ca)
+    drop-shadow(0 0 12rem color-mix(in srgb, var(--glow), transparent 0%));
+  --a: 1;
+  transition:
+    transform 0.105s ease-out,
+    filter 0.2s;
+}
+.card:before,
+.card:after,
+.face,
+.face:before,
+.banner,
+.banner:before {
+  content: '';
+  position: absolute;
+  clip-path: var(--cut);
+}
+.card:before {
+  inset: -4rem -4rem -8rem;
+  background: #080613;
+  z-index: -3;
+}
+.card:after {
+  inset: 0 0 -4rem;
+  background: linear-gradient(
+    #fff3b5 0 1.5%,
+    var(--border) 1.5% 45%,
+    var(--solid) 45% 98%,
+    var(--dark) 98%
+  );
+  z-index: -2;
+}
+.face {
+  inset: 5rem;
+  background: linear-gradient(150deg, var(--solid), var(--dark) 80%, var(--solid));
+  box-shadow: inset 0 0 0 3rem #110c1b;
+  z-index: -1;
+  overflow: hidden;
+}
+.face:before {
+  inset: 6rem;
+  border: 2rem solid var(--border);
+  opacity: 0.85;
+}
+.art {
+  display: block;
+  position: absolute;
+  left: 8rem;
+  top: 9rem;
+  width: calc(100% - 16rem);
+  height: 225rem;
+  box-shadow:
+    0 3rem #0a0610,
+    0 0 0 2rem #110613;
+}
+.placard {
+  position: absolute;
+  inset: 236rem 7rem 8rem;
+  background: linear-gradient(0deg, #110d1bf2, var(--dark));
+  border-top: 3rem solid var(--border);
+  border-bottom: 2rem solid var(--solid);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 6rem;
+}
+.cardname {
+  font-size: 36rem;
+  letter-spacing: 0.3rem;
+  white-space: nowrap;
+  color: #fff1d4;
+}
+.kind {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8rem;
+  color: var(--tint);
+  font-size: 23rem;
+  text-transform: uppercase;
+  letter-spacing: 2rem;
+}
+.kind .icon {
+  font-size: 20rem;
+}
+.banner {
+  top: -5rem;
+  left: 6rem;
+  width: 59rem;
+  height: 78rem;
+  background: #0e0713;
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% 78%,
+    85% 78%,
+    85% 84%,
+    70% 84%,
+    70% 90%,
+    60% 90%,
+    60% 95%,
+    40% 95%,
+    40% 90%,
+    30% 90%,
+    30% 84%,
+    15% 84%,
+    15% 78%,
+    0 78%
+  );
+  z-index: 2;
+}
+.banner:before {
+  inset: 3rem;
+  background: linear-gradient(#fff6c2, #ffda80 35%, #e29b4e 80%);
+  clip-path: inherit;
+}
+.banner b {
+  position: absolute;
+  inset: 6rem;
+  clip-path: inherit;
+  background: linear-gradient(120deg, var(--light), var(--solid) 45%, var(--dark));
+  color: #fff5d6;
+  font-size: 51rem;
+  line-height: 1.05;
+  text-shadow:
+    0 3rem #130813,
+    2rem 0 #140a19,
+    -2rem 0 #140a19;
+}
+.trim {
+  position: absolute;
+  top: 2rem;
+  right: 2rem;
+  width: 35rem;
+  height: 35rem;
+  pointer-events: none;
+  filter: drop-shadow(0 3rem #33101d);
+  color: var(--border);
+}
+.trim:before,
+.trim:after {
+  content: '';
+  position: absolute;
+}
+.trim:before {
+  inset: 0;
+  clip-path: polygon(
+    100% 100%,
+    80% 100%,
+    80% 82%,
+    68% 82%,
+    68% 59%,
+    56% 59%,
+    56% 44%,
+    41% 44%,
+    41% 32%,
+    18% 32%,
+    18% 20%,
+    0 20%,
+    0 0,
+    100% 0
+  );
+  background: currentColor;
+}
+.trim:after {
+  width: 8rem;
+  height: 8rem;
+  top: 5rem;
+  right: 5rem;
+  background: #ffe08c;
+  box-shadow:
+    3rem 3rem var(--solid),
+    -3rem -3rem #fff9c9;
+}
+.trim.bl {
+  top: auto;
+  bottom: 2rem;
+  left: 2rem;
+  transform: rotate(180deg);
+}
+.trim.br {
+  top: auto;
+  bottom: 2rem;
+  transform: rotate(90deg);
+}
+.card.rare .trim {
+  color: #f5b24a;
+}
+.card.rare:after {
+  background: linear-gradient(
+    120deg,
+    #ffdf74 5%,
+    var(--border) 18%,
+    #ffdd83 35%,
+    #fff9c5 39%,
+    var(--border) 47%,
+    #de9d48 62%,
+    #ffe398 82%,
+    var(--border)
+  );
+}
+.reflect {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  clip-path: var(--cut);
+  mix-blend-mode: screen;
+  background:
+    radial-gradient(ellipse at var(--mx) var(--my), #fffeed57, transparent 53%),
+    linear-gradient(113deg, transparent 20%, #c3eaff29 36%, transparent 53%);
+  opacity: var(--a);
+  transition: opacity 0.22s;
+}
+.busy {
+  pointer-events: none;
+}
+.slot.empty:before {
+  content: '';
+  position: absolute;
+  inset: 6rem;
+  clip-path: var(--cut);
+  background: #0c071f53;
+  box-shadow:
+    inset 0 0 0 3rem #efc99737,
+    inset 0 0 25rem #0a0619bb;
+}
+.slot.empty:after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 16rem;
+  height: 16rem;
+  border: 3rem solid #fcdc9e5c;
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+.spent {
+  position: absolute;
+  top: 190rem;
+  left: 9rem;
+  right: 9rem;
+  color: #ffdb9c;
+  padding: 7rem 0;
+  background: #130d1bcf;
+  font-size: 26rem;
+  text-shadow: 0 3rem #0e0717;
+}
+.face:has(.spent) .art {
+  filter: saturate(0.42) brightness(0.8);
+}

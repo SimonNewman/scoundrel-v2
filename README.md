@@ -1,0 +1,68 @@
+# Scoundrel V2
+
+Open **[dist/index.html](dist/index.html)** directly in a browser to play offline. You can share that single file. The original `Scoundrel v2.html` is a backup and is never read or overwritten by the build.
+
+## Development
+
+Use Node.js 22.12 or later in the Node 22 series and npm. From this folder, run `npm ci` to install the locked dependencies, then `npm run dev` and open the local URL Vite prints. Changes to the source reload in the browser.
+
+| Command | Purpose |
+| --- | --- |
+| `npm run build` | Regenerate the standalone game with all scripts, styles, artwork, font and font licence embedded |
+| `npm test` | Run the rules tests with Node |
+| `npm run test:e2e` | Build and play through the offline file in headless Chromium |
+
+Building needs `ffmpeg` on the PATH (`brew install ffmpeg`): the music in `src/assets/music/` is compressed to 64 kbps and cached in `node_modules/.cache/music/`, so only the first build is slow. Sound effects in `src/assets/sound/<event>/` are embedded as they are, and one file per folder is picked at random; the event-to-folder and screen-to-track mappings are at the top of `src/effects/audio.js`.
+
+For browser tests, run `npx playwright-core install chromium` once or set `CHROME` to the path of an installed Chrome or Chromium executable.
+
+## Where to edit
+
+- `index.html` contains the page shell. `src/main.js` loads styles and assets and starts the game.
+- `src/game/deck.js` defines the cards and seeded shuffle. Keep the card order and seed streams stable for existing replays.
+- `src/game/rules.js` handles game state, combat, room progression and scoring. It runs without a browser.
+- `src/game/controller.js` coordinates input, screens and turn timing. Components receive state and action callbacks.
+- `src/components/` contains the screens, board, individual cards, HUD, navigation, icons and seed controls. `src/dialogs/` contains combat, guide and menu content plus the shared dialog.
+- `src/styles/` groups CSS by component. The root font size scales with the viewport. At 1600 × 900, one rem equals one pixel.
+- `src/effects/` contains canvas lighting and particles, motion helpers and synthesised sound effects.
+
+## Replacing artwork
+
+Replace a background in `src/assets/images/` by keeping its filename and dimensions. Centre room entrances horizontally so they line up with the cards when the viewport crops the scene. The title screen uses a small crop in `src/styles/base.css` to centre its torches. For card and icon sheets, keep the tile positions or update the crop coordinates in `src/artwork.js`. The card definitions reference tiles in row order, starting at zero.
+
+| Image | Size in pixels | Layout |
+| --- | --- | --- |
+| `intro.webp` | 1920 × 1080 | Title background |
+| `logo.webp` | 2172 × 724 | Title logo |
+| `room-1.webp` through `room-5.webp` | 1920 × 1080 each | Castle hall, overgrown temple, arcane library, forge and crypt |
+| `victory.webp`, `defeat.webp` | 966 × 531 each | Result backgrounds |
+| `minions.webp`, `bosses.webp` | 1254 × 1254 | 4 × 4 monster grids |
+| `weapons.webp`, `potions.webp` | 1254 × 1254 | 3 × 3 grids with custom row offsets for potions |
+| `icons.webp` | 1254 × 1254 | 2 × 2 grid for character, bare hands and deck artwork |
+
+Use seeds `2`, `5`, `10`, `1` and `8` to preview backgrounds 1 through 5 respectively in the opening room. Torch positions for each background are in `src/effects/atmosphere.js`.
+
+<details>
+<summary>AI upscale prompt for the intro and five rooms</summary>
+
+Each original scene was supplied separately to the built-in ImageGen tool with the following prompt. The results were exported as 1920 × 1080 WebP files.
+
+> Upscale the attached game background to 1920 x 1080, landscape 16:9. Faithful high-resolution restoration of this exact pixel art. Preserve original composition, framing, shapes, palette, brightness, contrast, and all object locations, especially both torch flames which must stay precisely aligned with animated game lighting. Refine existing tiny pixel details, keeping sharp square-edged pixel clusters and the same retro game art style. No new objects or characters. No text, UI, border, or watermark. Output just the full bleed background.
+
+</details>
+
+<details>
+<summary>ImageGen prompts for centring rooms 1–4</summary>
+
+The built-in ImageGen tool used the previous version of each room with this prompt. Substitute the corresponding room instruction below for the placeholder.
+
+> Recompose this pixel art game background to fix its off-centre perspective. Create an EXACTLY symmetrical frontal one-point perspective, with the vanishing point precisely at the middle of the picture, x=50%. [Room instruction] Both foreground pillar torches must be equidistant from their respective outside edges, flames at x=9% and 91%, y=35%, equal margins on both sides. Keep the exact same pixel art style, colours, detail, scale, lighting and scenery. Crisp stepped pixel edges. Full bleed 16:9 landscape 1920x1080, no text, no interface, no guides, no watermark, no players.
+
+1. This is a moonlit gothic hall. Align the upper window, crown, arch, far doorway, and red carpet all on the vertical centreline. Twin lions and red banners evenly spaced on both sides. The reference is incorrectly shifted right to x=55%, so move the architecture LEFT.
+2. This is a jungle temple. Align the stone face, arch, steps, and far green light all on the vertical centreline. Keep lush vines, roots, and bioluminescent mushrooms. The reference is incorrectly shifted right to x=53%, so move the architecture LEFT.
+3. This is a purple library. Align the celestial star, rune arch, spiral portal and floor magic circle all on the vertical centreline. Keep shelves and crystal clusters balanced on both sides. The reference is incorrectly shifted right to x=54%, so move the architecture LEFT.
+4. This is a lava forge. Align the carved dwarf face, arch, molten metal stream, anvil and stone path all on the vertical centreline. Twin lava falls and hanging chains evenly spaced on both sides. The reference is incorrectly shifted right to x=53%, so move the architecture LEFT.
+
+</details>
+
+The Jersey 10 font and its SIL Open Font License are in `src/assets/fonts/`. The Vite configuration embeds the licence in the standalone HTML.

@@ -1,0 +1,16 @@
+{
+  "name": "scoundrel-v2",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "test": "node --test tests/rules.test.js",
+    "test:e2e": "npm run build && node tests/browser.js"
+  },
+  "devDependencies": {
+    "playwright-core": "1.66.0",
+    "vite": "7.2.7",
+    "vite-plugin-singlefile": "2.3.0"
+  }
+}

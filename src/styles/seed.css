@@ -1,0 +1,47 @@
+.seed-copy {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  max-width: 385rem;
+  gap: 12rem;
+  font-size: 29rem;
+  line-height: 1.1;
+  color: var(--gold);
+  padding: 6rem 10rem;
+}
+.seed-copy b {
+  color: #fff0ce;
+  max-width: 100%;
+  min-width: 0;
+  white-space: pre;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  letter-spacing: 0.7rem;
+}
+.seed-copy:hover,
+.seed-copy:hover b {
+  color: #fffaba;
+}
+.seed-copy .icon {
+  font-size: 21rem;
+}
+.seed-copy .copied:not(:empty) {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #1d1a31;
+  color: #a6ffbf;
+}
+#manualSeed {
+  width: 100%;
+  background: #100e23;
+  border: 2rem solid #c6965f;
+  text-align: center;
+  padding: 10rem;
+}
+#endSeed {
+  justify-self: center;
+  margin-top: 1rem;
+}

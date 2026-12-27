@@ -1,0 +1,88 @@
+/* Scoundrel • rules adapted from Zach Gage & Kurt Bieg, v1.0 */
+import { pool, randomSeed, stream, shuffle } from './deck.js';
+
+const left = (s) => s.deck.length + s.hand.filter(Boolean).length;
+const canAvoid = (s) => !s.done && !s.avoided && !s.taken && s.hand.length === 4;
+const canStrike = (s, c) => !!s.weapon && (!s.kills.length || s.kills.at(-1).value >= c.value);
+const needed = (s) => (s.room === 15 ? 2 - s.taken : 3 - s.taken);
+function fill(s, held) {
+  s.hand = s.hand.map((c) => c || s.deck.shift()).filter(Boolean);
+  s.taken = 0;
+  s.drank = false;
+  const step = Math.floor(s.nextScene() * (s.scene == null ? 5 : 4));
+  s.scene = s.scene == null ? step : (s.scene + 1 + step) % 5;
+  s.held = held?.id ?? -1;
+}
+
+function start(seed = '', deck) {
+  seed = String(seed).trim() || randomSeed();
+  const key = seed.normalize('NFC').toLowerCase();
+  deck ??= shuffle([...pool], stream('deal/' + key));
+  const s = {
+    seed,
+    nextScene: stream('rooms/' + key),
+    deck,
+    hand: [null, null, null, null],
+    hp: 20,
+    weapon: null,
+    kills: [],
+    slain: 0,
+    avoided: false,
+    room: 1,
+    done: null,
+    score: 0,
+    bonus: 0,
+    penalty: 0,
+  };
+  fill(s);
+  return s;
+}
+
+function avoid(s) {
+  if (!canAvoid(s)) return false;
+  s.deck.push(...s.hand);
+  s.hand.fill(null);
+  s.avoided = true;
+  fill(s);
+  return true;
+}
+
+function play(s, index, armed = false) {
+  const c = s.hand[index];
+  if (!c || s.done || (armed && (c.type !== 'monster' || !canStrike(s, c)))) return;
+  const before = s.hp;
+  const waste = c.type === 'potion' && s.drank;
+  s.hand[index] = null;
+  s.taken++;
+  if (c.type === 'weapon') {
+    s.weapon = c;
+    s.kills = [];
+  } else if (c.type === 'potion') {
+    if (!waste) s.hp = Math.min(20, s.hp + c.value);
+    s.drank = true;
+  } else {
+    s.hp = Math.max(0, s.hp - Math.max(0, c.value - (armed ? s.weapon.value : 0)));
+    if (armed) s.kills.push(c);
+    if (s.hp > 0) s.slain++;
+  }
+  const advance = needed(s) === 0;
+  if (s.hp === 0) {
+    s.done = 'lost';
+    s.penalty = [...s.deck, ...s.hand].reduce(
+      (n, m) => n + (m?.type === 'monster' ? m.value : 0),
+      0,
+    );
+    s.score = 0 - s.penalty;
+  } else if (left(s) === 0) {
+    s.done = 'won';
+    if (c.type === 'potion' && s.hp === 20) s.bonus = c.value;
+    s.score = s.hp + s.bonus;
+  } else if (advance) {
+    s.room++;
+    s.avoided = false;
+    fill(s, s.hand.find(Boolean));
+  }
+  return { card: c, delta: s.hp - before, advance, waste, armed };
+}
+
+export { pool, start, randomSeed, avoid, canAvoid, play, needed, canStrike, left };

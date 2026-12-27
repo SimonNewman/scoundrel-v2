@@ -1,0 +1,144 @@
+import * as Rules from './rules.js';
+import { $ } from '../dom.js';
+import { backdrop } from '../artwork.js';
+import { sound, music } from '../effects/audio.js';
+import { sleep } from '../effects/animations.js';
+import { mountHome, animateHome } from '../components/Home.js';
+import { mountNavigation } from '../components/Navigation.js';
+import { mountBoard, deal, updateBoard, animatePlay, animateAvoid } from '../components/Board.js';
+import { clearHint } from '../components/Card.js';
+import { bindAvoidHint } from '../components/HUD.js';
+import { renderResult } from '../components/Result.js';
+import { closePanel } from '../dialogs/Dialog.js';
+import { guide } from '../dialogs/Guide.js';
+import { showMenu } from '../dialogs/Menu.js';
+import { fight } from '../dialogs/Combat.js';
+
+let state,
+  view,
+  busy = false;
+const isBusy = () => busy;
+const actions = { start, home, menu, pick, isBusy };
+
+export function initGame(main) {
+  mountNavigation(main, menu);
+  mountHome(main, start);
+  mountBoard(main, avoid);
+  main.insertAdjacentHTML('beforeend', '<section id="result" hidden></section>');
+  document.addEventListener('keydown', handleKey);
+  home();
+}
+
+function show(page) {
+  view = page;
+  document.body.dataset.view = page;
+  for (const id of ['play', 'home', 'result']) $(id).hidden = page !== id;
+  $('guide').hidden = $('pause').hidden = page !== 'play';
+  closePanel();
+  clearHint();
+  $('notice').textContent = '';
+}
+
+function home() {
+  show('home');
+  state = null;
+  backdrop(7);
+  music('home');
+  $('hand').replaceChildren();
+  $('result').replaceChildren();
+  animateHome();
+}
+
+function start(seed = '') {
+  state = Rules.start(seed);
+  show('play');
+  music('play');
+  bindAvoidHint(state, isBusy);
+  deal(state, actions);
+}
+
+function menu() {
+  if (!busy && view === 'play') showMenu(state.seed, actions);
+}
+
+function handleKey(e) {
+  if (
+    e.repeat ||
+    e.ctrlKey ||
+    e.altKey ||
+    e.metaKey ||
+    e.target instanceof HTMLInputElement ||
+    e.isComposing
+  )
+    return;
+  const key = e.key.toLowerCase();
+  if (key === 'm') $('audio').click();
+  if (key === 'f') $('expand').click();
+  if ($('panel').open || busy) return;
+  if (key === 'h') guide();
+  if (view !== 'play') return;
+  if (key === 'escape') {
+    e.preventDefault();
+    menu();
+  }
+  if (/^[1-4]$/.test(key)) pick(Number(key) - 1);
+  if (key === 'a') avoid();
+}
+
+function setBusy(locked) {
+  busy = locked;
+  $('guide').disabled = $('pause').disabled = locked;
+  if (locked) {
+    $('avoid').disabled = true;
+    clearHint();
+  }
+  document.querySelectorAll('.slot').forEach((el) => el.classList.toggle('busy', locked));
+}
+
+async function avoid() {
+  if (busy || !Rules.canAvoid(state)) return;
+  setBusy(true);
+  sound('avoid');
+  animateAvoid();
+  await sleep(480);
+  Rules.avoid(state);
+  setBusy(false);
+  deal(state, actions);
+}
+
+function pick(index) {
+  if (busy || state.done || !state.hand[index] || $('panel').open) return;
+  const card = state.hand[index];
+  if (card.type === 'monster' && (state.weapon || card.value >= state.hp))
+    fight(state, index, resolve);
+  else resolve(index, false);
+}
+
+async function resolve(index, armed) {
+  if (busy) return;
+  const event = Rules.play(state, index, armed);
+  if (!event) return;
+  closePanel();
+  setBusy(true);
+  const highlightReward = animatePlay(index, event, state.done === 'lost');
+  if (!event.advance || state.done) updateBoard(state, busy);
+  await sleep(410);
+  const slot = $('hand').children[index];
+  slot.replaceChildren();
+  slot.classList.add('empty');
+  if (state.done) {
+    await sleep(475);
+    setBusy(false);
+    show('result');
+    backdrop(state.done === 'won' ? 5 : 6);
+    sound(state.done);
+    if (state.done === 'won') music('won');
+    renderResult(state, actions);
+    return;
+  }
+  if (event.advance) await sleep(200);
+  setBusy(false);
+  if (event.advance) deal(state, actions);
+  else updateBoard(state, busy);
+  highlightReward();
+}

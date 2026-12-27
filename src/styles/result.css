@@ -1,0 +1,69 @@
+.summary {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 20rem;
+  align-items: center;
+}
+.summary h1 {
+  font-size: 121rem;
+  line-height: 0.9;
+  color: #ffdc72;
+  letter-spacing: 2rem;
+  -webkit-text-stroke: 6rem #321622;
+  paint-order: stroke fill;
+  text-shadow:
+    0 5rem #bd6027,
+    0 10rem #481426,
+    0 16rem #0a081a,
+    0 20rem 14rem #0a081aa8;
+  white-space: nowrap;
+}
+.lost h1 {
+  color: #ff6857;
+  text-shadow:
+    0 5rem #981837,
+    0 10rem #390d24,
+    0 15rem #0c0718;
+}
+.summary .frame {
+  width: 495rem;
+  margin: 12rem auto 7rem;
+  padding: 24rem 34rem;
+  display: grid;
+  gap: 12rem;
+}
+.summary p {
+  font-size: 30rem;
+  color: #ddd5e6;
+}
+.summary h2 {
+  font-size: 57rem;
+  color: #ffdc8e;
+}
+.summary .gilded {
+  font-size: 32rem;
+  letter-spacing: 2rem;
+}
+.summary .gilded .icon {
+  font-size: 55rem;
+  color: #ffda79;
+}
+.summary.lost .icon.monster {
+  color: #ffa88b;
+}
+#return {
+  font-size: 32rem;
+  color: #fff1cf;
+  text-shadow:
+    0 2rem 1rem #100818,
+    0 0 10rem #08041a,
+    0 0 18rem #08041a;
+}
+#return:hover {
+  color: var(--gold);
+}

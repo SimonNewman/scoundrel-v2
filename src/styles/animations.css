@@ -1,0 +1,45 @@
+@keyframes sparkle {
+  0%,
+  19%,
+  100% {
+    scale: 0;
+  }
+  7% {
+    scale: 1.5;
+  }
+  14% {
+    scale: 0.65;
+  }
+}
+@keyframes pulse {
+  to {
+    filter: brightness(1.55);
+  }
+}
+@keyframes window {
+  from {
+    translate: 0 13rem;
+    scale: 0.97;
+    opacity: 0;
+  }
+}
+.float {
+  position: fixed;
+  z-index: 10;
+  pointer-events: none;
+  translate: -50% -50%;
+  font-size: 49rem;
+  text-shadow:
+    0 4rem #09071a,
+    0 0 9rem #0c0416;
+  -webkit-text-stroke: 4rem #11061b;
+  paint-order: stroke fill;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
