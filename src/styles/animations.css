@@ -35,6 +35,10 @@
   -webkit-text-stroke: 4rem #11061b;
   paint-order: stroke fill;
 }
+.still .spark,
+.still #bar .low {
+  animation: none;
+}
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

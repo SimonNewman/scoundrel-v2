@@ -243,9 +243,22 @@ try {
   await playTouchRoom();
 
   await phone.fill('#seed', 'BATTLE');
+  await phone.emulateMedia({ reducedMotion: 'no-preference' });
   await tap('#start');
+  await phone.waitForSelector('body.still');
   await tapCard(0);
+  assert.equal(await phone.locator('body.still').count(), 0);
   await take('#take');
+  await phone.evaluate(() => {
+    Object.defineProperty(document, 'hidden', { configurable: true, value: true });
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  assert.equal(await phone.locator('body.still').count(), 1);
+  await phone.evaluate(() => {
+    delete document.hidden;
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  assert.equal(await phone.locator('body.still').count(), 0);
   await tapCard(1);
   assert.match(await phone.textContent('.supply'), /replace Warhammer/);
   await tap('#cancelSupply');

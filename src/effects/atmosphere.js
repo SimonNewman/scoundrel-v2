@@ -5,12 +5,15 @@ const air = $('air'),
   fx = $('fx'),
   a = air.getContext('2d'),
   f = fx.getContext('2d');
-let region,
+const touch = matchMedia('(pointer: coarse)');
+let frame = null,
+  idleAt,
+  region,
   lights = [],
   lastTick = 0,
   particles = [],
   cuts = [],
-  sky = 'home';
+  sky;
 const fireLocations = [
   [
     [0.094, 0.355],
@@ -45,6 +48,7 @@ function sizeCanvases() {
   air.height = fx.height = Math.round(innerHeight / u);
   const world = $('world');
   region = (world.lastElementChild ?? world).getBoundingClientRect();
+  wake();
 }
 window.addEventListener('resize', sizeCanvases);
 function sceneFX(n) {
@@ -135,7 +139,8 @@ function atmosphere(t) {
 }
 
 function burst(box, kind) {
-  if (!motion()) return;
+  if (!motion() || document.hidden) return;
+  wake();
   const x = ((box.x + box.width / 2) * fx.width) / innerWidth,
     y = ((box.y + box.height * 0.43) * fx.height) / innerHeight;
   const colors = {
@@ -165,7 +170,7 @@ function burst(box, kind) {
 }
 
 function shatter(canvas) {
-  if (!motion()) return;
+  if (!motion() || document.hidden) return;
   const r = canvas.getBoundingClientRect(),
     scale = fx.width / innerWidth;
   const step = canvas.width / 18,
@@ -192,18 +197,38 @@ function shatter(canvas) {
       });
     }
 }
-reduced.addEventListener('change', () => {
-  if (motion()) requestAnimationFrame(tick);
-});
-function tick(time) {
-  if (!motion()) {
-    a.clearRect(0, 0, air.width, air.height);
+function stop() {
+  cancelAnimationFrame(frame);
+  frame = null;
+  document.body.classList.add('still');
+}
+
+function wake() {
+  if (sky == null || document.hidden || !motion()) return;
+  idleAt = performance.now() + 3000;
+  if (frame !== null) return;
+  document.body.classList.remove('still');
+  lastTick = 0;
+  frame = requestAnimationFrame(tick);
+}
+
+function syncEffects() {
+  if (document.hidden || !motion()) {
+    stop();
+    if (!motion()) a.clearRect(0, 0, air.width, air.height);
     f.clearRect(0, 0, fx.width, fx.height);
     particles = [];
     cuts = [];
-    return;
-  }
-  requestAnimationFrame(tick);
+  } else wake();
+}
+document.addEventListener('visibilitychange', syncEffects);
+reduced.addEventListener('change', syncEffects);
+document.addEventListener('pointerdown', wake);
+
+function tick(time) {
+  // Leave the last lighting frame in place while the player considers a move.
+  if (touch.matches && time >= idleAt && !particles.length && !cuts.length) return stop();
+  frame = requestAnimationFrame(tick);
   if (time - lastTick < 30) return;
   const dt = Math.min(0.06, (time - lastTick) / 1000);
   lastTick = time;
@@ -249,4 +274,4 @@ function tick(time) {
   f.globalAlpha = 1;
 }
 
-export { sceneFX, tick, burst, shatter };
+export { sceneFX, burst, shatter };

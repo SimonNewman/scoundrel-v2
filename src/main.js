@@ -9,13 +9,11 @@ import './styles/seed.css';
 import './styles/animations.css';
 import './styles/mobile.css';
 import { loadArtwork } from './artwork.js';
-import { tick } from './effects/atmosphere.js';
 import { initGame } from './game/controller.js';
 
 async function boot() {
   await Promise.all([document.fonts.load('32px Jersey'), loadArtwork()]);
   initGame(document.querySelector('main'));
-  requestAnimationFrame(tick);
 }
 
 boot().catch((error) => {
