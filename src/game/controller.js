@@ -17,6 +17,7 @@ import { closePanel } from '../dialogs/Dialog.js';
 import { guide } from '../dialogs/Guide.js';
 import { showMenu, confirm } from '../dialogs/Menu.js';
 import { showDaily } from '../dialogs/Daily.js';
+import { showTactics, showScout } from '../dialogs/Tactics.js';
 import { showSpells } from '../dialogs/Spells.js';
 import { fight } from '../dialogs/Combat.js';
 import { previewSupply } from '../dialogs/Supply.js';
@@ -32,7 +33,7 @@ const actions = { start, daily, home, menu, pick, undo, isBusy };
 export function initGame(main) {
   mountNavigation(main, menu);
   mountHome(main, { start, resume, daily: () => showDaily(actions) });
-  mountBoard(main, avoid, undo, spells);
+  mountBoard(main, avoid, undo, spells, tactics);
   main.insertAdjacentHTML('beforeend', '<section id="result" hidden></section>');
   document.addEventListener('keydown', handleKey);
   home();
@@ -147,6 +148,7 @@ function handleKey(e) {
   if (/^[1-4]$/.test(key)) pick(Number(key) - 1);
   if (key === 'a') avoid();
   if (key === 's') spells();
+  if (key === 't') tactics();
 }
 
 function setBusy(locked) {
@@ -185,34 +187,58 @@ function spells() {
   showSpells(state, (spell) => resolve(undefined, false, spell));
 }
 
+function tactics() {
+  if (busy || $('panel').open || state?.hero?.id !== 'ranger' || state.done) return;
+  clearHint();
+  showTactics(state, tactic);
+}
+
+function tactic(name, index, order) {
+  return resolveMove({ tactic: name, index, order });
+}
+
 function pick(index, touch = false) {
   if (busy || state.done || !state.hand[index] || $('panel').open) return;
   const card = state.hand[index];
-  if (touch) clearHint();
+  if (state.pinned === index) return;
+  const ranger = state.hero?.id === 'ranger';
+  if (touch || ranger) clearHint();
   if (
     card.type === 'monster' &&
-    (touch || state.weapon || card.value >= state.hp || Rules.canCast(state, 'fireball', index))
+    (touch || ranger || state.weapon || card.value >= state.hp || Rules.canCast(state, 'fireball', index))
   )
-    fight(state, index, resolve);
-  else if (touch) previewSupply(state, index, resolve);
+    fight(state, index, resolve, closePanel, tactic);
+  else if (touch || (ranger && card.type !== 'joker')) previewSupply(state, index, resolve, tactic);
   else resolve(index, false);
 }
 
-async function resolve(index, armed, spell) {
+function resolve(index, armed, spell) {
+  return resolveMove(spell ? { spell, index } : { index, armed });
+}
+
+async function resolveMove(move) {
   if (busy || leaveIfStale()) return;
-  const event = spell ? Rules.castSpell(state, spell, index) : Rules.play(state, index, armed);
+  const { index, spell } = move;
+  const event = Rules.applyMove(state, move);
   if (!event) return;
   unlock(event);
   // Save before the animations so closing the page cannot lose the result.
-  save(spell ? { spell, index } : { index, armed });
+  save(move);
   const unsaved = state.done && isScored() && !recordRun(state);
   closePanel();
   if (!event.card) {
+    if (event.tactic === 'distract') {
+      deal(state, actions, true);
+      return;
+    }
     updateBoard(state, false);
-    const healing = spell === 'restoration';
+    if (event.tactic === 'scout') return showScout(state, tactic);
+    if (event.tactic === 'reorder') return;
+    const healing = spell === 'restoration' || event.supply?.type === 'potion';
     sound(healing ? 'potion' : 'weapon');
     const box = $(healing ? 'health' : 'equipped').getBoundingClientRect();
-    floatText(box, healing ? '+' + event.delta + ' HP' : 'Limit reset', healing ? '#95ffb7' : '#8be7ff');
+    const message = healing ? '+' + event.delta + ' HP' : event.supply ? 'Equipped' : 'Limit reset';
+    floatText(box, message, healing ? '#95ffb7' : '#8be7ff');
     return;
   }
   setBusy(true);

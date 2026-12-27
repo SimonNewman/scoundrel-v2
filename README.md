@@ -43,8 +43,11 @@ Replace a background in `src/assets/images/` by keeping its filename and dimensi
 | `minions.webp`, `bosses.webp` | 1254 × 1254 | 4 × 4 monster grids |
 | `weapons.webp`, `potions.webp` | 1254 × 1254 | 3 × 3 grids with custom row offsets for potions |
 | `heroes.webp` | 1254 × 1254 | 2 × 2 grid of Wizard, Ranger and Knight portraits, with one spare cell |
+| `tactics.png` | 1254 × 1254 | 2 × 2 grid of Carry, Distract, Banish and Scout in reading order |
 | `magic.png` | 1254 × 1254 | 2 × 2 grid of Shrine, Fireball, Restoration and Enchantment in reading order |
 | `icons.webp` | 1254 × 1254 | 2 × 2 grid for character, bare hands and deck artwork |
+
+To try the Ranger, choose Adventure with seed `901`. Channel both Shrines in the first room. Open Tactics (`T`) to Scout or use the backpack. Choose a weapon or potion to Carry it. Select a monster to Banish it or, before the first choice in a full room, Distract it and resolve two other cards. The pinned monster returns next room. Carry takes a room choice, and using a stored supply takes none. The one-potion limit still applies.
 
 Use seeds `2`, `5`, `10`, `1` and `8` to preview backgrounds 1 through 5 respectively in the opening room. Torch positions for each background are in `src/effects/atmosphere.js`.
 

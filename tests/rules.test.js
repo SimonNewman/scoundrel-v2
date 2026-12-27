@@ -487,6 +487,133 @@ test('invalid spells cannot change a run or waste a charge', () => {
   }
 });
 
+const ranger = heroes.find((h) => h.id === 'ranger');
+
+test('Carry stores one supply for free, reuses the slot and respects the potion limit', () => {
+  const [blade, tonic, spare, rat, other] = [26, 35, 36, 0, 1].map((i) => Rules.pool[i]);
+  const s = Rules.start('pack', [blade, tonic, spare, rat, other], ranger);
+  assert(ranger.playable);
+  assert.equal(s.hp, 20);
+  assert.equal(s.charges, 0);
+  assert.equal(Rules.useTactic(s, 'carry', 3), undefined);
+  assert.equal(Rules.useTactic(s, 'carry', 0).card, blade);
+  assert.equal(s.weapon, null);
+  assert.equal(s.backpack, blade);
+  assert.equal(Rules.useTactic(s, 'carry', 1), undefined);
+  Rules.useTactic(s, 'unpack');
+  assert.equal(s.weapon, blade);
+  assert.equal(s.taken, 1);
+  assert.equal(s.backpack, null);
+  s.hp = 14;
+  Rules.play(s, 1);
+  assert.equal(s.hp, 16);
+  const event = Rules.useTactic(s, 'carry', 2);
+  assert(event.advance && !event.waste);
+  assert.equal(s.hp, 16);
+  assert.equal(s.backpack, spare);
+  Rules.useTactic(s, 'unpack');
+  assert.equal(s.hp, 19);
+  assert(s.drank);
+  assert.equal(s.taken, 0);
+  assert.equal(s.charges, 0);
+});
+
+test('a stored potion cannot bypass the room limit or earn a final potion bonus', () => {
+  const s = Rules.start('limit', [35, 36, 0, 1].map((i) => Rules.pool[i]), ranger);
+  Rules.useTactic(s, 'carry', 0);
+  Rules.play(s, 1);
+  assert.equal(Rules.useTactic(s, 'unpack'), undefined);
+  assert.equal(s.backpack, Rules.pool[35]);
+  const last = Rules.start('last', [Rules.pool[35]], ranger);
+  Rules.useTactic(last, 'carry', 0);
+  assert.equal(last.done, 'won');
+  assert.equal(last.bonus, 0);
+  assert.equal(Rules.useTactic(last, 'unpack'), undefined);
+});
+
+test('Distract pins one monster through two choices, then releases it', () => {
+  const s = Rules.start('trap', Rules.pool.slice(0, 6), ranger);
+  const monster = s.hand[2];
+  assert.equal(Rules.useTactic(s, 'distract', 2), undefined);
+  s.charges = 2;
+  Rules.useTactic(s, 'distract', 2);
+  assert.equal(s.charges, 1);
+  assert.equal(Rules.needed(s), 2);
+  assert.equal(Rules.avoid(s), false);
+  assert.equal(Rules.play(s, 2), undefined);
+  assert.equal(Rules.useTactic(s, 'banish', 2), undefined);
+  assert.equal(Rules.useTactic(s, 'distract', 1), undefined);
+  assert.equal(s.charges, 1);
+  assert.equal(Rules.play(s, 0).advance, false);
+  assert.equal(Rules.play(s, 1).advance, true);
+  assert.equal(s.room, 2);
+  assert.equal(s.rooms, 3);
+  assert.equal(s.slain, 2);
+  assert.equal(s.pinned, null);
+  assert.equal(s.hand[2], monster);
+  assert.equal(Rules.play(s, 2).card, monster);
+});
+
+test('Banish moves a monster to the bottom without combat or a kill', () => {
+  const s = Rules.start('17', undefined, ranger);
+  const target = s.hand[3];
+  Rules.play(s, 2);
+  assert.equal(Rules.useTactic(s, 'banish', 0), undefined);
+  assert.equal(Rules.useTactic(s, 'distract', 3), undefined);
+  Rules.useTactic(s, 'banish', 3);
+  assert.equal(s.deck.at(-1), target);
+  assert.equal(s.hand[3], null);
+  assert.equal(s.hp, 20);
+  assert.equal(s.slain, 0);
+  assert.equal(s.taken, 2);
+  assert.equal(s.charges, 0);
+  assert.equal(Rules.left(s), 45);
+});
+
+test('Scout spends on reveal and only accepts a permutation of the revealed cards', () => {
+  const s = Rules.start('901', undefined, ranger);
+  const [first, second, third, ...rest] = s.deck;
+  assert.equal(Rules.useTactic(s, 'carry', 0), undefined);
+  Rules.play(s, 0);
+  Rules.play(s, 2);
+  Rules.useTactic(s, 'scout');
+  assert.equal(s.charges, 1);
+  assert(s.scouting);
+  assert.equal(Rules.useTactic(s, 'scout'), undefined);
+  for (const order of [[0, 0, 1], [0, 1], [3, 1, 2], null])
+    assert.equal(Rules.useTactic(s, 'reorder', undefined, order), undefined);
+  assert.deepEqual(s.deck, [first, second, third, ...rest]);
+  Rules.useTactic(s, 'reorder', undefined, [2, 0, 1]);
+  assert.deepEqual(s.deck, [third, first, second, ...rest]);
+  assert.equal(s.charges, 1);
+  assert.equal(s.taken, 2);
+  assert.equal(s.scouting, false);
+  Rules.useTactic(s, 'scout');
+  Rules.play(s, 1);
+  assert.equal(s.scouting, false);
+  assert.equal(Rules.useTactic(s, 'reorder', undefined, [1, 0, 2]), undefined);
+});
+
+test('Scout handles a short deck and tactics cannot leak to another class', () => {
+  const s = Rules.start('short', Rules.pool.slice(0, 6), ranger);
+  s.charges = 2;
+  Rules.useTactic(s, 'scout');
+  Rules.useTactic(s, 'reorder', undefined, [1, 0]);
+  assert.deepEqual(s.deck, [Rules.pool[5], Rules.pool[4]]);
+  Rules.useTactic(s, 'scout');
+  Rules.avoid(s);
+  assert.equal(s.scouting, false);
+  const empty = Rules.start('empty', Rules.pool.slice(0, 2), ranger);
+  empty.charges = 1;
+  for (const tactic of ['scout', 'banish', 'distract'])
+    assert.equal(Rules.useTactic(empty, tactic, 0), undefined);
+  assert.equal(empty.charges, 1);
+  const mage = Rules.start('17', undefined, wizard);
+  for (const tactic of ['carry', 'unpack', 'banish', 'distract', 'scout', 'reorder'])
+    assert.equal(Rules.useTactic(mage, tactic, tactic === 'carry' ? 0 : 3), undefined);
+  assert.equal(mage.charges, 1);
+});
+
 test('a saved run resumes in the same position, and stale or damaged saves are ignored', () => {
   const store = {};
   globalThis.localStorage = {
@@ -521,6 +648,24 @@ test('a saved run resumes in the same position, and stale or damaged saves are i
     Rules.castSpell(mage, 'fireball', 3);
     Save.saveRun(mage, { spell: 'fireball', index: 3 });
     same(Save.openRun(), mage);
+
+    const trail = Save.createRun('901', false, ranger);
+    const moves = [
+      { index: 0 }, { index: 2 }, { tactic: 'scout' },
+      { tactic: 'reorder', order: [1, 0, 2] }, { index: 1 },
+      { tactic: 'distract', index: 3 }, { tactic: 'carry', index: 0 },
+      { tactic: 'unpack' },
+    ];
+    for (const move of moves) {
+      Rules.replay(trail, [move]);
+      Save.saveRun(trail, move);
+      const restored = Save.openRun();
+      same(restored, trail);
+      for (const key of ['charges', 'backpack', 'pinned', 'scouting', 'weapon'])
+        assert.deepEqual(restored[key], trail[key]);
+    }
+    assert.equal(trail.pinned, 3);
+    assert.equal(trail.weapon.name, 'Dagger');
 
     const s = Save.createRun('BATTLE');
     const tab = Save.openRun();

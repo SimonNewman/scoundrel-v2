@@ -1,9 +1,9 @@
 import { $, q } from '../dom.js';
 import * as Rules from '../game/rules.js';
 import { openPanel, closePanel } from './Dialog.js';
-import { cardArt, magicArt, tile } from '../artwork.js';
+import { cardArt, magicArt, tacticArt, tile } from '../artwork.js';
 
-export function fight(state, index, resolve, cancel = closePanel) {
+export function fight(state, index, resolve, cancel = closePanel, tactic) {
   const c = state.hand[index];
   const w = state.weapon,
     can = Rules.canStrike(state, c);
@@ -25,12 +25,20 @@ export function fight(state, index, resolve, cancel = closePanel) {
         <strong>Fireball<small>${state.charges ? 'Spend 1 spell charge' : 'No charges left'}</small></strong>
         <span class="safe">No damage</span></button>`
     : '';
+  const tactics = state.hero?.id === 'ranger' ? [
+    ['distract', 'Distract', state.taken || state.hand.length < 4
+      ? 'Needs a full, untouched room' : 'Pin it and choose two other cards'],
+    ['banish', 'Banish', state.deck.length ? 'Send to the bottom of the deck' : 'Deck is empty'],
+  ] : [];
   openPanel(
     'Fight Monster',
     `<div class="enemy"><div><h3>${c.name} · ${c.value}</h3><span>${state.hp} health remaining</span></div></div>
     <div class="choices">${armed}
       <button id="bare" class="choose"><strong>Bare Hands<small>${w ? 'Keep weapon limit' : 'Take full damage'}</small></strong>${cost(false)}</button>
       ${fireball}
+      ${tactics.map(([id, name, hint]) => `<button id="${id}" class="choose" ${Rules.canTactic(state, id, index) ? '' : 'disabled'}>
+        <strong>${name} · 1 charge<small>${state.charges ? hint : 'Channel a Shrine first'}</small></strong>
+      </button>`).join('')}
     </div><button class="link" id="cancelFight">Cancel</button>`,
     'battle',
   );
@@ -44,6 +52,10 @@ export function fight(state, index, resolve, cancel = closePanel) {
   if (fireball) {
     $('fireball').prepend(magicArt('fireball'));
     $('fireball').onclick = () => resolve(index, false, 'fireball');
+  }
+  for (const [id] of tactics) {
+    $(id).prepend(tacticArt(id));
+    $(id).onclick = () => tactic(id, index);
   }
   $('cancelFight').onclick = cancel;
 }

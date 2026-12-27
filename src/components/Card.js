@@ -19,10 +19,13 @@ export function clearHint() {
 export function markSpent(s) {
   if (s.drank && !s.done)
     for (const b of document.querySelectorAll('.card.potion')) {
-      if (s.hand[b.dataset.index] && !q('.spent', b)) {
-        q('.face', b).insertAdjacentHTML('beforeend', '<span class="spent">Discard only</span>');
-        b.setAttribute('aria-label', b.getAttribute('aria-label') + ', discard only');
-      }
+      const index = Number(b.dataset.index);
+      const card = s.hand[index];
+      if (!card) continue;
+      const label = Rules.canTactic(s, 'carry', index) ? 'Carry or discard' : 'Discard only';
+      if (!q('.spent', b)) q('.face', b).insertAdjacentHTML('beforeend', '<span class="spent"></span>');
+      q('.spent', b).textContent = label;
+      b.setAttribute('aria-label', `${card.name}, potion ${card.value}, ${label.toLowerCase()}`);
     }
 }
 
@@ -34,7 +37,9 @@ export function describe(c, state) {
     return `Equip <b>${c.name}</b> to block ${v} damage${w ? ' and replace ' + w.name : ''}`;
   if (c.type === 'potion')
     return state.drank
-      ? 'Potion already used this room. Discard without healing.'
+      ? state.hero?.id === 'ranger' && !state.backpack
+        ? 'Potion already used this room. Carry for later or discard.'
+        : 'Potion already used this room. Discard without healing.'
       : state.hp === state.maxHp
         ? 'Health is full. Drinking this uses your potion for the room.'
         : `Drink to restore <b>${Math.min(state.maxHp - state.hp, v)} health</b>`;
@@ -66,6 +71,12 @@ export function makeCard(c, i, state, { pick, isBusy }) {
   const art = cardArt(c);
   art.className = 'art';
   q('.face', b).prepend(art);
+  if (state.pinned === i) {
+    b.disabled = true;
+    b.insertAdjacentHTML('beforeend', '<span class="carried">Pinned</span>');
+    b.setAttribute('aria-label', b.getAttribute('aria-label') + ', pinned until next room');
+    return b;
+  }
   if (state.held === c.id) {
     b.insertAdjacentHTML('beforeend', '<span class="carried">Held</span>');
     b.setAttribute('aria-label', b.getAttribute('aria-label') + ', carried from last room');

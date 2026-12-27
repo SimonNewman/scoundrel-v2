@@ -8,7 +8,7 @@ import { burst, shatter } from '../effects/atmosphere.js';
 import { makeCard, clearHint, markSpent } from './Card.js';
 import { mountHUD, updateHUD } from './HUD.js';
 
-export function mountBoard(main, avoid, undo, spells) {
+export function mountBoard(main, avoid, undo, spells, tactics) {
   main.insertAdjacentHTML(
     'beforeend',
     `<section id="play" hidden>
@@ -29,7 +29,7 @@ export function mountBoard(main, avoid, undo, spells) {
     </div></section>`,
   );
   $('pack').append(tile('icons', 2));
-  mountHUD(avoid, undo, spells);
+  mountHUD(avoid, undo, spells, tactics);
 }
 
 export function updateBoard(s, busy) {
@@ -118,7 +118,7 @@ export function animatePlay(index, event, lost) {
     b = slot.firstChild,
     box = slot.getBoundingClientRect();
   const type = waste ? 'waste' : c.type;
-  const message = {
+  const message = event.tactic === 'carry' ? 'Packed' : event.tactic === 'banish' ? 'Banished' : {
     joker: '+1 charge',
     potion: delta ? '+' + delta + ' HP' : 'Full health',
     waste: 'Discarded',
@@ -132,10 +132,10 @@ export function animatePlay(index, event, lost) {
     weapon: '#8be7ff',
     monster: delta ? '#ff9a85' : '#ffe083',
   }[type];
-  sound(event.armed ? 'strike' : type);
+  sound(event.tactic ? 'avoid' : event.armed ? 'strike' : type);
   burst(box, type);
   floatText(box, message, color);
-  if (type === 'monster') {
+  if (type === 'monster' && !event.tactic) {
     shatter(q('.art', b));
     frames(
       b,
@@ -169,7 +169,9 @@ export function animatePlay(index, event, lost) {
       );
     }
   } else {
-    const r = $(type === 'joker' ? 'charges' : type === 'weapon' ? 'equipped' : 'health').getBoundingClientRect();
+    const destination = event.tactic === 'carry' ? 'tactics' : event.tactic === 'banish' ? 'pack'
+      : type === 'joker' ? 'charges' : type === 'weapon' ? 'equipped' : 'health';
+    const r = $(destination).getBoundingClientRect();
     const dx = r.x + 45 - box.x - box.width / 2,
       dy = r.y + r.height / 2 - box.y - box.height / 2;
     frames(
@@ -192,7 +194,7 @@ export function animatePlay(index, event, lost) {
   }
 
   return () => {
-    if (type === 'potion' || type === 'weapon') {
+    if (!event.tactic && (type === 'potion' || type === 'weapon')) {
       const target = $(type === 'potion' ? 'hero' : 'equipped');
       frames(
         target,

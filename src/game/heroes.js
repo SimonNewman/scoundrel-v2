@@ -35,6 +35,7 @@ export const heroes = [
   },
   {
     id: 'ranger',
+    playable: true,
     name: 'Ranger',
     sheet: 'heroes',
     tile: 1,
@@ -45,10 +46,10 @@ export const heroes = [
     starts: 'Reusable backpack',
     charge: { type: 'tactical', start: 0 },
     abilities: [
-      ['potion', 'Carry · Reusable', 'Store one weapon or potion for later.'],
-      ['monster', 'Distract · 1 charge', 'Pin a monster and resolve two other cards in the room.'],
-      ['exit', 'Banish · 1 charge', 'Send a monster to the bottom of the dungeon.'],
-      ['book', 'Scout · 1 charge', 'Reveal and rearrange the next three cards.'],
+      ['carry', 'Carry · Reusable', 'Store one weapon or potion. Open Tactics to use it for free.'],
+      ['distract', 'Distract · 1 charge', 'Pin a monster before your first choice. Resolve two other cards.'],
+      ['banish', 'Banish · 1 charge', 'Send a monster to the bottom of the dungeon.'],
+      ['scout', 'Scout · 1 charge', 'Reveal and rearrange the next three cards.'],
     ],
   },
   {

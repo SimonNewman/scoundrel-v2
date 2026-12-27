@@ -17,8 +17,7 @@ try {
 
   const pixels = (selector) => page.locator(selector).evaluate((canvas) => canvas.toDataURL());
   let spellArt;
-  // Seed 901 deals Shrines in slots 1 and 3. Only Ranger and Knight still
-  // need to be enabled in the test page until TASK-13 and TASK-14 ship.
+  // Seed 901 deals Shrines in slots 1 and 3. Only Knight needs the test override.
   for (const [i, type, start] of [[2, 'tactical', 0], [3, 'shield', 1], [1, 'spell', 1]]) {
     await page.tap('#playGame');
     await page.fill('#seed', '901');
@@ -28,6 +27,10 @@ try {
       assert.match(await page.textContent('.page'), /46 cards including two Shrines/);
       spellArt = await page.locator('.adventure .row canvas').evaluateAll((items) => items.map((c) => c.toDataURL()));
       assert.equal(new Set(spellArt).size, 3);
+    } else if (i === 2) {
+      assert(await page.isEnabled('#playHero'));
+      const icons = await page.locator('.adventure .row canvas').evaluateAll((items) => items.map((c) => c.toDataURL()));
+      assert.equal(new Set(icons).size, 4);
     } else {
       await page.locator('#playHero').evaluate((button) => { button.disabled = false; });
     }
@@ -51,6 +54,61 @@ try {
     await page.keyboard.press('3');
     await page.waitForSelector('#pause:enabled');
     assert.equal(await charges.textContent(), `${start + 2} ${type} charges`);
+    if (i === 2) {
+      await page.tap('#tactics');
+      assert(await page.isDisabled('#unpack'));
+      await page.tap('#scout');
+      assert.equal(await charges.textContent(), '1 tactical charge');
+      await page.tap('#close');
+      await page.keyboard.press('t');
+      await page.tap('#scout');
+      await page.getByRole('button', { name: 'Move Dagger up' }).tap();
+      await page.tap('#confirmOrder');
+      await page.tap('.card[data-index="3"]');
+      assert(await page.isDisabled('#distract'));
+      await page.tap('#banish');
+      await page.waitForSelector('#pause:enabled');
+      assert.equal(await charges.textContent(), '0 tactical charges');
+      assert.equal(await page.textContent('.card[data-index="0"] .cardname'), 'Dagger');
+      await page.tap('.weapon.card');
+      await page.tap('#carry');
+      await page.waitForSelector('#pause:enabled');
+      await page.reload();
+      await page.tap('#continue');
+      await page.tap('#tactics');
+      assert.match(await page.textContent('#unpack'), /Dagger/);
+      await page.tap('#unpack');
+      assert.match(await page.textContent('#weaponText'), /Dagger/);
+      assert.equal(await page.textContent('#left'), '42');
+
+      // Spend one charge to Banish, then Distract at the start of room two.
+      await page.tap('#pause');
+      await page.tap('#restartSeed');
+      await page.tap('#confirm');
+      for (const key of ['1', '3']) {
+        await page.keyboard.press(key);
+        await page.waitForSelector('#pause:enabled');
+      }
+      await page.keyboard.press('4');
+      await page.tap('#banish');
+      await page.waitForSelector('#pause:enabled');
+      await page.keyboard.press('2');
+      await page.tap('#distract');
+      assert(await page.isDisabled('.card[data-index="1"]'));
+      assert.equal(await page.textContent('#prompt'), 'Choose 2 more cards');
+      assert.equal(await charges.textContent(), '0 tactical charges');
+      await page.tap('.weapon.card');
+      await page.tap('#take');
+      await page.waitForSelector('#pause:enabled');
+      await page.tap('.potion.card');
+      await page.tap('#take');
+      await page.waitForSelector('#pause:enabled');
+      assert.equal(await page.textContent('#room'), 'Room 3 / 16');
+      assert(await page.isEnabled('.card[data-index="1"]'));
+      await page.tap('#pause');
+      await page.tap('#restartSeed');
+      await page.tap('#confirm');
+    }
     if (i === 1) {
       await page.keyboard.press('4');
       assert.equal(await pixels('#fireball canvas'), spellArt[0]);
@@ -86,7 +144,7 @@ try {
     await page.locator('.tab').nth(i).tap();
     assert.match(await page.textContent('.page'), new RegExp(ability));
     assert.match(await page.textContent('.page'), /provisional/);
-    assert.equal(await page.isDisabled('#playHero'), i !== 1);
+    assert.equal(await page.isDisabled('#playHero'), i === 3);
     portraits.add(await page.locator('.hero-card canvas').evaluate((c) => c.toDataURL()));
   }
   assert.equal(portraits.size, 3);
@@ -122,6 +180,7 @@ try {
   assert.equal(await page.textContent('#left'), '44');
   assert.equal(await page.textContent('#room'), 'Room 1 / 15');
   assert(await page.isHidden('#spells'));
+  assert(await page.isHidden('#tactics'));
   await page.tap('#pause');
   await page.tap('#quit');
   await page.tap('#confirm');

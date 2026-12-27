@@ -7,6 +7,7 @@ import heroes from './assets/images/heroes.webp';
 import icons from './assets/images/icons.webp';
 import intro from './assets/images/intro.webp';
 import logo from './assets/images/logo.webp';
+import tactics from './assets/images/tactics.png';
 import magic from './assets/images/magic.png';
 import minions from './assets/images/minions.webp';
 import potions from './assets/images/potions.webp';
@@ -24,6 +25,7 @@ const sheets = {
   heroes: loadImage(heroes),
   icons: loadImage(icons),
   magic: loadImage(magic),
+  tactics: loadImage(tactics),
   minions: loadImage(minions),
   potions: loadImage(potions),
   weapons: loadImage(weapons),
@@ -50,7 +52,7 @@ function crop(sheet, x, y, w, h, size) {
 }
 
 function tile(sheet, k, sz) {
-  const n = ['icons', 'heroes', 'magic'].includes(sheet) ? 2
+  const n = ['icons', 'heroes', 'magic', 'tactics'].includes(sheet) ? 2
     : sheet === 'weapons' || sheet === 'potions' ? 3 : 4;
   const step = 1254 / n;
   const row = Math.floor(k / n);
@@ -62,6 +64,14 @@ function tile(sheet, k, sz) {
     h = Math.round(start[row + 1]) - y - 7;
   const d = sz || (sheet === 'icons' ? 96 : 198);
   return crop(sheet, x + 4, y + 4, w, h, d);
+}
+
+const tacticTiles = { carry: 0, distract: 1, banish: 2, scout: 3 };
+
+export function tacticArt(name) {
+  const canvas = tile('tactics', tacticTiles[name], 96);
+  canvas.setAttribute('aria-hidden', 'true');
+  return canvas;
 }
 
 const magicTiles = { joker: 0, fireball: 1, restoration: 2, enchantment: 3 };
