@@ -31,12 +31,15 @@ function describe(c, state) {
       : state.hp === 20
         ? 'Health is full. Drinking this uses your potion for the room.'
         : `Drink to restore <b>${Math.min(20 - state.hp, v)} health</b>`;
-  const risk = v >= state.hp ? ' <b>(lethal)</b>' : '';
-  const bare = `Bare hands cost ${v} health${risk}`;
+  function cost(armed) {
+    const loss = Rules.hpLoss(state, c, armed);
+    return `${loss} health${loss === state.hp ? ' (lethal)' : ''}`;
+  }
+  const bare = `Bare hands cost <b>${cost(false)}</b>`;
   if (!w) return bare;
-  if (!Rules.canStrike(state, c)) return 'Too strong for this weapon. ' + bare;
-  const damage = Math.max(0, v - w.value);
-  return `${w.name} costs <b>${damage} health${damage >= state.hp ? ' (lethal)' : ''}</b> &nbsp;·&nbsp; ${bare}`;
+  if (!Rules.canStrike(state, c))
+    return `${w.name} targets <b>${state.kills.at(-1).value} or less</b>. ${bare}`;
+  return `${w.name} costs <b>${cost(true)}</b> &nbsp;·&nbsp; ${bare}`;
 }
 
 export function makeCard(c, i, state, { pick, isBusy }) {

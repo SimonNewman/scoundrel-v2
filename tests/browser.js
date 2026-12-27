@@ -88,6 +88,8 @@ try {
   await ready();
   assert.deepEqual(await names(), ['Skeleton', 'Cave Bat', 'Doom Lord', 'Mimic']);
   assert(await page.isDisabled('#avoid'));
+  await press('a');
+  assert.match(await page.textContent('#hint'), /cannot avoid two rooms in a row/);
   await press('Escape');
   await click('#rules');
   await click('#guideClose');
@@ -95,7 +97,9 @@ try {
   await click('#confirm');
   await press('4');
   await ready();
+  assert.equal(await page.textContent('#life'), '8 / 20');
   await press('3');
+  assert.equal(await page.textContent('#bare .dead'), '-8 HP · Lethal');
   await click('#bare');
   await page.waitForSelector('.summary.lost');
   await click('#replay');
@@ -104,6 +108,36 @@ try {
   assert.equal(await page.textContent('#menuSeed b'), 'TEST');
   await click('#quit');
   await click('#confirm');
+  await start('223');
+  await press('1');
+  await ready();
+  await page.hover('#actions');
+  assert.match(await page.textContent('#hint'), /before taking a card/);
+  await press('2');
+  await ready();
+  const target = '.card[data-index="2"]';
+  await page.focus(target);
+  assert.match(await page.textContent('#hint'), /8 health \(lethal\).*8 health \(lethal\)/);
+  await press('3');
+  assert.deepEqual(await page.locator('.choose .dead').allTextContents(), [
+    '-8 HP · Lethal', '-8 HP · Lethal',
+  ]);
+  await click('#cancelFight');
+  await press('4');
+  assert.equal(await page.textContent('#armed span'), '-3 HP');
+  assert.equal(await page.textContent('#bare span'), '-6 HP');
+  await click('#armed');
+  await ready();
+  assert.equal(await page.textContent('#life'), '5 / 20');
+  assert.match(await page.textContent('#weaponText'), /Targets 6 or less/);
+  await page.focus(target);
+  assert.match(await page.textContent('#hint'), /targets 6 or less.*5 health \(lethal\)/);
+  await press('3');
+  assert(await page.isDisabled('#armed'));
+  assert.equal(await page.textContent('#armed small'), 'Targets 6 or less');
+  await click('#bare');
+  await page.waitForSelector('.summary.lost');
+  await click('#return');
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await start('BATTLE');
   await click('.card[data-index="0"]');

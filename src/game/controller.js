@@ -7,7 +7,7 @@ import { mountHome, animateHome } from '../components/Home.js';
 import { mountNavigation } from '../components/Navigation.js';
 import { mountBoard, deal, updateBoard, animatePlay, animateAvoid } from '../components/Board.js';
 import { clearHint } from '../components/Card.js';
-import { bindAvoidHint } from '../components/HUD.js';
+import { showAvoidHint } from '../components/HUD.js';
 import { renderResult } from '../components/Result.js';
 import { closePanel } from '../dialogs/Dialog.js';
 import { guide } from '../dialogs/Guide.js';
@@ -53,7 +53,6 @@ function start(seed = '') {
   state = Rules.start(seed);
   show('play');
   music('play');
-  bindAvoidHint(state, isBusy);
   deal(state, actions);
 }
 
@@ -87,6 +86,7 @@ function handleKey(e) {
 
 function setBusy(locked) {
   busy = locked;
+  $('actions').inert = locked;
   $('guide').disabled = $('pause').disabled = locked;
   if (locked) {
     $('avoid').disabled = true;
@@ -96,7 +96,8 @@ function setBusy(locked) {
 }
 
 async function avoid() {
-  if (busy || !Rules.canAvoid(state)) return;
+  if (busy) return;
+  if (!Rules.canAvoid(state)) return showAvoidHint();
   setBusy(true);
   sound('avoid');
   animateAvoid();

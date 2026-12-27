@@ -4,6 +4,8 @@ import { pool, randomSeed, stream, shuffle } from './deck.js';
 const left = (s) => s.deck.length + s.hand.filter(Boolean).length;
 const canAvoid = (s) => !s.done && !s.avoided && !s.taken && s.hand.length === 4;
 const canStrike = (s, c) => !!s.weapon && (!s.kills.length || s.kills.at(-1).value >= c.value);
+const hpLoss = (s, monster, armed = false) =>
+  Math.min(s.hp, Math.max(0, monster.value - (armed ? s.weapon.value : 0)));
 const needed = (s) => (s.room === 15 ? 2 - s.taken : 3 - s.taken);
 function fill(s, held) {
   s.hand = s.hand.map((c) => c || s.deck.shift()).filter(Boolean);
@@ -61,7 +63,7 @@ function play(s, index, armed = false) {
     if (!waste) s.hp = Math.min(20, s.hp + c.value);
     s.drank = true;
   } else {
-    s.hp = Math.max(0, s.hp - Math.max(0, c.value - (armed ? s.weapon.value : 0)));
+    s.hp -= hpLoss(s, c, armed);
     if (armed) s.kills.push(c);
     if (s.hp > 0) s.slain++;
   }
@@ -85,4 +87,4 @@ function play(s, index, armed = false) {
   return { card: c, delta: s.hp - before, advance, waste, armed };
 }
 
-export { pool, start, randomSeed, avoid, canAvoid, play, needed, canStrike, left };
+export { pool, start, randomSeed, avoid, canAvoid, play, needed, canStrike, hpLoss, left };

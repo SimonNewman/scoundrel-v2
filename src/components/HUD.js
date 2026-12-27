@@ -2,7 +2,7 @@ import { $, q } from '../dom.js';
 import * as Rules from '../game/rules.js';
 import { icon } from './Icon.js';
 import { cardArt, tile } from '../artwork.js';
-import { activeHint } from './Card.js';
+import { activeHint, clearHint } from './Card.js';
 
 export function mountHUD(avoid) {
   $('play').insertAdjacentHTML(
@@ -25,22 +25,15 @@ export function mountHUD(avoid) {
   );
   $('hero').append(tile('icons', 0));
   $('avoid').onclick = avoid;
+  $('actions').onpointerenter = $('avoid').onfocus = showAvoidHint;
+  $('actions').onpointerleave = $('avoid').onblur = (event) => {
+    if (!activeHint && event.pointerType !== 'touch') $('hint').textContent = '';
+  };
 }
 
-export function bindAvoidHint(state, isBusy) {
-  $('actions').onmouseenter = () => {
-    if (isBusy()) return;
-    $('hint').textContent = Rules.canAvoid(state)
-      ? 'Send all four cards to the bottom of the deck'
-      : state.room === 15
-        ? 'You must face the final two cards'
-        : state.taken
-          ? 'Avoid a room before taking a card'
-          : 'You cannot avoid two rooms in a row';
-  };
-  $('actions').onmouseleave = () => {
-    if (!activeHint) $('hint').textContent = '';
-  };
+export function showAvoidHint() {
+  clearHint();
+  $('hint').textContent = $('avoid').ariaDescription;
 }
 
 export function updateHUD(s, busy) {
@@ -58,6 +51,14 @@ export function updateHUD(s, busy) {
   $('equipped').title = w
     ? `Blocks ${w.value} damage. ${cap ? 'Defeated with this weapon\n' + s.kills.map((c) => c.name + ' (' + c.value + ')').join(', ') : 'No monsters slain with this weapon yet.'}`
     : 'Take a weapon to reduce damage.';
-  $('avoid').disabled = !Rules.canAvoid(s) || busy;
+  const canAvoid = Rules.canAvoid(s);
+  $('avoid').disabled = !canAvoid || busy;
   $('avoid').setAttribute('aria-disabled', String($('avoid').disabled));
+  $('avoid').ariaDescription = canAvoid
+    ? 'Send all four cards to the bottom of the deck'
+    : s.room === 15
+      ? 'You must face the final two cards'
+      : s.taken
+        ? 'Avoid a room before taking a card'
+        : 'You cannot avoid two rooms in a row';
 }

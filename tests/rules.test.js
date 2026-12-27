@@ -2,9 +2,26 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as Rules from '../src/game/rules.js';
 
+test('Classic starts at 20 HP with only the 44 standard cards', () => {
+  const s = Rules.start('classic');
+  assert.equal(s.hp, 20);
+  assert.equal(s.weapon, null);
+  assert.equal(Rules.left(s), 44);
+  const values = (type) => [...s.hand, ...s.deck]
+    .filter((c) => c.type === type)
+    .map((c) => c.value)
+    .sort((a, b) => a - b);
+  assert.deepEqual(values('monster'), Array.from({ length: 26 }, (_, i) => 2 + Math.floor(i / 2)));
+  for (const type of ['weapon', 'potion'])
+    assert.deepEqual(values(type), [2, 3, 4, 5, 6, 7, 8, 9, 10]);
+});
+
 test('seeded deals and avoidance match the original game', () => {
   const s = Rules.start('TEST');
-  assert.equal(new Set([...s.hand, ...s.deck]).size, 44);
+  assert.deepEqual([...s.hand, ...s.deck].map((c) => c.id), [
+    35, 11, 14, 21, 8, 2, 25, 10, 23, 24, 43, 32, 29, 26, 6, 7, 9, 34, 30, 0, 5, 3,
+    1, 18, 38, 40, 28, 19, 20, 13, 31, 41, 36, 12, 42, 22, 37, 33, 39, 15, 4, 17, 27, 16,
+  ]);
   assert.deepEqual(
     s.hand.map((c) => c.name),
     ['Herb Vial', 'Dire Wolf', 'War Troll', 'Hydra'],
@@ -16,6 +33,36 @@ test('seeded deals and avoidance match the original game', () => {
   assert.deepEqual(s.deck.slice(-4), hand);
   assert.equal(s.scene, 1);
   assert.equal(Rules.avoid(s), false);
+  const held = s.hand[2];
+  Rules.play(s, 0);
+  Rules.play(s, 1);
+  Rules.play(s, 3);
+  assert.equal(s.hand[2], held);
+  assert.equal(s.held, held.id);
+  assert.equal(Rules.canAvoid(s), true);
+});
+
+test('a 5 weapon blocks 5 against both 11s, including the equal target', () => {
+  const weapon = Rules.pool.find((c) => c.type === 'weapon' && c.value === 5);
+  const jacks = Rules.pool.filter((c) => c.type === 'monster' && c.value === 11);
+  const s = Rules.start('combat', [weapon, ...jacks]);
+  assert.equal(Rules.play(s, 1, true), undefined);
+  Rules.play(s, 0);
+  assert.equal(Rules.play(s, 1, true).delta, -6);
+  assert.equal(Rules.play(s, 2, true).delta, -6);
+  assert.equal(s.score, 8);
+});
+
+test('armed and barehanded previews match the HP lost even on lethal hits', () => {
+  for (const armed of [true, false]) {
+    const s = Rules.start('223');
+    Rules.play(s, 0);
+    Rules.play(s, 1);
+    const loss = Rules.hpLoss(s, s.hand[2], armed);
+    assert.equal(loss, 8);
+    assert.equal(Rules.play(s, 2, armed).delta, -loss);
+    assert.equal(s.done, 'lost');
+  }
 });
 
 test('armed kills limit later targets and a replacement weapon resets the limit', () => {
@@ -24,6 +71,7 @@ test('armed kills limit later targets and a replacement weapon resets the limit'
   assert.equal(Rules.play(s, 1, true).delta, 0);
   assert.equal(Rules.play(s, 2, true), undefined);
   assert.equal(Rules.play(s, 2).delta, -12);
+  assert.equal(s.kills.at(-1).value, 3);
   assert.equal(s.room, 2);
   assert.equal(s.held, s.hand[3].id);
   assert.equal(Rules.canStrike(s, s.hand[3]), false);
@@ -48,6 +96,8 @@ test('death counts remaining monster damage and stops play', () => {
   Rules.play(s, 3);
   Rules.play(s, 2);
   assert.equal(s.done, 'lost');
+  assert.equal(s.hp, 0);
+  assert.equal(s.penalty, 187);
   assert.equal(s.score, -187);
   assert.equal(Rules.play(s, 1), undefined);
 });
@@ -62,8 +112,22 @@ test('the last room has two cards and awards a full-health potion bonus', () => 
   assert.equal(s.room, 15);
   assert.equal(Rules.needed(s), 2);
   assert.equal(Rules.left(s), 2);
+  assert.equal(Rules.avoid(s), false);
   Rules.play(s, 1);
   Rules.play(s, 0);
   assert.equal(s.done, 'won');
   assert.equal(s.score, 20 + potion.value);
+});
+
+test('a final potion must reach the health cap to earn its full bonus', () => {
+  const potion = Rules.pool.find((c) => c.type === 'potion' && c.value === 5);
+  for (const damage of [4, 5, 6]) {
+    const monster = Rules.pool.find((c) => c.type === 'monster' && c.value === damage);
+    const s = Rules.start('finish', [monster, potion]);
+    Rules.play(s, 0);
+    Rules.play(s, 1);
+    assert.equal(s.done, 'won');
+    assert.equal(s.hp, damage === 6 ? 19 : 20);
+    assert.equal(s.score, damage === 6 ? 19 : 25);
+  }
 });
