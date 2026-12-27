@@ -2,6 +2,59 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as Rules from '../src/game/rules.js';
 
+test('Practice can rewind avoidance, room changes and weapon history without shifting the deal', () => {
+  let s = Rules.practice('BATTLE');
+  Rules.play(s, 0);
+  Rules.play(s, 3, true);
+  Rules.play(s, 2);
+  const room = s.hand.slice();
+  const scene = s.scene;
+  Rules.avoid(s);
+  const avoided = s.hand.slice();
+  const nextScene = s.scene;
+  assert.equal(Rules.avoid(s), false);
+  s = Rules.undo(s);
+  assert.deepEqual(s.hand, room);
+  assert.equal(s.scene, scene);
+  assert(Rules.canAvoid(s));
+  s = Rules.undo(s);
+  assert.equal(s.room, 1);
+  assert.equal(s.hp, 16);
+  assert.equal(s.weapon.name, 'Warhammer');
+  assert.equal(s.kills[0].name, 'Void Mage');
+  assert.equal(Rules.canAvoid(s), false);
+  Rules.play(s, 2);
+  Rules.avoid(s);
+  assert.deepEqual(s.hand, avoided);
+  assert.equal(s.scene, nextScene);
+  while (s.practiceMoves.length) s = Rules.undo(s);
+  assert.deepEqual(s.hand, Rules.start('BATTLE').hand);
+  assert.equal(s.weapon, null);
+  assert.equal(Rules.undo(s), s);
+});
+
+test('Practice restores potion restrictions and can undo a loss without scoring', () => {
+  const s = Rules.practice('PLAY');
+  Rules.play(s, 0);
+  Rules.play(s, 2);
+  Rules.play(s, 3);
+  const prior = Rules.undo(s);
+  assert(prior.drank);
+  assert(Rules.play(prior, 3).waste);
+  const loss = Rules.practice('TEST');
+  Rules.play(loss, 3);
+  Rules.play(loss, 2);
+  assert.equal(loss.done, 'lost');
+  assert.equal(loss.score, null);
+  const live = Rules.undo(loss);
+  assert.equal(live.done, null);
+  assert.equal(live.hp, 8);
+  assert.equal(live.hand[2].name, 'War Troll');
+  const classic = Rules.start('TEST');
+  Rules.play(classic, 3);
+  assert.equal(Rules.undo(classic), classic);
+});
+
 test('Classic starts at 20 HP with only the 44 standard cards', () => {
   const s = Rules.start('classic');
   assert.equal(s.hp, 20);

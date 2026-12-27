@@ -101,7 +101,14 @@
   color: #ff8b7e;
   font-size: 21rem;
 }
-#avoid {
+#actions {
+  display: flex;
+  gap: 8rem;
+}
+#avoidArea {
+  flex: 1;
+}
+#avoid, #undo {
   width: 234rem;
   height: 70rem;
   font-size: 33rem;
@@ -110,6 +117,19 @@
 #avoid .icon {
   font-size: 23rem;
 }
-#avoid:disabled {
+#actions:has(#undo:not([hidden])) #avoid {
+  width: 152rem;
+  font-size: max(15px, 28rem);
+  letter-spacing: 0;
+}
+#undo {
+  width: max(44px, 90rem);
+  font-size: max(15px, 28rem);
+  letter-spacing: 0;
+}
+#actions:has(#undo:not([hidden])) .icon {
+  display: none;
+}
+#actions button:disabled {
   filter: saturate(0.24) brightness(0.68);
 }

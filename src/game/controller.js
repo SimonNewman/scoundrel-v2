@@ -19,12 +19,12 @@ let state,
   view,
   busy = false;
 const isBusy = () => busy;
-const actions = { start, home, menu, pick, isBusy };
+const actions = { start, home, menu, pick, undo, isBusy };
 
 export function initGame(main) {
   mountNavigation(main, menu);
   mountHome(main, start);
-  mountBoard(main, avoid);
+  mountBoard(main, avoid, undo);
   main.insertAdjacentHTML('beforeend', '<section id="result" hidden></section>');
   document.addEventListener('keydown', handleKey);
   home();
@@ -50,11 +50,19 @@ function home() {
   animateHome();
 }
 
-function start(seed = '') {
-  state = Rules.start(seed);
+function start(seed = '', practice = !!state?.practiceMoves) {
+  state = practice ? Rules.practice(seed) : Rules.start(seed);
   show('play');
   music('play');
   deal(state, actions);
+}
+
+function undo() {
+  if (busy || $('panel').open || !state?.practiceMoves?.length) return;
+  state = Rules.undo(state);
+  show('play');
+  music('play');
+  deal(state, actions, true);
 }
 
 function menu() {
@@ -76,6 +84,7 @@ function handleKey(e) {
   if (key === 'f') $('expand').click();
   if ($('panel').open || busy) return;
   if (key === 'h') guide();
+  if (key === 'u') undo();
   if (view !== 'play') return;
   if (key === 'escape') {
     e.preventDefault();

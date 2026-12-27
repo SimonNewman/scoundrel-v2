@@ -16,7 +16,10 @@ export function mountHome(main, start) {
     </div>
     <form class="options" id="newRun" autocomplete="off">
       <button id="start" type="submit" class="btn ruby">${icon('play')}New Game</button>
-      <button id="learn" type="button" class="btn">${icon('book')}How to Play</button>
+      <div class="home-links">
+        <button id="practice" type="submit" class="btn">Practice</button>
+        <button id="learn" type="button" class="btn">How to Play</button>
+      </div>
       <div class="seed-entry">
         <label for="seed">Seed</label>
         <input id="seed" type="text" maxlength="32" placeholder="Random" autocomplete="off" autocapitalize="off" spellcheck="false" title="Enter a seed to repeat a deal. Leave blank for a random game.">
@@ -29,13 +32,13 @@ export function mountHome(main, start) {
   );
   $('logo').src = logo;
   document
-    .querySelectorAll('.options .btn')
+    .querySelectorAll('.options > .btn')
     .forEach((btn) =>
       btn.insertAdjacentHTML('beforeend', '<i class="stud"></i><i class="stud end"></i>'),
     );
   $('newRun').onsubmit = (e) => {
     e.preventDefault();
-    start($('seed').value);
+    start($('seed').value, e.submitter === $('practice'));
     $('seed').value = '';
   };
   $('rollSeed').onclick = () => {

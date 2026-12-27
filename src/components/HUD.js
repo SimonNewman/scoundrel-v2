@@ -4,7 +4,7 @@ import { icon } from './Icon.js';
 import { cardArt, tile } from '../artwork.js';
 import { activeHint, clearHint } from './Card.js';
 
-export function mountHUD(avoid) {
+export function mountHUD(avoid, undo) {
   $('play').insertAdjacentHTML(
     'beforeend',
     `<div id="hud" class="frame">
@@ -19,14 +19,16 @@ export function mountHUD(avoid) {
       <div id="equipped"></div>
       <i class="sep"></i>
       <div id="actions">
-        <button id="avoid" class="btn">${icon('exit')}Avoid Room</button>
+        <span id="avoidArea"><button id="avoid" class="btn">${icon('exit')}Avoid Room</button></span>
+        <button id="undo" class="btn" hidden title="Undo last move (U)">Undo</button>
       </div>
     </div>`,
   );
   $('hero').append(tile('icons', 0));
   $('avoid').onclick = avoid;
-  $('actions').onpointerenter = $('avoid').onfocus = showAvoidHint;
-  $('actions').onpointerleave = $('avoid').onblur = (event) => {
+  $('undo').onclick = undo;
+  $('avoidArea').onpointerenter = $('avoid').onfocus = showAvoidHint;
+  $('avoidArea').onpointerleave = $('avoid').onblur = (event) => {
     if (!activeHint && event.pointerType !== 'touch') $('hint').textContent = '';
   };
 }
@@ -52,6 +54,8 @@ export function updateHUD(s, busy) {
     ? `Blocks ${w.value} damage. ${cap ? 'Defeated with this weapon\n' + s.kills.map((c) => c.name + ' (' + c.value + ')').join(', ') : 'No monsters slain with this weapon yet.'}`
     : 'Take a weapon to reduce damage.';
   const canAvoid = Rules.canAvoid(s);
+  $('undo').hidden = !s.practiceMoves;
+  $('undo').disabled = busy || !s.practiceMoves?.length;
   $('avoid').disabled = !canAvoid || busy;
   $('avoid').setAttribute('aria-disabled', String($('avoid').disabled));
   $('avoid').ariaDescription = canAvoid

@@ -77,7 +77,26 @@ try {
   await click('#lessonBack');
   await click('.tab:last-child');
   await click('#guideClose');
+  await page.fill('#seed', 'TEST');
+  await click('#practice');
+  assert(await page.isDisabled('#undo'));
+  await press('4');
+  await ready();
+  await press('3');
+  await click('#bare');
+  await page.waitForSelector('.summary.lost');
+  assert.equal(await page.textContent('.summary h2'), 'Practice');
+  await click('#undoResult');
+  assert.equal(await page.textContent('#life'), '8 / 20');
+  assert.equal(await page.locator('.slot.empty').count(), 1);
+  await press('u');
+  assert.equal(await page.textContent('#life'), '20 / 20');
+  assert(await page.isDisabled('#undo'));
+  await click('#pause');
+  await click('#quit');
+  await click('#confirm');
   await start('TEST');
+  assert(await page.isHidden('#undo'));
   assert.deepEqual(await names(), ['Herb Vial', 'Dire Wolf', 'War Troll', 'Hydra']);
   await click('#pause');
   await click('#menuSeed');
@@ -200,7 +219,7 @@ try {
     assert(rects[0].right < rects[1].left && rects[0].bottom < rects[2].top);
     assert.equal(rects[0].left, rects[2].left);
     assert.equal(rects[1].left, rects[3].left);
-    assert(await phone.locator('#play button, nav button, #room, #hud, #count, #prompt').evaluateAll(
+    assert(await phone.locator('#play button:visible, nav button, #room, #hud, #count, #prompt').evaluateAll(
       (elements) => elements.every((el) => {
         const r = el.getBoundingClientRect();
         return r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight &&
@@ -309,6 +328,25 @@ try {
   assert.deepEqual(await phone.locator('.cardname').allTextContents(), ['Storm Axe', 'Ambrosia']);
   await tap('#pause');
   assert.equal(await phone.textContent('#menuSeed b'), 'BATTLE');
+  await tap('#quit');
+  await tap('#confirm');
+  await phone.fill('#seed', 'PLAY');
+  await tap('#practice');
+  await take('#avoid');
+  await tap('#undo');
+  assert(await phone.isEnabled('#avoid'));
+  assert(await phone.isDisabled('#undo'));
+  await tapCard(0);
+  await take('#bare');
+  await tapCard(2);
+  await take('#take');
+  await tapCard(3);
+  await take('#take');
+  await tap('#undo');
+  assert.equal(await phone.textContent('#room'), 'Room 1 / 15');
+  assert.equal(await phone.textContent('.spent'), 'Discard only');
+  await tap('#undo');
+  assert.equal(await phone.locator('.spent').count(), 0);
   assert.deepEqual(errors, []);
   console.log('Offline browser checks passed');
 } finally {

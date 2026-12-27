@@ -7,7 +7,7 @@ import { burst, shatter } from '../effects/atmosphere.js';
 import { makeCard, clearHint, markSpent } from './Card.js';
 import { mountHUD, updateHUD } from './HUD.js';
 
-export function mountBoard(main, avoid) {
+export function mountBoard(main, avoid, undo) {
   main.insertAdjacentHTML(
     'beforeend',
     `<section id="play" hidden>
@@ -26,14 +26,14 @@ export function mountBoard(main, avoid) {
     </div></section>`,
   );
   $('pack').append(tile('icons', 2));
-  mountHUD(avoid);
+  mountHUD(avoid, undo);
 }
 
 export function updateBoard(s, busy) {
   const remaining = Rules.left(s),
     n = Rules.needed(s);
   $('left').textContent = remaining;
-  $('countLabel').textContent = remaining === 1 ? 'Card Left' : 'Cards Left';
+  $('countLabel').textContent = s.practiceMoves ? 'left · Practice' : remaining === 1 ? 'Card Left' : 'Cards Left';
   $('count').title = `${s.deck.length} in the deck + ${remaining - s.deck.length} face up`;
   $('room').innerHTML = `Room ${s.room} <span>/ 15</span>`;
   $('track').innerHTML = Array.from(
@@ -52,7 +52,7 @@ export function updateBoard(s, busy) {
   markSpent(s);
 }
 
-export function deal(state, actions) {
+export function deal(state, actions, restoring = false) {
   backdrop(state.scene);
   $('hand').replaceChildren();
   clearHint();
@@ -60,8 +60,12 @@ export function deal(state, actions) {
     const slot = document.createElement('div');
     slot.className = 'slot';
     $('hand').append(slot);
+    if (!c) {
+      slot.classList.add('empty');
+      return;
+    }
     slot.append(makeCard(c, i, state, actions));
-    if (state.held !== c.id)
+    if (!restoring && state.held !== c.id)
       frames(
         slot,
         [
@@ -78,7 +82,7 @@ export function deal(state, actions) {
   });
 
   updateBoard(state, false);
-  sound('deal');
+  sound(restoring ? 'click' : 'deal');
 }
 
 export function animateAvoid() {

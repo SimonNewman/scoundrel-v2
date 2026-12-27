@@ -40,8 +40,27 @@ function start(seed = '', deck) {
   return s;
 }
 
+function practice(seed) {
+  const s = start(seed);
+  s.practiceMoves = [];
+  s.score = null;
+  return s;
+}
+
+function undo(s) {
+  if (!s.practiceMoves?.length) return s;
+  // Replay also restores the room random stream, which a shallow copy would share.
+  const previous = practice(s.seed);
+  for (const move of s.practiceMoves.slice(0, -1)) {
+    if (move.avoid) avoid(previous);
+    else play(previous, move.index, move.armed);
+  }
+  return previous;
+}
+
 function avoid(s) {
   if (!canAvoid(s)) return false;
+  s.practiceMoves?.push({ avoid: true });
   s.deck.push(...s.hand);
   s.hand.fill(null);
   s.avoided = true;
@@ -52,6 +71,7 @@ function avoid(s) {
 function play(s, index, armed = false) {
   const c = s.hand[index];
   if (!c || s.done || (armed && (c.type !== 'monster' || !canStrike(s, c)))) return;
+  s.practiceMoves?.push({ index, armed });
   const before = s.hp;
   const waste = c.type === 'potion' && s.drank;
   s.hand[index] = null;
@@ -74,11 +94,11 @@ function play(s, index, armed = false) {
       (n, m) => n + (m?.type === 'monster' ? m.value : 0),
       0,
     );
-    s.score = 0 - s.penalty;
+    if (!s.practiceMoves) s.score = 0 - s.penalty;
   } else if (left(s) === 0) {
     s.done = 'won';
     if (c.type === 'potion' && s.hp === 20) s.bonus = c.value;
-    s.score = s.hp + s.bonus;
+    if (!s.practiceMoves) s.score = s.hp + s.bonus;
   } else if (advance) {
     s.room++;
     s.avoided = false;
@@ -87,4 +107,4 @@ function play(s, index, armed = false) {
   return { card: c, delta: s.hp - before, advance, waste, armed };
 }
 
-export { pool, start, randomSeed, avoid, canAvoid, play, needed, canStrike, hpLoss, left };
+export { pool, start, practice, undo, randomSeed, avoid, canAvoid, play, needed, canStrike, hpLoss, left };

@@ -73,6 +73,17 @@
   gap: 20rem;
   justify-items: center;
 }
+.home-links {
+  display: flex;
+  gap: 12rem;
+  width: 100%;
+}
+.home-links .btn {
+  flex: 1;
+  width: auto;
+  font-size: max(17px, 29rem);
+  letter-spacing: 0;
+}
 #start {
   height: 90rem;
   font-size: 48rem;
