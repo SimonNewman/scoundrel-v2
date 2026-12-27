@@ -79,7 +79,8 @@ try {
       assert.match(await page.textContent('#unpack'), /Dagger/);
       await page.tap('#unpack');
       assert.match(await page.textContent('#weaponText'), /Dagger/);
-      assert.equal(await page.textContent('#left'), '42');
+      // Banish returns the monster to the deck. Only two Shrines and the Dagger left play.
+      assert.equal(await page.textContent('#left'), '43');
 
       // Spend one charge to Banish, then Distract at the start of room two.
       await page.tap('#pause');
