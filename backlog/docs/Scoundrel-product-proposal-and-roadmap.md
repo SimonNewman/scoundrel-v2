@@ -2,7 +2,7 @@
 id: doc-1
 title: Scoundrel product proposal and roadmap
 created_date: '2026-12-27T15:01:57Z'
-updated_date: '2026-12-27T15:04:50Z'
+updated_date: '2026-12-27T15:25:32Z'
 labels:
   - product
   - design
@@ -306,7 +306,14 @@ Each task links to its acceptance criteria.
 
 ### Phase 1 — Perfect the free game
 
+Most players will use a phone. Prioritise the portrait board and touch controls before building the tutorial. Each new UI task should include an acceptance criterion covering readable layouts and touch operation on phones, alongside desktop mouse and keyboard support.
+
 - [TASK-1 · Verify Classic rules and scoring](../tasks/task-1%20-%20Verify-Classic-rules-and-scoring.md)
+- [TASK-34 · Build a portrait game board for phones](../tasks/task-34%20-%20Build-a-portrait-game-board-for-phones.md)
+- [TASK-35 · Make card previews and actions work by touch](../tasks/task-35%20-%20Make-card-previews-and-actions-work-by-touch.md)
+- [TASK-36 · Adapt menus, dialogs and the HUD for phones](../tasks/task-36%20-%20Adapt-menus-dialogs-and-the-HUD-for-phones.md)
+- [TASK-37 · Support rotation, tablets and mobile safe areas](../tasks/task-37%20-%20Support-rotation-tablets-and-mobile-safe-areas.md)
+- [TASK-39 · Verify Classic on iOS Safari and Android Chrome](../tasks/task-39%20-%20Verify-Classic-on-iOS-Safari-and-Android-Chrome.md)
 - [TASK-2 · Teach Classic with an interactive tutorial](../tasks/task-2%20-%20Teach-Classic-with-an-interactive-tutorial.md)
 - [TASK-3 · Preview combat damage and explain unavailable actions](../tasks/task-3%20-%20Preview-combat-damage-and-explain-unavailable-actions.md)
 - [TASK-4 · Offer free Practice with undo](../tasks/task-4%20-%20Offer-free-Practice-with-undo.md)
@@ -315,6 +322,8 @@ Each task links to its acceptance criteria.
 - [TASK-7 · Add a free Daily Dungeon](../tasks/task-7%20-%20Add-a-free-Daily-Dungeon.md)
 - [TASK-8 · Polish Classic interactions and visual choices](../tasks/task-8%20-%20Polish-Classic-interactions-and-visual-choices.md)
 - [TASK-9 · Organise the home menu and resume play](../tasks/task-9%20-%20Organise-the-home-menu-and-resume-play.md)
+- [TASK-38 · Reduce mobile rendering and battery use](../tasks/task-38%20-%20Reduce-mobile-rendering-and-battery-use.md)
+- [TASK-40 · Evaluate installable offline play as a PWA](../tasks/task-40%20-%20Evaluate-installable-offline-play-as-a-PWA.md)
 
 ### Phase 2 — Build the Adventure prototype
 

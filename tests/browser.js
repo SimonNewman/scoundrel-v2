@@ -160,6 +160,110 @@ try {
   } else {
     assert.match(await page.textContent('#notice'), /unavailable/);
   }
+
+  const phone = await browser.newPage({
+    offline: true, hasTouch: true, isMobile: true, reducedMotion: 'reduce',
+    viewport: { width: 320, height: 568 },
+  });
+  phone.setDefaultTimeout(5000);
+  phone.on('pageerror', (error) => errors.push(error.message));
+  const tap = (selector) => phone.tap(selector);
+  const tapCard = (index) => tap(`.card[data-index="${index}"]`);
+  const take = async (selector) => {
+    await tap(selector);
+    await phone.waitForSelector('#pause:enabled');
+  };
+  await phone.goto(url);
+  await tap('#learn');
+  await tap('.tab:last-child');
+  assert(await phone.locator('.page').evaluate((el) => el.scrollHeight > el.clientHeight));
+  await tap('#guideClose');
+  await tap('#seed');
+  await phone.setViewportSize({ width: 320, height: 300 });
+  await phone.fill('#seed', 'PLAY');
+  await tap('#start');
+  await phone.locator('#hand').evaluate((hand) =>
+    Promise.all(hand.getAnimations({ subtree: true }).map((animation) => animation.finished)),
+  );
+  for (const viewport of [{ width: 390, height: 844 }, { width: 320, height: 568 }]) {
+    await phone.setViewportSize(viewport);
+    await phone.waitForSelector('.card');
+    const rects = await phone.locator('.card').evaluateAll((cards) =>
+      cards.map((card) => card.getBoundingClientRect().toJSON()));
+    assert.equal(rects.length, 4);
+    assert(rects[0].right < rects[1].left && rects[0].bottom < rects[2].top);
+    assert.equal(rects[0].left, rects[2].left);
+    assert.equal(rects[1].left, rects[3].left);
+    assert(await phone.locator('#play button, nav button, #room, #hud, #count, #prompt').evaluateAll(
+      (elements) => elements.every((el) => {
+        const r = el.getBoundingClientRect();
+        return r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight &&
+          (!el.matches('button') || (r.width >= 44 && r.height >= 44));
+      }),
+    ));
+  }
+  async function playTouchRoom() {
+    await tapCard(0);
+    assert.match(await phone.textContent('#bare'), /-9 HP/);
+    await tap('#cancelFight');
+    assert.equal(await phone.textContent('#left'), '44');
+    await tapCard(0);
+    await take('#bare');
+    await tapCard(2);
+    assert.match(await phone.textContent('.supply'), /restore 5 health/);
+    await take('#take');
+    assert.equal(await phone.textContent('.spent'), 'Discard only');
+    await tapCard(3);
+    assert.equal(await phone.textContent('#take'), 'Discard');
+    await tap('#cancelSupply');
+    assert.equal(await phone.textContent('#left'), '42');
+    await tapCard(3);
+    await take('#take');
+    assert.equal(await phone.textContent('#life'), '16 / 20');
+    assert.equal(await phone.textContent('.card:has(.carried) .cardname'), 'Archfiend');
+    await phone.emulateMedia({ reducedMotion: 'no-preference' });
+    const avoid = await phone.locator('#avoid').boundingBox();
+    const tapAvoid = () => phone.touchscreen.tap(avoid.x + avoid.width / 2, avoid.y + avoid.height / 2);
+    await tapAvoid();
+    await tapAvoid();
+    await phone.waitForSelector('#pause:enabled');
+    await phone.emulateMedia({ reducedMotion: 'reduce' });
+    assert.equal(await phone.textContent('#left'), '41');
+    assert(await phone.isDisabled('#avoid'));
+    await tapAvoid();
+    assert.match(await phone.textContent('#hint'), /cannot avoid two rooms in a row/);
+    await tap('#pause');
+    await tap('#quit');
+    await tap('#confirm');
+  }
+  await playTouchRoom();
+  await phone.setViewportSize({ width: 844, height: 390 });
+  await phone.fill('#seed', 'PLAY');
+  await tap('#start');
+  await playTouchRoom();
+
+  await phone.fill('#seed', 'BATTLE');
+  await tap('#start');
+  await tapCard(0);
+  await take('#take');
+  await tapCard(1);
+  assert.match(await phone.textContent('.supply'), /replace Warhammer/);
+  await tap('#cancelSupply');
+  await tapCard(3);
+  for (const [width, height] of [[844, 390], [768, 1024], [1024, 768], [390, 844]]) {
+    await phone.setViewportSize({ width, height });
+    assert(await phone.isVisible('#panel[open] #armed'));
+    assert.equal(await phone.textContent('#armed span'), '-4 HP');
+    assert.equal(await phone.textContent('#left'), '43');
+    assert.equal(await phone.textContent('#life'), '20 / 20');
+    assert.deepEqual(await phone.locator('.cardname').allTextContents(), [
+      'Storm Axe', 'Ambrosia', 'Void Mage',
+    ]);
+  }
+  await take('#armed');
+  assert.equal(await phone.textContent('#life'), '16 / 20');
+  await tap('#pause');
+  assert.equal(await phone.textContent('#menuSeed b'), 'BATTLE');
   assert.deepEqual(errors, []);
   console.log('Offline browser checks passed');
 } finally {

@@ -13,6 +13,7 @@ import { closePanel } from '../dialogs/Dialog.js';
 import { guide } from '../dialogs/Guide.js';
 import { showMenu } from '../dialogs/Menu.js';
 import { fight } from '../dialogs/Combat.js';
+import { previewSupply } from '../dialogs/Supply.js';
 
 let state,
   view,
@@ -107,11 +108,13 @@ async function avoid() {
   deal(state, actions);
 }
 
-function pick(index) {
+function pick(index, touch = false) {
   if (busy || state.done || !state.hand[index] || $('panel').open) return;
   const card = state.hand[index];
-  if (card.type === 'monster' && (state.weapon || card.value >= state.hp))
+  if (touch) clearHint();
+  if (card.type === 'monster' && (touch || state.weapon || card.value >= state.hp))
     fight(state, index, resolve);
+  else if (touch) previewSupply(state, index, resolve);
   else resolve(index, false);
 }
 

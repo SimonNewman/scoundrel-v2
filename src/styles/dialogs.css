@@ -12,6 +12,16 @@ dialog {
 }
 dialog::backdrop {
   background: #060413bc;
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+dialog:modal {
+  overscroll-behavior: contain;
+}
+.supply canvas {
+  width: 150rem;
+  height: 150rem;
+  box-shadow: 0 0 0 3rem var(--gold);
 }
 dialog[open] .window {
   animation: window 0.16s ease-out;

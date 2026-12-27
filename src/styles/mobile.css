@@ -1,0 +1,346 @@
+@media (orientation: portrait), (max-width: 1100px), (pointer: coarse) {
+  :root {
+    --safe-width: calc(100dvw - env(safe-area-inset-left) - env(safe-area-inset-right));
+    --safe-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  }
+  main, dialog {
+    inset: env(safe-area-inset-top) env(safe-area-inset-right)
+      env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+  main {
+    width: var(--safe-width);
+    height: var(--safe-height);
+  }
+  nav {
+    top: max(8px, 20rem);
+    right: max(8px, 18rem);
+    gap: 6px;
+  }
+  button, input {
+    min-inline-size: 44px;
+    min-block-size: 44px;
+  }
+  .btn, .window .btn, #result .btn, #guideClose {
+    min-height: 48px;
+    max-width: 100%;
+    font-size: max(22px, 35rem);
+  }
+  #brand {
+    width: min(98%, 790rem);
+  }
+  #credit {
+    width: 96%;
+    text-align: center;
+    font-size: max(15px, 23rem);
+  }
+  .options, .seed-entry {
+    width: min(90dvw, 430rem);
+  }
+  .options .btn {
+    width: 100%;
+  }
+  .seed-entry {
+    min-height: 50px;
+    gap: 2px;
+  }
+  #seed, #manualSeed {
+    font-size: max(18px, 30rem);
+    min-width: 0;
+  }
+  .square, .window .square {
+    font-size: max(19px, 30rem);
+  }
+  .slot:not(.busy) .card:is(:hover, :focus-visible) {
+    transform: none;
+  }
+  .kind, .spent {
+    font-size: 27rem;
+  }
+  .stat, #weaponText strong {
+    font-size: max(17px, 33rem);
+  }
+  .stat b span, #weaponText p {
+    font-size: max(14px, 26rem);
+  }
+}
+
+@media (orientation: portrait) {
+  :root {
+    font-size: min(0.18dvw, 0.9px);
+  }
+  /* The portrait board needs room for two rows of illustrated cards and the HUD. */
+  :root:has(body[data-view='play']) {
+    font-size: min(var(--safe-width) / 556, var(--safe-height) / 1220);
+  }
+  body[data-view='play'] nav {
+    left: max(8px, 18rem);
+    pointer-events: none;
+  }
+  nav button {
+    pointer-events: auto;
+  }
+  #expand {
+    margin-inline-start: auto;
+  }
+  #play {
+    display: grid;
+    grid-template-columns: auto auto;
+    grid-template-rows: max(44px, 59rem) auto 1fr auto;
+    align-items: center;
+    padding: max(8px, 20rem) max(8px, 18rem);
+    row-gap: 14rem;
+  }
+  #top, #count, #hud, #prompt {
+    position: relative;
+    inset: auto;
+    translate: none;
+  }
+  #top, #hand, #hud {
+    grid-column: 1 / -1;
+  }
+  #top {
+    grid-row: 1;
+  }
+  #top .gilded::before, #top .gilded::after, #prompt::before, #prompt::after {
+    display: none;
+  }
+  #room {
+    font-size: max(22px, 40rem);
+  }
+  #track {
+    width: min(210rem, 100% - 208px);
+    margin-top: 9rem;
+  }
+  #count {
+    justify-self: start;
+    padding: 5rem 14rem 5rem 8rem;
+    font-size: max(16px, 30rem);
+    gap: 8rem;
+  }
+  #board {
+    display: contents;
+  }
+  #prompt {
+    justify-content: end;
+    font-size: max(19px, 36rem);
+    letter-spacing: 0;
+  }
+  #hand {
+    display: grid;
+    grid-template-columns: repeat(2, auto);
+    place-content: center;
+    gap: 26rem;
+  }
+  #hint {
+    top: auto;
+    bottom: max(110px, 215rem);
+    width: 95%;
+    font-size: max(16px, 30rem);
+    white-space: normal;
+    text-align: center;
+    z-index: 4;
+    pointer-events: none;
+  }
+  #hint:not(:empty) {
+    padding: 10rem;
+    background: #100e23f5;
+  }
+  #hud {
+    width: 100%;
+    height: auto;
+    display: grid;
+    grid-template-columns: 0.85fr 1.15fr;
+    gap: 15rem;
+    padding: 16rem;
+  }
+  #hud .sep {
+    display: none;
+  }
+  #health, #equipped {
+    gap: 12rem;
+    width: auto;
+  }
+  #hero, #equipped .portrait {
+    width: 62rem;
+    height: 62rem;
+  }
+  .health-data {
+    width: auto;
+    flex: 1;
+  }
+  .stat > span {
+    font-size: 0;
+    gap: 0;
+  }
+  .heart {
+    font-size: max(16px, 29rem);
+  }
+  #life {
+    white-space: nowrap;
+  }
+  #actions {
+    grid-column: 1 / -1;
+  }
+  #avoid {
+    width: 100%;
+    font-size: max(20px, 35rem);
+  }
+}
+
+@media (orientation: landscape) and ((max-width: 1100px) or (pointer: coarse)) {
+  :root {
+    font-size: min(var(--safe-width) / 1200, var(--safe-height) / 820);
+  }
+  #board {
+    top: 49%;
+  }
+  #prompt {
+    top: -65rem;
+  }
+  #hud {
+    height: max(56px, 127rem);
+    bottom: 3%;
+  }
+  #hint {
+    top: calc(100% + 10rem);
+  }
+  #avoid {
+    font-size: max(16px, 33rem);
+  }
+  #brand {
+    width: 44%;
+    left: 25%;
+    top: 47%;
+  }
+  .options {
+    top: 50%;
+    left: 74%;
+  }
+  .options {
+    width: min(45%, 360px);
+  }
+  .seed-entry {
+    width: 100%;
+  }
+  #start {
+    font-size: max(24px, 48rem);
+  }
+  .window:has(#resume) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    justify-items: center;
+  }
+  .window:has(#resume) :is(h2, #menuSeed, #quit) {
+    grid-column: 1 / -1;
+  }
+  .window:has(#resume) .btn {
+    width: 100%;
+    margin: 0;
+  }
+  #result {
+    overflow: auto;
+  }
+  .summary {
+    position: relative;
+    inset: auto;
+    translate: none;
+    justify-content: center;
+    min-height: 100%;
+    margin: auto;
+    padding-block: 12px;
+  }
+}
+
+@media (orientation: portrait), (max-width: 1100px), (pointer: coarse) {
+  dialog {
+    width: min(var(--safe-width), 600px);
+    max-height: var(--safe-height);
+    padding: 8px;
+    overflow: auto;
+  }
+  .window, .window.guide {
+    width: 100%;
+    padding: 14px;
+    gap: max(10px, 17rem);
+    font-size: max(19px, 30rem);
+  }
+  .window h2 {
+    font-size: max(27px, 45rem);
+    padding-inline: 36px;
+    min-height: 38px;
+    display: grid;
+    place-items: center;
+  }
+  .window .square {
+    top: 9px;
+    right: 9px;
+  }
+  .window.guide {
+    max-height: calc(var(--safe-height) - 16px);
+  }
+  .window > * {
+    flex-shrink: 0;
+    max-width: 100%;
+  }
+  .tabs {
+    gap: 10rem;
+  }
+  .tab, .link, .seed-copy, .enemy span, .row p, .summary p {
+    font-size: max(18px, 28rem);
+  }
+  .page {
+    flex: 1 1 auto;
+    overflow: auto;
+    padding: 5px;
+    gap: 14px;
+  }
+  .row {
+    align-items: start;
+  }
+  .row h3, .row .key, .choose {
+    font-size: max(20px, 31rem);
+  }
+  .enemy h3 {
+    font-size: max(24px, 39rem);
+  }
+  .choose {
+    gap: 12rem;
+    padding: 9px;
+  }
+  .choose small, .choose span {
+    font-size: max(16px, 26rem);
+  }
+  .choose span {
+    text-align: right;
+  }
+  .summary {
+    width: 94%;
+  }
+  .summary h1 {
+    font-size: min(12dvw, 82rem);
+  }
+  .summary .frame {
+    max-width: 100%;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .seed-copy {
+    max-width: 100%;
+  }
+}
+@media (max-height: 300px), (max-width: 500px) and (max-height: 500px) {
+  #brand, #credit {
+    display: none;
+  }
+  #home {
+    overflow: auto;
+  }
+  .options {
+    width: min(90dvw, 320px);
+    left: 50%;
+    top: 60px;
+    translate: -50% 0;
+  }
+  .seed-entry {
+    width: 100%;
+  }
+}

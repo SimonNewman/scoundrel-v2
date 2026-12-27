@@ -58,7 +58,7 @@ export function guide(page = 0, back) {
       [
         '1–4',
         'Choose a card',
-        'Click a card or press its position from left to right. With a weapon equipped, click your preferred way to fight.',
+        'Tap a card to preview it, then choose an action or cancel. With a mouse, click to play. Keys 1–4 follow the cards from left to right, then top to bottom.',
       ],
       ['A', 'Avoid Room', 'Send a fresh room to the bottom of the deck.'],
       ['H', 'How to Play', 'Open this guide at any time during your run.'],

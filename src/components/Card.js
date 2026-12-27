@@ -20,14 +20,14 @@ export function markSpent(s) {
     }
 }
 
-function describe(c, state) {
+export function describe(c, state) {
   const v = c.value,
     w = state.weapon;
   if (c.type === 'weapon')
     return `Equip <b>${c.name}</b> to block ${v} damage${w ? ' and replace ' + w.name : ''}`;
   if (c.type === 'potion')
     return state.drank
-      ? 'Potion already used this room. Click to discard.'
+      ? 'Potion already used this room. Discard without healing.'
       : state.hp === 20
         ? 'Health is full. Drinking this uses your potion for the room.'
         : `Drink to restore <b>${Math.min(20 - state.hp, v)} health</b>`;
@@ -56,6 +56,10 @@ export function makeCard(c, i, state, { pick, isBusy }) {
   const art = cardArt(c);
   art.className = 'art';
   q('.face', b).prepend(art);
+  if (state.held === c.id) {
+    b.insertAdjacentHTML('beforeend', '<span class="carried">Held</span>');
+    b.setAttribute('aria-label', b.getAttribute('aria-label') + ', carried from last room');
+  }
   function hint() {
     if (!isBusy() && !$('panel').open && state?.hand[i] === c) {
       activeHint = b;
@@ -69,12 +73,21 @@ export function makeCard(c, i, state, { pick, isBusy }) {
     b.style.removeProperty('--tx');
     b.style.removeProperty('--ty');
   }
-  b.onpointerenter = hint;
-  b.onfocus = hint;
+  // Some touch browsers dispatch click as a MouseEvent without pointerType.
+  let touch = false;
+  b.onpointerdown = (e) => {
+    touch = e.pointerType === 'touch';
+  };
+  b.onpointerenter = (e) => {
+    if (e.pointerType !== 'touch') hint();
+  };
+  b.onfocus = () => {
+    if (!touch || b.matches(':focus-visible')) hint();
+  };
   b.onpointerleave = off;
   b.onblur = off;
   b.onpointermove = (e) => {
-    if (isBusy()) return;
+    if (isBusy() || e.pointerType === 'touch') return;
     if (activeHint !== b) hint();
     const box = b.parentNode.getBoundingClientRect();
     const x = (e.clientX - box.left) / box.width,
@@ -84,6 +97,6 @@ export function makeCard(c, i, state, { pick, isBusy }) {
     b.style.setProperty('--mx', x * 100 + '%');
     b.style.setProperty('--my', y * 100 + '%');
   };
-  b.onclick = () => pick(i);
+  b.onclick = (e) => pick(i, touch && e.detail > 0);
   return b;
 }

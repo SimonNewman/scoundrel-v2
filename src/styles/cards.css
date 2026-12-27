@@ -295,3 +295,13 @@
 .face:has(.spent) .art {
   filter: saturate(0.42) brightness(0.8);
 }
+.carried {
+  position: absolute;
+  top: 16rem;
+  right: 15rem;
+  padding: 4rem 10rem;
+  color: var(--gold);
+  background: #100e23ed;
+  box-shadow: 0 0 0 2rem #cc9659;
+  font-size: 29rem;
+}
