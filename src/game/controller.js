@@ -22,6 +22,8 @@ import { showSpells } from '../dialogs/Spells.js';
 import { fight } from '../dialogs/Combat.js';
 import { previewSupply } from '../dialogs/Supply.js';
 
+// Buffer one choice while the previous card leaves the same room.
+let pendingPick;
 let state,
   view,
   busy = false;
@@ -151,7 +153,7 @@ function handleKey(e) {
   if (key === 't') tactics();
 }
 
-function setBusy(locked) {
+function setBusy(locked, leaving) {
   busy = locked;
   $('actions').inert = locked;
   $('guide').disabled = $('pause').disabled = locked;
@@ -159,7 +161,9 @@ function setBusy(locked) {
     $('avoid').disabled = true;
     clearHint();
   }
-  document.querySelectorAll('.slot').forEach((el) => el.classList.toggle('busy', locked));
+  document.querySelectorAll('.slot').forEach((el, i) => {
+    el.classList.toggle('busy', locked && (leaving === undefined || i === leaving));
+  });
 }
 
 async function avoid() {
@@ -198,9 +202,13 @@ function tactic(name, index, order) {
 }
 
 function pick(index, touch = false) {
-  if (busy || state.done || !state.hand[index] || $('panel').open) return;
+  if (state.done || !state.hand[index] || $('panel').open) return;
   const card = state.hand[index];
   if (state.pinned === index) return;
+  if (busy) {
+    if (pendingPick === null) pendingPick = { index, touch };
+    return;
+  }
   const ranger = state.hero?.id === 'ranger';
   if (touch || ranger) clearHint();
   if (
@@ -241,7 +249,9 @@ async function resolveMove(move) {
     floatText(box, message, healing ? '#95ffb7' : '#8be7ff');
     return;
   }
-  setBusy(true);
+  const sameRoom = !event.advance && !state.done;
+  pendingPick = sameRoom ? null : undefined;
+  setBusy(true, sameRoom ? index : undefined);
   const highlightReward = animatePlay(index, event, state.done === 'lost');
   if (!event.advance || state.done) updateBoard(state, busy);
   await sleep(410);
@@ -264,4 +274,7 @@ async function resolveMove(move) {
   if (event.advance) deal(state, actions);
   else updateBoard(state, busy);
   highlightReward();
+  const next = pendingPick;
+  pendingPick = undefined;
+  if (next) pick(next.index, next.touch);
 }

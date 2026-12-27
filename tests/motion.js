@@ -93,6 +93,24 @@ try {
   const mouse = (await angles(desktop))[0];
   assert.equal(mouse[0], false);
   assert(Math.abs(mouse[1] - tx) < 0.5 && Math.abs(mouse[2] - ty) < 0.5, `${mouse} is not ${tx}, ${ty}`);
+  // Choose another card immediately after combat, before the monster disappears.
+  await phone.emulateMedia({ reducedMotion: 'no-preference' });
+  for (const page of [phone, desktop]) {
+    await page.keyboard.press('1');
+    await page.waitForSelector('#pause:enabled');
+    await page.keyboard.press('4');
+    const next = await point(page, 2);
+    await page.click('#armed');
+    if (page === phone) await page.touchscreen.tap(next.x, next.y);
+    else await page.mouse.click(next.x, next.y);
+    if (page === phone) {
+      await page.waitForSelector('#panel[open] #take');
+      assert.equal(await page.textContent('#left'), '42');
+      await page.tap('#take');
+    }
+    await page.waitForFunction(() => document.getElementById('left').textContent === '41');
+    assert.equal(await page.textContent('#life'), '20 / 20');
+  }
   assert.deepEqual(errors, []);
   console.log('Motion browser checks passed');
 } finally {

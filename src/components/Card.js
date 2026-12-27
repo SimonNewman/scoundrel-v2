@@ -100,7 +100,7 @@ export function makeCard(c, i, state, { pick, isBusy }) {
   b.onpointerdown = (e) => {
     touch = e.pointerType === 'touch';
     if (!touch || !e.isPrimary) return;
-    press = { x: e.clientX, y: e.clientY, dragged: false };
+    press = { card: b, id: e.pointerId, x: e.clientX, y: e.clientY, dragged: false };
     // Browsers tie a touch to the part it began on. Releasing it lets a finger slide between cards.
     e.target.releasePointerCapture(e.pointerId);
     tilt(e);
@@ -112,13 +112,17 @@ export function makeCard(c, i, state, { pick, isBusy }) {
   b.onfocus = () => {
     if (!touch || b.matches(':focus-visible')) hint();
   };
-  b.onpointerleave = b.onpointercancel = off;
+  b.onpointerleave = off;
+  b.onpointercancel = (e) => {
+    if (press?.id === e.pointerId) press = null;
+    off();
+  };
   b.onblur = off;
   b.onpointermove = (e) => {
     if (isBusy() || !e.isPrimary) return;
     if (e.pointerType !== 'touch') {
       if (activeHint !== b) hint();
-    } else if (press && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 16) press.dragged = true;
+    } else if (press?.id === e.pointerId && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 16) press.dragged = true;
     tilt(e);
   };
   function tilt(e) {
@@ -132,9 +136,22 @@ export function makeCard(c, i, state, { pick, isBusy }) {
     b.style.setProperty('--mx', x * 100 + '%');
     b.style.setProperty('--my', y * 100 + '%');
   }
+  // A browser can omit the synthetic click after a touch gesture.
+  // Stop the compatibility click from hitting a newly opened dialog.
+  b.addEventListener('touchend', (e) => {
+    if (!e.touches.length) e.preventDefault();
+  }, { passive: false });
+  b.onpointerup = (e) => {
+    if (e.pointerType !== 'touch' || press?.id !== e.pointerId) return;
+    const start = press;
+    press = null;
+    off();
+    if (start.card === b && !start.dragged && Math.hypot(e.clientX - start.x, e.clientY - start.y) <= 16)
+      pick(i, true);
+  };
   b.onclick = (e) => {
-    const tapped = touch && e.detail > 0;
-    if (!tapped || !press?.dragged) pick(i, tapped);
+    // Ignore the follow-up touch click, keeping keyboard and mouse activation.
+    if (!touch || !e.detail) pick(i, false);
   };
   return b;
 }
