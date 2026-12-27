@@ -1,0 +1,100 @@
+import assert from 'node:assert/strict';
+import { pathToFileURL } from 'node:url';
+import { chromium } from 'playwright-core';
+
+const browser = await chromium.launch({ executablePath: process.env.CHROME });
+try {
+  const errors = [];
+  const open = async (options) => {
+    const page = await browser.newPage({ offline: true, ...options });
+    page.setDefaultTimeout(5000);
+    page.on('pageerror', (error) => errors.push(error.message));
+    await page.goto(pathToFileURL('dist/index.html').href);
+    await page.click('#playGame');
+    await page.fill('#seed', 'BATTLE');
+    await page.click('#start');
+    await page.locator('#hand').evaluate((hand) =>
+      Promise.all([...hand.children].flatMap((slot) => slot.getAnimations()).map((a) => a.finished)));
+    return page;
+  };
+  const drift = (page) => page.locator('.card').evaluateAll((cards) =>
+    cards.map((card) => getComputedStyle(card).translate));
+  const angles = (page) => page.locator('.card').evaluateAll((cards) =>
+    cards.map((card) => [card.classList.contains('lifted'),
+      parseFloat(card.style.getPropertyValue('--tx')) || 0, parseFloat(card.style.getPropertyValue('--ty')) || 0]));
+  // Where a card's slot is. The slot stays still while the card moves.
+  const point = async (page, index, x = 0.5, y = 0.5) => {
+    const box = await page.locator('.slot').nth(index).boundingBox();
+    return { x: box.x + box.width * x, y: box.y + box.height * y };
+  };
+
+  const phone = await open({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
+  const cdp = await phone.context().newCDPSession(phone);
+  const touch = (type, at) =>
+    cdp.send('Input.dispatchTouchEvent', { type, touchPoints: at ? [at] : [] });
+  // Touch moves arrive with the next frame, so wait for the expected card. None is -1.
+  const liftedIs = (index) => phone.waitForFunction((want) => {
+    const up = [...document.querySelectorAll('.card')].flatMap((card, i) => (card.classList.contains('lifted') ? [i] : []));
+    return want < 0 ? !up.length : up.length === 1 && up[0] === want;
+  }, index);
+
+  // Cards drift out of step, and the drift ends by itself on touch screens.
+  const before = await drift(phone);
+  assert.equal(new Set(before).size, 4);
+  await phone.waitForTimeout(500);
+  (await drift(phone)).forEach((now, i) => assert.notEqual(now, before[i]));
+  const ends = await phone.locator('.card').evaluateAll((cards) =>
+    cards.map((card) => card.getAnimations().find((a) => a.animationName === 'float').effect.getComputedTiming().endTime));
+  assert(ends.every((ms) => ms <= 60000));
+
+  // The tilt follows the finger with the same angles as a mouse.
+  await touch('touchStart', await point(phone, 0, 0.8, 0.2));
+  let [up, tx, ty] = (await angles(phone))[0];
+  assert(up && tx > 4 && ty > 5);
+  const transform = () => phone.locator('.card').first().evaluate((card) => getComputedStyle(card).transform);
+  await phone.waitForTimeout(150);
+  assert.notEqual(await transform(), 'none');
+  const held = (await drift(phone))[0];
+  await phone.waitForTimeout(200);
+  assert.equal((await drift(phone))[0], held);
+  await touch('touchMove', await point(phone, 0, 0.2, 0.8));
+  await phone.waitForFunction(() => parseFloat(document.querySelector('.card').style.getPropertyValue('--tx')) < 0);
+  [up, tx, ty] = (await angles(phone))[0];
+  assert(up && tx < -4 && ty < -5);
+
+  // Sliding hands the tilt to the next card. Letting go plays nothing.
+  await touch('touchMove', await point(phone, 1));
+  await liftedIs(1);
+  await touch('touchEnd');
+  await liftedIs(-1);
+  await phone.waitForTimeout(400);
+  assert.equal(await transform(), 'none');
+  await touch('touchStart', await point(phone, 0, 0.5, 0.2));
+  await touch('touchMove', await point(phone, 0, 0.5, 0.8));
+  await touch('touchEnd');
+  await phone.waitForTimeout(100);
+  assert.equal(await phone.locator('#panel[open]').count(), 0);
+  assert.equal(await phone.textContent('#left'), '44');
+  assert.equal(await phone.evaluate(() => scrollY), 0);
+
+  // A tap still previews the card.
+  const at = await point(phone, 0);
+  await phone.touchscreen.tap(at.x, at.y);
+  await phone.waitForSelector('#panel[open] #take');
+  await liftedIs(-1);
+  await phone.tap('#cancelSupply');
+  await phone.emulateMedia({ reducedMotion: 'reduce' });
+  assert.deepEqual(await drift(phone), ['none', 'none', 'none', 'none']);
+
+  // A mouse at the same spot gives the same angles, without the touch class.
+  const desktop = await open({ viewport: { width: 1600, height: 900 } });
+  const spot = await point(desktop, 0, 0.2, 0.8);
+  await desktop.mouse.move(spot.x, spot.y);
+  const mouse = (await angles(desktop))[0];
+  assert.equal(mouse[0], false);
+  assert(Math.abs(mouse[1] - tx) < 0.5 && Math.abs(mouse[2] - ty) < 0.5, `${mouse} is not ${tx}, ${ty}`);
+  assert.deepEqual(errors, []);
+  console.log('Motion browser checks passed');
+} finally {
+  await browser.close();
+}

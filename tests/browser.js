@@ -190,7 +190,11 @@ try {
   await click('#statsDone');
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await start('BATTLE');
-  await click('.card[data-index="0"]');
+  // Drifting cards never count as stable, so wait for the deal and skip that check.
+  const dealt = (page) => page.locator('#hand').evaluate((hand) =>
+    Promise.all([...hand.children].flatMap((slot) => slot.getAnimations()).map((a) => a.finished)));
+  await dealt(page);
+  await page.click('.card[data-index="0"]', { force: true });
   await ready();
   await press('4');
   await click('#armed');
@@ -218,7 +222,10 @@ try {
   phone.setDefaultTimeout(5000);
   phone.on('pageerror', (error) => errors.push(error.message));
   const tap = (selector) => phone.tap(selector);
-  const tapCard = (index) => tap(`.card[data-index="${index}"]`);
+  const tapCard = async (index) => {
+    await dealt(phone);
+    await phone.tap(`.card[data-index="${index}"]`, { force: true });
+  };
   const take = async (selector) => {
     await tap(selector);
     await phone.waitForSelector('#pause:enabled');
@@ -233,9 +240,7 @@ try {
   await phone.setViewportSize({ width: 320, height: 300 });
   await phone.fill('#seed', 'PLAY');
   await tap('#start');
-  await phone.locator('#hand').evaluate((hand) =>
-    Promise.all(hand.getAnimations({ subtree: true }).map((animation) => animation.finished)),
-  );
+  await dealt(phone);
   for (const viewport of [{ width: 390, height: 844 }, { width: 320, height: 568 }]) {
     await phone.setViewportSize(viewport);
     await phone.waitForSelector('.card');

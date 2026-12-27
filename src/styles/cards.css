@@ -1,6 +1,7 @@
 /* Card layers */
 .slot:hover,
-.slot:focus-within {
+.slot:focus-within,
+.slot:has(.lifted) {
   z-index: 3;
 }
 .card {
@@ -9,6 +10,9 @@
   display: block;
   position: relative;
   isolation: isolate;
+  /* Card.js sets the delay. The drift uses translate and rotate so transform stays free. */
+  animation: float 6s ease-in-out infinite;
+  touch-action: pinch-zoom;
   --tx: 0deg;
   --ty: 0deg;
   --mx: 50%;
@@ -41,7 +45,10 @@
   --border: #56d598;
   --glow: #31ff88;
 }
-.slot:not(.busy) .card:is(:hover, :focus-visible) {
+.card:is(:hover, :focus-visible, .lifted) {
+  animation-play-state: paused;
+}
+.slot:not(.busy) .card:is(:hover, :focus-visible, .lifted) {
   transform: translateY(-19rem) rotateX(var(--tx)) rotateY(var(--ty)) scale(1.083);
   /* color-mix on both ends: Chrome garbles the glow colour when transitioning from color-mix to a plain colour. */
   filter: drop-shadow(0 25rem 13rem #040115ca)

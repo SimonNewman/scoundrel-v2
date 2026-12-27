@@ -5,6 +5,11 @@ import { cardArt } from '../artwork.js';
 
 export let activeHint = null;
 
+// Seconds per drift cycle. Matches the float animation in cards.css.
+const FLOAT = 6;
+// Where the current touch began, and whether it has moved too far to be a tap.
+let press;
+
 export function clearHint() {
   activeHint = null;
   $('hint').textContent = '';
@@ -50,6 +55,8 @@ export function makeCard(c, i, state, { pick, isBusy }) {
   const rare = strength >= 0.7 || !!c.rank;
   b.className = `card ${c.type}${rare ? ' rare' : ''}`;
   b.style.cssText = `--radius:${2 + strength * strength * 18}rem;--halo:color-mix(in srgb,var(--glow) ${Math.round(15 + strength * 70)}%,transparent)`;
+  // Following the clock keeps a held card from jumping when the next room is dealt.
+  b.style.animationDelay = `${(-(performance.now() / 1000 + i * 2.3) % FLOAT).toFixed(2)}s`;
   b.dataset.index = i;
   b.setAttribute('aria-label', c.name + ', ' + (c.kind ?? c.type + ' ' + c.value));
   b.innerHTML = `<div class="face"><div class="placard"><span class="cardname">${c.name}</span><span class="kind">${icon(c.symbol ?? c.type)}${c.kind ?? c.type}</span></div></div>
@@ -72,6 +79,7 @@ export function makeCard(c, i, state, { pick, isBusy }) {
     if (activeHint === b) {
       clearHint();
     }
+    b.classList.remove('lifted');
     b.style.removeProperty('--tx');
     b.style.removeProperty('--ty');
   }
@@ -79,18 +87,31 @@ export function makeCard(c, i, state, { pick, isBusy }) {
   let touch = false;
   b.onpointerdown = (e) => {
     touch = e.pointerType === 'touch';
+    if (!touch || !e.isPrimary) return;
+    press = { x: e.clientX, y: e.clientY, dragged: false };
+    // Browsers tie a touch to the part it began on. Releasing it lets a finger slide between cards.
+    e.target.releasePointerCapture(e.pointerId);
+    tilt(e);
   };
   b.onpointerenter = (e) => {
     if (e.pointerType !== 'touch') hint();
+    else if (e.isPrimary) tilt(e);
   };
   b.onfocus = () => {
     if (!touch || b.matches(':focus-visible')) hint();
   };
-  b.onpointerleave = off;
+  b.onpointerleave = b.onpointercancel = off;
   b.onblur = off;
   b.onpointermove = (e) => {
-    if (isBusy() || e.pointerType === 'touch') return;
-    if (activeHint !== b) hint();
+    if (isBusy() || !e.isPrimary) return;
+    if (e.pointerType !== 'touch') {
+      if (activeHint !== b) hint();
+    } else if (press && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 16) press.dragged = true;
+    tilt(e);
+  };
+  function tilt(e) {
+    if (isBusy()) return;
+    b.classList.toggle('lifted', e.pointerType === 'touch');
     const box = b.parentNode.getBoundingClientRect();
     const x = (e.clientX - box.left) / box.width,
       y = (e.clientY - box.top) / box.height;
@@ -98,7 +119,10 @@ export function makeCard(c, i, state, { pick, isBusy }) {
     b.style.setProperty('--ty', ((x - 0.5) * 23).toFixed(2) + 'deg');
     b.style.setProperty('--mx', x * 100 + '%');
     b.style.setProperty('--my', y * 100 + '%');
+  }
+  b.onclick = (e) => {
+    const tapped = touch && e.detail > 0;
+    if (!tapped || !press?.dragged) pick(i, tapped);
   };
-  b.onclick = (e) => pick(i, touch && e.detail > 0);
   return b;
 }

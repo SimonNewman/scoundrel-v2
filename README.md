@@ -12,7 +12,7 @@ Use Node.js 22.12 or later in the Node 22 series and npm. From this folder, run 
 | --- | --- |
 | `npm run build` | Regenerate the standalone game with all scripts, styles, artwork, font and font licence embedded |
 | `npm test` | Run the rules tests with Node |
-| `npm run test:e2e` | Build and play through the offline file in headless Chromium, including the home menu, resuming a run, the Daily Dungeon and Adventure |
+| `npm run test:e2e` | Build and play through the offline file in headless Chromium, including the home menu, resuming a run, card motion and touch, the Daily Dungeon and Adventure |
 
 Building needs `ffmpeg` on the PATH (`brew install ffmpeg`): the music in `src/assets/music/` is compressed to 64 kbps and cached in `node_modules/.cache/music/`, so only the first build is slow. Sound effects in `src/assets/sound/<event>/` are embedded as they are, and one file per folder is picked at random; the event-to-folder and screen-to-track mappings are at the top of `src/effects/audio.js`.
 
