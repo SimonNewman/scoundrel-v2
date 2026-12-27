@@ -51,12 +51,15 @@ function practice(seed) {
 function undo(s) {
   if (!s.practiceMoves?.length) return s;
   // Replay also restores the room random stream, which a shallow copy would share.
-  const previous = practice(s.seed);
-  for (const move of s.practiceMoves.slice(0, -1)) {
-    if (move.avoid) avoid(previous);
-    else play(previous, move.index, move.armed);
+  return replay(practice(s.seed), s.practiceMoves.slice(0, -1));
+}
+
+function replay(s, moves) {
+  for (const move of moves) {
+    if (move.avoid) avoid(s);
+    else play(s, move.index, move.armed);
   }
-  return previous;
+  return s;
 }
 
 function avoid(s) {
@@ -109,4 +112,4 @@ function play(s, index, armed = false) {
   return { card: c, delta: s.hp - before, advance, waste, armed };
 }
 
-export { pool, start, practice, undo, randomSeed, avoid, canAvoid, play, needed, canStrike, hpLoss, left };
+export { pool, start, practice, undo, replay, randomSeed, avoid, canAvoid, play, needed, canStrike, hpLoss, left };

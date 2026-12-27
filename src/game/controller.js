@@ -1,6 +1,7 @@
 import * as Rules from './rules.js';
 import { recordRun } from './stats.js';
 import { award } from './achievements.js';
+import { openDaily, isCurrent, saveMove } from './daily.js';
 import { $ } from '../dom.js';
 import { backdrop } from '../artwork.js';
 import { sound, music } from '../effects/audio.js';
@@ -14,6 +15,7 @@ import { renderResult } from '../components/Result.js';
 import { closePanel } from '../dialogs/Dialog.js';
 import { guide } from '../dialogs/Guide.js';
 import { showMenu } from '../dialogs/Menu.js';
+import { showDaily } from '../dialogs/Daily.js';
 import { fight } from '../dialogs/Combat.js';
 import { previewSupply } from '../dialogs/Supply.js';
 
@@ -21,11 +23,11 @@ let state,
   view,
   busy = false;
 const isBusy = () => busy;
-const actions = { start, home, menu, pick, undo, isBusy };
+const actions = { start, daily, home, menu, pick, undo, isBusy };
 
 export function initGame(main) {
   mountNavigation(main, menu);
-  mountHome(main, start);
+  mountHome(main, start, () => showDaily(actions));
   mountBoard(main, avoid, undo);
   main.insertAdjacentHTML('beforeend', '<section id="result" hidden></section>');
   document.addEventListener('keydown', handleKey);
@@ -59,6 +61,24 @@ function start(seed = '', practice = !!state?.practiceMoves) {
   deal(state, actions);
 }
 
+function daily(date) {
+  const attempt = openDaily(date);
+  // Another tab may have finished it since the dialog opened.
+  if (!attempt) return showDaily(actions, date);
+  state = attempt;
+  show('play');
+  music('play');
+  deal(state, actions);
+}
+
+// Stops a tab that has fallen behind from replacing the scored attempt.
+function leaveIfStale() {
+  if (!state.daily || isCurrent(state)) return false;
+  home();
+  $('notice').textContent = 'This Daily attempt was continued in another tab.';
+  return true;
+}
+
 function undo() {
   if (busy || $('panel').open || !state?.practiceMoves?.length) return;
   state = Rules.undo(state);
@@ -68,7 +88,7 @@ function undo() {
 }
 
 function menu() {
-  if (!busy && view === 'play') showMenu(state.seed, actions);
+  if (!busy && view === 'play') showMenu(state, actions);
 }
 
 function handleKey(e) {
@@ -110,11 +130,13 @@ function setBusy(locked) {
 async function avoid() {
   if (busy) return;
   if (!Rules.canAvoid(state)) return showAvoidHint();
+  if (leaveIfStale()) return;
   setBusy(true);
   sound('avoid');
   animateAvoid();
   await sleep(480);
   Rules.avoid(state);
+  if (state.daily) saveMove(state, { avoid: true });
   unlock();
   setBusy(false);
   deal(state, actions);
@@ -135,11 +157,12 @@ function pick(index, touch = false) {
 }
 
 async function resolve(index, armed) {
-  if (busy) return;
+  if (busy || leaveIfStale()) return;
   const event = Rules.play(state, index, armed);
   if (!event) return;
   unlock(event);
   // Save before the animations so closing the page cannot lose the result.
+  if (state.daily) saveMove(state, { index, armed });
   const unsaved = state.done && !state.practiceMoves && !recordRun(state);
   closePanel();
   setBusy(true);

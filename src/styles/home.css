@@ -85,7 +85,12 @@
   letter-spacing: 0;
 }
 .records {
-  justify-content: space-evenly;
+  justify-content: space-between;
+  gap: 6rem;
+}
+.records .link {
+  padding-inline: 0;
+  white-space: nowrap;
 }
 #start {
   height: 90rem;

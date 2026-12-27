@@ -1,0 +1,72 @@
+.window.daily {
+  gap: 16rem;
+}
+.daily .details {
+  display: grid;
+  gap: 8rem;
+}
+.squares {
+  white-space: pre;
+}
+.month {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+.month h3 {
+  font-size: max(19px, 31rem);
+  color: var(--gold);
+}
+.month button:disabled {
+  visibility: hidden;
+}
+.calendar {
+  width: 100%;
+  table-layout: fixed;
+  border-spacing: 4rem;
+  font-size: max(15px, 24rem);
+}
+.calendar th {
+  font-weight: 400;
+  color: var(--ash);
+}
+.calendar td {
+  height: 2.1em;
+  padding: 0;
+  vertical-align: top;
+  background: #100e2399;
+}
+.calendar td:empty {
+  background: none;
+}
+.calendar small {
+  display: block;
+  font-size: max(14px, 22rem);
+  color: var(--ash);
+}
+.calendar .won small {
+  color: #7ef8b1;
+}
+.calendar .lost small {
+  color: #ffab98;
+}
+.calendar [aria-current] {
+  outline: 2rem solid var(--gold);
+}
+#manualShare {
+  width: 100%;
+  resize: none;
+  font: max(16px, 26rem) / 1.2 Jersey, monospace;
+  color: #fff5d2;
+  background: #100e23;
+  border: 2rem solid #c6965f;
+  user-select: text;
+}
+/* Leaves room for the summary when it has to be copied by hand. */
+.daily:has(#manualShare) :is(.month, .calendar) {
+  display: none;
+}
+.daily .details p {
+  font-size: max(16px, 27rem);
+}

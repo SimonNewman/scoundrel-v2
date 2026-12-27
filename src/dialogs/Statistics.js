@@ -14,7 +14,7 @@ export function statistics() {
   openPanel(
     'Statistics',
     `<dl class="tally">${rows.map(([name, value]) => `<div><dt>${name}</dt><dd>${value}</dd></div>`).join('')}</dl>
-    <p class="details">Finished Classic runs in this browser. Practice and abandoned runs are not counted.</p>
+    <p class="details">Finished Classic and Daily runs in this browser. Practice and abandoned runs are not counted.</p>
     <button id="statsDone" class="btn">Done</button>`,
   );
   $('statsDone').onclick = closePanel;

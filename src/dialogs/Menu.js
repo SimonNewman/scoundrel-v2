@@ -4,18 +4,23 @@ import { icon } from '../components/Icon.js';
 import { guide } from './Guide.js';
 import { bindSeed } from '../components/Seed.js';
 
-export function showMenu(seed, { start, home, isBusy, menu }) {
+export function showMenu({ seed, daily }, { start, home, isBusy, menu }) {
   openPanel(
     'Game Menu',
-    `<button class="seed-copy" id="menuSeed"></button>
+    `${daily ? '' : '<button class="seed-copy" id="menuSeed"></button>'}
     <button class="btn ruby" id="resume">${icon('play')}Resume</button>
     <button class="btn" id="rules">${icon('book')}How to Play</button>
-    <button class="btn" id="restartSeed">${icon('replay')}Replay Seed</button>
-    <button class="btn" id="restart">New Game</button><button id="quit" class="link">Back to Title</button>`,
+    ${daily ? '' : `<button class="btn" id="restartSeed">${icon('replay')}Replay Seed</button>
+    <button class="btn" id="restart">New Game</button>`}<button id="quit" class="link">Back to Title</button>`,
   );
-  bindSeed($('menuSeed'), seed, isBusy);
   $('resume').onclick = closePanel;
   $('rules').onclick = () => guide(0, menu);
+  if (daily) {
+    $('quit').onclick = () =>
+      quit('Back to Title', 'Your Daily attempt is saved. Resume it today from the title screen.', home);
+    return;
+  }
+  bindSeed($('menuSeed'), seed, isBusy);
   $('restartSeed').onclick = () =>
     quit('Replay Seed', 'Restart this dungeon from room one?', () => start(seed));
   $('restart').onclick = () =>

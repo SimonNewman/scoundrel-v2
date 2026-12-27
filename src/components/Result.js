@@ -3,8 +3,10 @@ import { icon } from './Icon.js';
 import { frames } from '../effects/animations.js';
 import { bindSeed } from './Seed.js';
 import { showAchievements } from '../dialogs/Achievements.js';
+import { showDaily } from '../dialogs/Daily.js';
 
-export function renderResult(state, { start, home, undo, isBusy }) {
+export function renderResult(state, actions) {
+  const { start, home, undo, isBusy } = actions;
   const win = state.done === 'won';
   const adjustment = win
     ? ['Final potion bonus', `+${state.bonus}`]
@@ -25,16 +27,16 @@ export function renderResult(state, { start, home, undo, isBusy }) {
       ${fresh.length ? `<button class="link" id="unlocked">${fresh.length} new achievement${fresh.length === 1 ? '' : 's'}</button>` : ''}
       <button class="seed-copy" id="endSeed"></button>
     </div>
-    <button class="btn ruby" id="again">${icon('play')}New Game</button>
-    <button class="btn" id="replay">${icon('replay')}Replay Seed</button>
+    <button class="btn ruby" id="again">${state.daily ? 'Daily Results' : icon('play') + 'New Game'}</button>
+    <button class="btn" id="replay">${icon('replay')}${state.daily ? 'Practice It' : 'Replay Seed'}</button>
     <button class="link" id="return">Main Menu</button>
   </div>`;
   bindSeed($('endSeed'), state.seed, isBusy);
   if (state.practiceMoves) $('undoResult').onclick = undo;
   if (fresh.length) $('unlocked').onclick = () => showAchievements(fresh);
-  $('again').onclick = () => start();
+  $('again').onclick = () => (state.daily ? showDaily(actions, state.daily) : start());
   $('return').onclick = home;
-  $('replay').onclick = () => start(state.seed);
+  $('replay').onclick = () => start(state.seed, !!(state.daily || state.practiceMoves));
   frames(
     q('.summary'),
     [

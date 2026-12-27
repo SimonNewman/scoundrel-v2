@@ -33,7 +33,7 @@ export function updateBoard(s, busy) {
   const remaining = Rules.left(s),
     n = Rules.needed(s);
   $('left').textContent = remaining;
-  $('countLabel').textContent = s.practiceMoves ? 'left · Practice' : remaining === 1 ? 'Card Left' : 'Cards Left';
+  $('countLabel').textContent = s.practiceMoves ? 'left · Practice' : s.daily ? 'left · Daily' : remaining === 1 ? 'Card Left' : 'Cards Left';
   $('count').title = `${s.deck.length} in the deck + ${remaining - s.deck.length} face up`;
   $('room').innerHTML = `Room ${s.room} <span>/ 15</span>`;
   $('track').innerHTML = Array.from(

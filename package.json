@@ -6,7 +6,7 @@
     "dev": "vite",
     "build": "vite build",
     "test": "node --test tests/rules.test.js",
-    "test:e2e": "npm run build && node tests/browser.js"
+    "test:e2e": "npm run build && node tests/browser.js && node tests/daily.js"
   },
   "devDependencies": {
     "playwright-core": "1.66.0",

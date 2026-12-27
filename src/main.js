@@ -8,6 +8,7 @@ import './styles/result.css';
 import './styles/seed.css';
 import './styles/tally.css';
 import './styles/achievements.css';
+import './styles/daily.css';
 import './styles/animations.css';
 import './styles/mobile.css';
 import { loadArtwork } from './artwork.js';

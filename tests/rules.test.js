@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as Rules from '../src/game/rules.js';
 import { readStats, recordRun } from '../src/game/stats.js';
+import * as Daily from '../src/game/daily.js';
 import { achievements, award, readUnlocked } from '../src/game/achievements.js';
 
 test('Practice can rewind avoidance, room changes and weapon history without shifting the deal', () => {
@@ -251,6 +252,64 @@ test('achievements unlock once, persist and ignore a fatal blow', () => {
     assert.deepEqual(award(avoider), ['pacifists-luck']);
     assert.deepEqual(award(avoider), []);
     assert(readUnlocked().has('first-blood'));
+  } finally {
+    delete globalThis.localStorage;
+  }
+});
+
+test('Daily uses the local date, resumes its first attempt and keeps the result', () => {
+  let saved = null;
+  globalThis.localStorage = { getItem: () => saved, setItem: (_, value) => (saved = value) };
+  try {
+    const date = Daily.today(new Date(2026, 11, 28, 0, 5));
+    assert.equal(date, '2026-12-28');
+    assert.equal(Daily.today(new Date(2026, 11, 28, 23, 55)), date);
+    assert.equal(Daily.dailyNumber(date), 2);
+    let s = Daily.openDaily(date);
+    assert.deepEqual(s.deck, Rules.start('Daily 2026-12-28').deck);
+    assert.notDeepEqual(s.deck, Rules.start('Daily 2026-12-29').deck);
+    const behind = Daily.openDaily(date);
+    Rules.avoid(s);
+    assert(Daily.saveMove(s, { avoid: true }));
+    assert(Daily.isCurrent(s));
+    assert.equal(Daily.isCurrent(behind), false);
+    s = Daily.openDaily(date);
+    assert.equal(s.avoids, 1);
+    while (!s.done) {
+      const index = s.hand.findIndex((c) => c?.type === 'monster');
+      const move = { index: index < 0 ? s.hand.findIndex(Boolean) : index, armed: false };
+      Rules.play(s, move.index);
+      Daily.saveMove(s, move);
+      if (!s.done) assert.deepEqual(Daily.openDaily(date).hand, s.hand);
+    }
+    const result = Daily.readDaily()[date];
+    assert.equal(result.score, s.score);
+    assert.equal(result.rooms.length, s.room);
+    assert.equal(result.rooms.reduce((a, b) => a + b, 20), s.hp);
+    assert.equal(Daily.openDaily(date), undefined);
+    assert.equal(Daily.isCurrent(s), false);
+  } finally {
+    delete globalThis.localStorage;
+  }
+});
+
+test('Daily streaks cross months and appear in the shared summary', () => {
+  const rooms = [0, 2, -7, 0, -8, 1, 0];
+  const win = { won: true, score: 7, hp: 7, avoids: 3, slain: 26, rooms };
+  const days = { '2027-02-28': win, '2027-03-01': win, '2027-03-02': win };
+  globalThis.localStorage = { getItem: () => JSON.stringify(days) };
+  try {
+    assert.equal(Daily.streak('2027-03-02'), 3);
+    assert.equal(Daily.streak('2027-03-03'), 3);
+    days['2027-03-03'] = { moves: [] };
+    assert.equal(Daily.streak('2027-03-03'), 3);
+    assert.equal(Daily.streak('2027-03-04'), 0);
+    days['2027-03-03'] = { ...win, won: false };
+    assert.equal(Daily.streak('2027-03-03'), 0);
+    assert.equal(
+      Daily.shareText('2027-03-02'),
+      'SCOUNDREL\nDaily Dungeon #66\n\nDungeon cleared\nHealth remaining: 7\nRooms avoided: 3\nMonsters defeated: 26\n\nScore: 7\nWin streak: 3\n\n🟩🟩🟧🟩🟥\n🟩🟩',
+    );
   } finally {
     delete globalThis.localStorage;
   }
