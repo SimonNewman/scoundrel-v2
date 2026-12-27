@@ -12,6 +12,13 @@
   --border: #d9a45c;
   --glow: #b36bff;
 }
+.adventure .row canvas,
+:is(#fireball, #restoration, #enchantment) canvas {
+  width: max(36px, 64rem);
+  height: max(36px, 64rem);
+  flex: none;
+  box-shadow: 0 0 0 2rem #9d7757;
+}
 .hero-card {
   display: flex;
   flex-wrap: wrap;

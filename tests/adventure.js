@@ -15,6 +15,8 @@ try {
   page.on('pageerror', (error) => errors.push(error.message));
   await page.goto(pathToFileURL('dist/index.html').href);
 
+  const pixels = (selector) => page.locator(selector).evaluate((canvas) => canvas.toDataURL());
+  let spellArt;
   // Seed 470 deals Jokers in slots 1 and 3. Only Ranger and Knight still
   // need to be enabled in the test page until TASK-13 and TASK-14 ship.
   for (const [i, type, start] of [[2, 'tactical', 0], [3, 'shield', 1], [1, 'spell', 1]]) {
@@ -22,7 +24,12 @@ try {
     await page.fill('#seed', '470');
     await page.tap('#adventure');
     await page.locator('.tab').nth(i).tap();
-    if (i !== 1) await page.locator('#playHero').evaluate((button) => { button.disabled = false; });
+    if (i === 1) {
+      spellArt = await page.locator('.adventure .row canvas').evaluateAll((items) => items.map((c) => c.toDataURL()));
+      assert.equal(new Set(spellArt).size, 3);
+    } else {
+      await page.locator('#playHero').evaluate((button) => { button.disabled = false; });
+    }
     await page.tap('#playHero');
     const charges = page.locator('#charges');
     assert(await charges.isVisible());
@@ -42,6 +49,7 @@ try {
     assert.equal(await charges.textContent(), `${start + 2} ${type} charges`);
     if (i === 1) {
       await page.keyboard.press('4');
+      assert.equal(await pixels('#fireball canvas'), spellArt[0]);
       await page.tap('#fireball');
       await page.waitForSelector('#pause:enabled');
       assert.equal(await charges.textContent(), '2 spell charges');
@@ -128,6 +136,8 @@ try {
   await page.locator('.tab').nth(1).tap();
   await page.tap('#playHero');
   await page.tap('#spells');
+  assert.equal(await pixels('#restoration canvas'), spellArt[1]);
+  assert.equal(await pixels('#enchantment canvas'), spellArt[2]);
   assert(await page.isDisabled('#restoration'));
   assert(await page.isDisabled('#enchantment'));
   await page.tap('#cancelSpells');

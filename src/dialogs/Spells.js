@@ -2,7 +2,7 @@ import { $ } from '../dom.js';
 import { canCast } from '../game/rules.js';
 import { chargeText } from '../game/heroes.js';
 import { openPanel, closePanel } from './Dialog.js';
-import { icon } from '../components/Icon.js';
+import { magicArt } from '../artwork.js';
 
 export function showSpells(state, cast) {
   const heal = Math.min(10, state.maxHp - state.hp);
@@ -16,16 +16,18 @@ export function showSpells(state, cast) {
     }</p>
     <div class="choices">
       <button id="restoration" class="choose" ${canCast(state, 'restoration') ? '' : 'disabled'}>
-        ${icon('heart')}<strong>Restoration<small>${heal ? 'Restore ' + heal + ' HP' : 'Health is full'}</small></strong>
+        <strong>Restoration<small>${heal ? 'Restore ' + heal + ' HP' : 'Health is full'}</small></strong>
       </button>
       <button id="enchantment" class="choose" ${canCast(state, 'enchantment') ? '' : 'disabled'}>
-        ${icon('weapon')}<strong>Enchantment<small>${weaponHint}</small></strong>
+        <strong>Enchantment<small>${weaponHint}</small></strong>
       </button>
     </div>
     <p class="details">To cast <b>Fireball</b>, select a monster and choose Fireball in combat.</p>
     <button id="cancelSpells" class="link">Cancel</button>`,
   );
-  $('restoration').onclick = () => cast('restoration');
-  $('enchantment').onclick = () => cast('enchantment');
+  for (const spell of ['restoration', 'enchantment']) {
+    $(spell).prepend(magicArt(spell));
+    $(spell).onclick = () => cast(spell);
+  }
   $('cancelSpells').onclick = closePanel;
 }

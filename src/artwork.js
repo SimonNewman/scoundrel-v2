@@ -8,6 +8,7 @@ import heroes from './assets/images/heroes.webp';
 import icons from './assets/images/icons.webp';
 import intro from './assets/images/intro.webp';
 import logo from './assets/images/logo.webp';
+import magic from './assets/images/magic.png';
 import minions from './assets/images/minions.webp';
 import potions from './assets/images/potions.webp';
 import room1 from './assets/images/room-1.webp';
@@ -23,6 +24,7 @@ const sheets = {
   bosses: loadImage(bosses),
   heroes: loadImage(heroes),
   icons: loadImage(icons),
+  magic: loadImage(magic),
   minions: loadImage(minions),
   potions: loadImage(potions),
   weapons: loadImage(weapons),
@@ -49,7 +51,8 @@ function crop(sheet, x, y, w, h, size) {
 }
 
 function tile(sheet, k, sz) {
-  const n = sheet === 'icons' || sheet === 'heroes' ? 2 : sheet === 'weapons' || sheet === 'potions' ? 3 : 4;
+  const n = ['icons', 'heroes', 'magic'].includes(sheet) ? 2
+    : sheet === 'weapons' || sheet === 'potions' ? 3 : 4;
   const step = 1254 / n;
   const row = Math.floor(k / n);
   const start =
@@ -62,7 +65,15 @@ function tile(sheet, k, sz) {
   return crop(sheet, x + 4, y + 4, w, h, d);
 }
 
-// shortcut: Adventure extras use an interface icon, replace when they have illustrations.
+const magicTiles = { joker: 0, fireball: 1, restoration: 2, enchantment: 3 };
+
+export function magicArt(name, size = 96) {
+  const canvas = tile('magic', magicTiles[name], size);
+  canvas.setAttribute('aria-hidden', 'true');
+  return canvas;
+}
+
+// Merchants still use the crown emblem.
 function emblem(symbol, size = 198) {
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = size;
@@ -77,6 +88,7 @@ function emblem(symbol, size = 198) {
 }
 
 function cardArt(c, sz) {
+  if (c.type === 'joker') return magicArt('joker', sz ?? 198);
   return c.symbol ? emblem(c.symbol, sz) : tile(c.sheet, c.tile, sz);
 }
 
