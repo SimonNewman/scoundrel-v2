@@ -1,5 +1,6 @@
 import { $, q } from '../dom.js';
 import { icon } from './Icon.js';
+import { chargeText } from '../game/heroes.js';
 import * as Rules from '../game/rules.js';
 import { cardArt } from '../artwork.js';
 
@@ -29,7 +30,7 @@ export function describe(c, state) {
   const v = c.value,
     w = state.weapon;
   if (c.type === 'merchant') return 'The Merchant has nothing to trade yet. Pass by to use one choice.';
-  if (c.type === 'joker') return 'Jokers have no power yet. Pass by to use one choice.';
+  if (c.type === 'joker') return `Gain <b>${chargeText(state.hero, 1)}</b> for your ${state.hero.name}.`;
   if (c.type === 'weapon')
     return `Equip <b>${c.name}</b> to block ${v} damage${w ? ' and replace ' + w.name : ''}`;
   if (c.type === 'potion')
@@ -58,7 +59,8 @@ export function makeCard(c, i, state, { pick, isBusy }) {
   // Following the clock keeps a held card from jumping when the next room is dealt.
   b.style.animationDelay = `${(-(performance.now() / 1000 + i * 2.3) % FLOAT).toFixed(2)}s`;
   b.dataset.index = i;
-  b.setAttribute('aria-label', c.name + ', ' + (c.kind ?? c.type + ' ' + c.value));
+  const label = c.type === 'joker' ? '+' + chargeText(state.hero, 1) : c.kind;
+  b.setAttribute('aria-label', c.name + ', ' + (label ?? c.type + ' ' + c.value));
   b.innerHTML = `<div class="face"><div class="placard"><span class="cardname">${c.name}</span><span class="kind">${icon(c.symbol ?? c.type)}${c.kind ?? c.type}</span></div></div>
    <span class="banner"><b>${c.rank ?? c.value}</b></span><i class="trim"></i><i class="trim bl"></i><i class="trim br"></i>
    <i class="reflect"></i>`;

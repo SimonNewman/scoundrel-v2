@@ -67,11 +67,11 @@ const merchants = [
   extra('merchant', 'Merchant', 'K Diamonds', 'K', 'crown', 1),
 ];
 const jokers = [
-  extra('joker', 'Joker', 'Ability', '★', 'dice', 2),
-  extra('joker', 'Joker', 'Ability', '★', 'dice', 3),
+  extra('joker', 'Joker', '+1 charge', '★', 'dice', 2),
+  extra('joker', 'Joker', '+1 charge', '★', 'dice', 3),
 ];
 // The Scoundrel has no abilities to charge, so gets no Jokers.
-const adventurePool = (hero) => [...pool, ...merchants, ...(hero.id === 'scoundrel' ? [] : jokers)];
+const adventurePool = (hero) => [...pool, ...merchants, ...(hero.charge ? jokers : [])];
 function randomSeed() {
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   const bytes = crypto.getRandomValues(new Uint8Array(8));

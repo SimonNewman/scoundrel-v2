@@ -11,7 +11,6 @@ export const heroes = [
     difficulty: 'Hard',
     hp: 20,
     starts: 'Nothing',
-    joker: 'No Jokers in the deck',
     playable: true,
     abilities: [
       ['weapon', 'Wits alone', 'No equipment, abilities or charges. Win with the cards you’re dealt.'],
@@ -26,8 +25,7 @@ export const heroes = [
     style: 'Magic and survival',
     difficulty: 'Easy',
     hp: 20,
-    starts: '1 spell charge',
-    joker: '+1 spell charge',
+    charge: { type: 'spell', start: 1 },
     abilities: [
       ['monster', 'Fireball · 1 charge', 'Destroy a monster without taking damage.'],
       ['heart', 'Restoration · 1 charge', 'Restore 10 health.'],
@@ -44,7 +42,7 @@ export const heroes = [
     difficulty: 'Normal',
     hp: 20,
     starts: 'Reusable backpack',
-    joker: '+1 tactical charge',
+    charge: { type: 'tactical', start: 0 },
     abilities: [
       ['potion', 'Carry · Reusable', 'Store one weapon or potion for later.'],
       ['monster', 'Distract · 1 charge', 'Pin a monster and resolve two other cards in the room.'],
@@ -61,8 +59,7 @@ export const heroes = [
     style: 'Defensive combat',
     difficulty: 'Normal',
     hp: 25,
-    starts: '1 shield charge',
-    joker: '+1 shield charge',
+    charge: { type: 'shield', start: 1 },
     abilities: [
       ['heart', 'Shield Block · 1 charge', 'Discard a monster without taking its damage.'],
       ['weapon', 'Shield Bash · 1 charge', 'Defeat a monster of 7 or lower and restore 3 health.'],
@@ -70,3 +67,7 @@ export const heroes = [
     ],
   },
 ];
+
+export function chargeText(hero, count) {
+  return `${count} ${hero.charge.type} charge${count === 1 ? '' : 's'}`;
+}

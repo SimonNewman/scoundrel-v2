@@ -15,6 +15,36 @@ try {
   page.on('pageerror', (error) => errors.push(error.message));
   await page.goto(pathToFileURL('dist/index.html').href);
 
+  // Seed 470 deals Jokers in slots 1 and 3. Enable each locked class only in
+  // this test page until the abilities ship in TASK-12 through TASK-14.
+  for (const [i, type, start] of [[1, 'spell', 1], [2, 'tactical', 0], [3, 'shield', 1]]) {
+    await page.tap('#playGame');
+    await page.fill('#seed', '470');
+    await page.tap('#adventure');
+    await page.locator('.tab').nth(i).tap();
+    await page.locator('#playHero').evaluate((button) => { button.disabled = false; });
+    await page.tap('#playHero');
+    const charges = page.locator('#charges');
+    assert(await charges.isVisible());
+    const initial = await charges.textContent();
+    assert.equal(initial, start ? `1 ${type} charge` : '0 tactical charges');
+    await page.tap('.joker[data-index="0"]');
+    assert.match(await page.textContent('#panel'), new RegExp('1 ' + type + ' charge'));
+    assert.equal(await page.textContent('#take'), 'Gain Charge');
+    await page.tap('#cancelSupply');
+    assert.equal(await charges.textContent(), initial);
+    await page.tap('.joker[data-index="0"]');
+    await page.tap('#take');
+    await page.waitForSelector('#pause:enabled');
+    assert.equal(await charges.textContent(), `${start + 1} ${type} charge${start ? 's' : ''}`);
+    await page.keyboard.press('3');
+    await page.waitForSelector('#pause:enabled');
+    assert.equal(await charges.textContent(), `${start + 2} ${type} charges`);
+    await page.tap('#pause');
+    await page.tap('#quit');
+    await page.tap('#confirm');
+  }
+
   // Finds a seed that opens with a Merchant, then mirrors the page until the run ends.
   let seed = 0;
   while (Rules.start(String(seed), undefined, heroes[0]).hand[0].type !== 'merchant') seed++;
@@ -35,6 +65,7 @@ try {
   await page.locator('.tab').first().tap();
   await page.tap('#playHero');
   assert.equal(await page.textContent('#life'), '20 / 20');
+  assert(await page.isHidden('#charges'));
   assert.equal(await page.textContent('#room'), 'Room 1 / 16');
   assert.equal(await page.textContent('#left'), '46');
   assert.match(await page.textContent('#weaponText'), /Bare Hands/);
@@ -64,6 +95,7 @@ try {
   await page.tap('#playGame');
   await page.fill('#seed', 'TEST');
   await page.tap('#start');
+  assert(await page.isHidden('#charges'));
   assert.equal(await page.textContent('#left'), '44');
   assert.equal(await page.textContent('#room'), 'Room 1 / 15');
   assert.deepEqual(errors, []);

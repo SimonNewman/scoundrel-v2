@@ -1,4 +1,5 @@
 import { $, q } from '../dom.js';
+import { chargeText } from '../game/heroes.js';
 import * as Rules from '../game/rules.js';
 import { sound } from '../effects/audio.js';
 import { tile, backdrop } from '../artwork.js';
@@ -13,7 +14,9 @@ export function mountBoard(main, avoid, undo) {
     `<section id="play" hidden>
     <div id="count" class="frame">
       <span id="pack"></span>
-      <div><b id="left"></b> <span id="countLabel">Cards Left</span></div>
+      <div><b id="left"></b> <span id="countLabel">Cards Left</span>
+        <div id="charges" role="status" hidden></div>
+      </div>
     </div>
     <div id="top">
       <div class="gilded"><h1 id="room"></h1></div>
@@ -34,6 +37,9 @@ export function updateBoard(s, busy) {
     n = Rules.needed(s);
   $('left').textContent = remaining;
   $('countLabel').textContent = s.practiceMoves ? 'left · Practice' : s.daily ? 'left · Daily' : s.hero ? 'left · Adventure' : remaining === 1 ? 'Card Left' : 'Cards Left';
+  const charges = $('charges');
+  charges.hidden = !s.hero?.charge;
+  charges.textContent = charges.hidden ? '' : chargeText(s.hero, s.charges);
   $('count').title = `${s.deck.length} in the deck + ${remaining - s.deck.length} face up`;
   $('room').innerHTML = `Room ${s.room} <span>/ ${s.rooms}</span>`;
   $('track').innerHTML = Array.from(
@@ -111,25 +117,17 @@ export function animatePlay(index, event, lost) {
   const slot = $('hand').children[index],
     b = slot.firstChild,
     box = slot.getBoundingClientRect();
-  const pass = c.type === 'merchant' || c.type === 'joker';
+  const pass = c.type === 'merchant';
   const type = waste || pass ? 'waste' : c.type;
-  const message =
-    type === 'potion'
-      ? delta
-        ? '+' + delta + ' HP'
-        : 'Full health'
-      : type === 'waste'
-        ? pass
-          ? 'Passed by'
-          : 'Discarded'
-        : type === 'weapon'
-          ? 'Equipped'
-          : lost
-            ? 'Defeated'
-            : delta
-              ? delta + ' HP'
-              : 'Blocked!';
+  const message = {
+    joker: '+1 charge',
+    potion: delta ? '+' + delta + ' HP' : 'Full health',
+    waste: pass ? 'Passed by' : 'Discarded',
+    weapon: 'Equipped',
+    monster: lost ? 'Defeated' : delta ? delta + ' HP' : 'Blocked!',
+  }[type];
   const color = {
+    joker: '#ffda89',
     potion: '#95ffb7',
     waste: '#dfdcf4',
     weapon: '#8be7ff',
@@ -172,7 +170,7 @@ export function animatePlay(index, event, lost) {
       );
     }
   } else {
-    const r = $(type === 'weapon' ? 'equipped' : 'health').getBoundingClientRect();
+    const r = $(type === 'joker' ? 'charges' : type === 'weapon' ? 'equipped' : 'health').getBoundingClientRect();
     const dx = r.x + 45 - box.x - box.width / 2,
       dy = r.y + r.height / 2 - box.y - box.height / 2;
     frames(

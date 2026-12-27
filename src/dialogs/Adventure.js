@@ -2,15 +2,15 @@ import { $, q } from '../dom.js';
 import { cardArt } from '../artwork.js';
 import { openPanel } from './Dialog.js';
 import { icon } from '../components/Icon.js';
-import { heroes } from '../game/heroes.js';
+import { heroes, chargeText } from '../game/heroes.js';
 import { adventurePool } from '../game/deck.js';
 
 export function showAdventure(play, hero = heroes[0]) {
   const facts = [
     ['Difficulty', `${hero.difficulty} (provisional)`],
     ['Health', hero.hp],
-    ['Starts with', hero.starts],
-    ['Each Joker', hero.joker],
+    ['Starts with', hero.starts ?? chargeText(hero, hero.charge.start)],
+    ['Each Joker', hero.charge ? '+' + chargeText(hero, 1) : 'No Jokers in the deck'],
   ];
   openPanel(
     'Adventure',

@@ -31,6 +31,7 @@ function start(seed = '', deck, hero) {
     deck,
     hand: [null, null, null, null],
     hero,
+    charges: hero?.charge?.start ?? 0,
     hp: maxHp,
     maxHp,
     weapon: null,
@@ -82,6 +83,12 @@ function avoid(s) {
   return true;
 }
 
+export function spendCharge(s) {
+  if (s.done || !s.hero?.charge || s.charges < 1) return false;
+  s.charges--;
+  return true;
+}
+
 function play(s, index, armed = false) {
   const c = s.hand[index];
   if (!c || s.done || (armed && (c.type !== 'monster' || !canStrike(s, c)))) return;
@@ -100,8 +107,10 @@ function play(s, index, armed = false) {
     s.hp -= hpLoss(s, c, armed);
     if (armed) s.kills.push(c);
     if (s.hp > 0) s.slain++;
+  } else if (c.type === 'joker' && s.hero?.charge) {
+    s.charges++;
   }
-  // Merchants and Jokers only use up a choice until TASK-15 and TASK-11 give them effects.
+  // Merchants only use up a choice until TASK-15.
   const advance = needed(s) === 0;
   if (s.hp === 0) {
     s.done = 'lost';

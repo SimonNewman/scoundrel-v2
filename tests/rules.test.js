@@ -356,7 +356,55 @@ test('Adventure decks depend on the class and leave Classic deals alone', () => 
   assert.equal(count(classic, 'merchant') + count(classic, 'joker'), 0);
 });
 
-test('passing a special card uses a choice without harm, and healing stops at class health', () => {
+test('each played Joker grants one class charge and spending stops at zero', () => {
+  for (const [id, type, start] of [['wizard', 'spell', 1], ['ranger', 'tactical', 0], ['knight', 'shield', 1]]) {
+    const hero = heroes.find((h) => h.id === id);
+    const jokers = adventurePool(hero).filter((c) => c.type === 'joker');
+    const s = Rules.start(id, [...jokers, ...Rules.pool.slice(0, 4)], hero);
+    assert.equal(s.hero.charge.type, type);
+    assert.equal(s.charges, start);
+    assert.equal(Rules.play(s, 0, true), undefined);
+    assert.equal(s.charges, start);
+    Rules.play(s, 0);
+    assert.equal(Rules.play(s, 0), undefined);
+    assert.equal(s.charges, start + 1);
+    Rules.play(s, 2);
+    Rules.play(s, 3);
+    assert.equal(s.room, 2);
+    assert.equal(s.charges, start + 1);
+    Rules.play(s, 1);
+    assert.equal(s.charges, start + 2);
+    for (let n = start + 2; n > 0; n--) {
+      assert.equal(Rules.spendCharge(s), true);
+      assert.equal(s.charges, n - 1);
+    }
+    assert.equal(Rules.spendCharge(s), false);
+    assert.equal(s.charges, 0);
+    assert.equal(Rules.start(id, undefined, hero).charges, start);
+  }
+});
+
+test('avoiding Jokers grants nothing and a finished run cannot spend charges', () => {
+  const hero = heroes.find((h) => h.id === 'ranger');
+  const jokers = adventurePool(hero).filter((c) => c.type === 'joker');
+  const s = Rules.start('avoid', [...jokers, ...Rules.pool.slice(0, 3)], hero);
+  assert(Rules.avoid(s));
+  assert.equal(s.charges, 0);
+  while (!s.done) Rules.play(s, s.hand.findIndex(Boolean));
+  assert.equal(s.charges, 2);
+  assert.equal(Rules.spendCharge(s), false);
+  assert.equal(s.charges, 2);
+});
+
+test('Classic and Adventure Scoundrel have no charges to spend', () => {
+  for (const hero of [undefined, heroes[0]]) {
+    const s = Rules.start('TEST', undefined, hero);
+    assert.equal(s.charges, 0);
+    assert.equal(Rules.spendCharge(s), false);
+  }
+});
+
+test('a Merchant and a Joker each use a choice without harm, and healing stops at class health', () => {
   const knight = heroes.find((h) => h.id === 'knight');
   const [king, joker] = ['merchant', 'joker'].map((t) => adventurePool(knight).find((c) => c.type === t));
   const monster = Rules.pool.find((c) => c.type === 'monster' && c.value === 3);

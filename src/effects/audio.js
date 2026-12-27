@@ -11,6 +11,7 @@ const folder = {
   strike: 'attack',
   potion: 'potion',
   weapon: 'equip',
+  joker: 'equip',
   waste: 'card',
   won: 'win',
   click: 'button',
