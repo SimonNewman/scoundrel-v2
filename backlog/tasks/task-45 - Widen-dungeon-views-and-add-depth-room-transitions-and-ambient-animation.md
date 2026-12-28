@@ -5,11 +5,11 @@ status: In Progress
 assignee:
   - '@codex'
 created_date: '2026-12-27T22:15:10Z'
-updated_date: '2026-12-28T10:10:40Z'
+updated_date: '2026-12-28T10:16:54Z'
 field_updated_at:
   status: '2026-12-27T22:22:54.907Z'
   assignee: '2026-12-27T22:22:54.907Z'
-  content: '2026-12-28T10:10:40.943Z'
+  content: '2026-12-28T10:16:54.117Z'
 labels: []
 dependencies: []
 modified_files:
@@ -34,6 +34,7 @@ modified_files:
   - src/styles/mobile.css
   - src/components/Board.js
   - src/game/controller.js
+  - src/effects/parallax.js
 type: enhancement
 ordinal: 38000
 workflow_history:
@@ -53,6 +54,9 @@ workflow_history:
   - at: '2026-12-28T10:10:40Z'
     author: '@codex'
     checked: {ac: [2, 5]}
+  - at: '2026-12-28T10:16:54Z'
+    author: '@codex'
+    checked: {ac: [3]}
 ---
 
 ## Description
@@ -65,7 +69,7 @@ Make each room feel like a place the player travels through. Preserve the existi
 <!-- AC:BEGIN -->
 - [x] #1 Zoom out slightly in all five dungeon backgrounds to reveal more architecture without exposing blank edges or misaligning torchlight.
 - [x] #2 Advancing to the next room uses a brief, smooth forward camera movement that settles into the new view.
-- [ ] #3 Create a subtle 3D effect with layered parallax so nearby scenery moves farther than distant walls.
+- [x] #3 Create a subtle 3D effect with layered parallax so nearby scenery moves farther than distant walls.
 - [x] #4 Add distinct ambient animations suited to the rooms, such as drifting crypt mist, swaying temple vines or sparks rising from the forge.
 - [x] #5 Verify desktop and phone layouts, keep card input responsive during transitions and respect reduced motion preferences.
 <!-- AC:END -->
@@ -88,4 +92,6 @@ Extended portrait framing to the title, defeat and victory screens. Checked the 
 Added pixel animations to the title (cloak, bats and clouds), defeat (candles, ground mist and falling ash) and victory (sunbeams, swaying ivy and treasure glints). Each uses the same 12 fps layer, idle pause and reduced-motion setting as the five rooms. Checked all three scenes in Chromium in both orientations.
 
 The camera moves through the doorway over 900 ms when clearing or avoiding a room. The new hand arrives on its original schedule. Verified both rooms move forward, tested tapping the held card during arrival at 960 × 540 and 390 × 844, and checked that switching to reduced motion settles the scene. Separate foreground and wall parallax remains open.
+
+Added perspective to the floor and both side walls during room travel. The doorway anchors the view, and the hand and HUD remain outside the moving layers. Checked all five rooms in portrait and landscape, including rotation and reduced motion during travel. The parallax version is on codex/room-parallax for visual review.
 <!-- SECTION:NOTES:END -->

@@ -138,7 +138,7 @@ button:disabled {
   height: max(100vh, 56.25vw);
   pointer-events: none;
 }
-#world picture {
+#world :is(picture, .passage) {
   position: absolute;
   left: 50%;
   top: 50%;
@@ -154,7 +154,7 @@ button:disabled {
     transform-origin: 50% 52%;
   }
   /* Match the 1:2 source and the visible screen as mobile browser bars move. */
-  #world picture {
+  #world :is(picture, .passage) {
     width: max(100dvw, 50dvh);
     height: max(100dvh, 200dvw);
   }

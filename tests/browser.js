@@ -239,14 +239,22 @@ try {
   assert.equal(await page.textContent('#life'), '16 / 20');
   await press('3');
   // Both rooms should move forward while the controls stay outside the camera.
-  const scales = await page.locator('#world picture').evaluateAll((pictures) =>
+  const scales = await page.locator('#world > .dungeon').evaluateAll((pictures) =>
     pictures.map((picture) => picture.getAnimations().flatMap((a) =>
       a.effect.getKeyframes().map((frame) => Number(frame.scale)))));
   assert.equal(scales.length, 2);
+  const planes = await page.locator('.passage > img').evaluateAll((layers) =>
+    layers.map((layer) => {
+      const frame = layer.getAnimations()[0].effect.getKeyframes().at(-1);
+      const matrix = new DOMMatrix(frame.transform);
+      return [Math.sign(matrix.m14), Math.sign(matrix.m24)];
+    }));
+  assert.deepEqual(planes, [[1, 0], [-1, 0], [0, -1]]);
   for (const steps of scales) assert(steps.at(-1) > steps[0]);
   await ready();
   assert.equal(await page.textContent('#room'), 'Room 2 / 15');
   await page.waitForFunction(() => document.querySelectorAll('#world picture').length === 1);
+  assert.equal(await page.locator('.passage').count(), 0);
   assert.equal(await page.textContent('#life'), '20 / 20');
   await press('m');
   assert.equal(await page.getAttribute('#audio', 'aria-label'), 'Enable sounds');

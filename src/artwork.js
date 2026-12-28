@@ -1,3 +1,4 @@
+import { passage } from './effects/parallax.js';
 import { $ } from './dom.js';
 import { sceneFX } from './effects/atmosphere.js';
 import { frames, motion, reduced } from './effects/animations.js';
@@ -103,13 +104,15 @@ function finishTravel() {
   for (const animation of travel) animation.finish();
   travel = [];
 }
+window.addEventListener('resize', finishTravel);
 reduced.addEventListener('change', () => {
   if (reduced.matches) finishTravel();
 });
 
 function walkThrough(prior, next) {
   const duration = 900;
-  const outgoing = prior.animate([
+  const { shell, animations } = passage(prior, duration);
+  const outgoing = shell.animate([
     { scale: 1, opacity: 1, easing: 'cubic-bezier(.54,0,.83,.38)' },
     { scale: 2, opacity: 1, offset: 0.46 },
     { scale: 3.8, opacity: 0, offset: 0.74 },
@@ -127,12 +130,12 @@ function walkThrough(prior, next) {
     { scale: 0.9, opacity: 1, clipPath: 'inset(0% 0% round 9% 9% 0 0)', offset: 0.74, easing: 'ease-out' },
     { scale: 1, opacity: 1, clipPath: 'inset(0% 0% round 0% 0% 0 0)' },
   ], duration);
-  travel = [outgoing, incoming, floor];
+  travel = [outgoing, incoming, floor, ...animations];
   for (const id of ['ambience', 'air']) {
     travel.push($(id).animate([{ opacity: 0 }, { opacity: 0, offset: 0.79 }, { opacity: 1 }], duration));
   }
   outgoing.finished.then(() => {
-    prior.remove();
+    shell.remove();
     outgoing.cancel();
     if (travel[0] === outgoing) travel = [];
   });
