@@ -63,10 +63,27 @@ try {
     assert(Math.abs(bounds.x + bounds.width * centre - width / 2) < 1, name);
     assert(Math.abs(bounds.y + bounds.height / 2 - height / 2) < 1, name);
   }
+  async function checkAmbience() {
+    const layer = page.locator('#ambience');
+    const frame = () => layer.evaluate((canvas) => canvas.toDataURL());
+    const blank = await frame();
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.waitForFunction(() => {
+      const canvas = document.getElementById('ambience');
+      return !canvas.hidden && canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data.some(Boolean);
+    });
+    const first = await frame();
+    await page.waitForTimeout(350);
+    assert.notEqual(await frame(), first, 'ambient sprites should move');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.waitForSelector('body.still');
+    assert.equal(await frame(), blank, 'reduced motion should clear ambient sprites');
+  }
   const desktop = page.viewportSize();
   const portraitPhone = { width: 390, height: 844 };
   await page.setViewportSize(portraitPhone);
   await checkBackground('intro-portrait');
+  await checkAmbience();
   await page.setViewportSize(desktop);
   await checkBackground('intro');
   assert.equal(await track(), 'Goodhaven');
@@ -105,6 +122,7 @@ try {
   await page.waitForSelector('.summary.lost');
   await page.setViewportSize(portraitPhone);
   await checkBackground('defeat-portrait');
+  await checkAmbience();
   await page.setViewportSize(desktop);
   assert.equal(await page.textContent('.summary h2'), 'Practice');
   await click('#undoResult');

@@ -66,7 +66,7 @@ function sizeCanvases() {
   region = (world.lastElementChild?.querySelector('img') ?? world).getBoundingClientRect();
   const tall = region.height > region.width;
   lights = tall ? portraitFires[sky] : fireLocations[sky];
-  ambience.hidden = sky == null || sky >= 5;
+  ambience.hidden = sky == null;
   if (!ambience.hidden) {
     ambience.width = tall ? 216 : 480;
     ambience.height = tall ? 432 : 270;

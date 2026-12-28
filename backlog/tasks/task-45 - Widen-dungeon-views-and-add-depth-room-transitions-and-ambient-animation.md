@@ -5,11 +5,11 @@ status: In Progress
 assignee:
   - '@codex'
 created_date: '2026-12-27T22:15:10Z'
-updated_date: '2026-12-28T08:04:30Z'
+updated_date: '2026-12-28T08:10:37Z'
 field_updated_at:
   status: '2026-12-27T22:22:54.907Z'
   assignee: '2026-12-27T22:22:54.907Z'
-  content: '2026-12-28T08:04:30.898Z'
+  content: '2026-12-28T08:10:37.742Z'
 labels: []
 dependencies: []
 modified_files:
@@ -79,4 +79,6 @@ Added 1:2 portrait versions of all five rooms, with separate torch coordinates a
 Added 12 fps pixel animations behind the cards. The castle has bats and moonlight, the temple has leaves and fireflies, the library has runes and portal sparks, the forge has molten falls and embers, and the crypt has mist, wisps and candlelight. Verified landscape and portrait movement for every room, reduced motion, mouse and touch in Chromium. Room travel, parallax and final transition testing remain open.
 
 Extended portrait framing to the title, defeat and victory screens. Checked the three screens at 320 × 568, 390 × 844, 768 × 1024 and 1280 × 720. On touch devices, room animations and card drift now share a one-minute idle timer that resets on a tap or keypress.
+
+Added pixel animations to the title (cloak, bats and clouds), defeat (candles, ground mist and falling ash) and victory (sunbeams, swaying ivy and treasure glints). Each uses the same 12 fps layer, idle pause and reduced-motion setting as the five rooms. Checked all three scenes in Chromium in both orientations.
 <!-- SECTION:NOTES:END -->

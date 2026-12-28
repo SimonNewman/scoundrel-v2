@@ -39,6 +39,11 @@ const wings = [
   ['.........', '.........', '....#....', '..#####..', '.##.#.##.', '.#.....#.'],
 ];
 
+function bat(ctx, t, x, y, phase, opacity) {
+  const frame = wings[[0, 1, 2, 1][floor(t * 12 + phase) % 4]];
+  sprite(ctx, frame, x - 4, y, '#090827', opacity);
+}
+
 function castle(ctx, t, tall) {
   const { width: w, height: h } = ctx.canvas;
   const moonY = tall ? 100 : 27;
@@ -50,9 +55,7 @@ function castle(ctx, t, tall) {
     const x = w * (0.18 + 0.64 * p);
     const y = moonY + (tall ? -40 : 27) + sin(PI * p) * (tall ? 31 : -22)
       + 4 * sin(10 * p + i) + i * 5;
-    const frame = wings[[0, 1, 2, 1][floor(t * 12 + i) % 4]];
-    const opacity = Math.min(1, p * 10, (1 - p) * 10);
-    sprite(ctx, frame, x - 4, y, '#090827', opacity);
+    bat(ctx, t, x, y, i, Math.min(1, p * 10, (1 - p) * 10));
   }
   for (let i = 0; i < 8; i++) {
     const x = w * (0.31 + cycle(i * 0.618) * 0.38);
@@ -161,20 +164,29 @@ function crypt(ctx, t, tall) {
     pixel(ctx, x, y, '#b9ffff', pulse, 2, 2);
     pixel(ctx, x + sin(t * 4 + i), y + 2, '#56f2f8', pulse * 0.7, 1, 3);
   }
+  mist(ctx, t, tall ? 0.55 : 0.61, '#86dbef', '#91fcf8');
+  const candles = tall ? [[37, 217], [179, 217], [34, 253], [167, 264]]
+    : [[62, 145], [421, 144], [54, 193], [385, 205], [468, 182]];
+  candlelight(ctx, t, candles);
+}
+
+function mist(ctx, t, start, shadow, light) {
+  const { width: w, height: h } = ctx.canvas;
   // Stagger low, scalloped banks of mist across the stairs. Wrap off-screen.
   for (let i = 0; i < 18; i++) {
     const p = cycle(i * 0.618 + t * (0.017 + (i % 3) * 0.006));
     const x = (i % 2 ? p : 1 - p) * (w + 120) - 60;
-    const y = h * ((tall ? 0.55 : 0.61) + (i % 5) * 0.053) + 3 * sin(t + i);
+    const y = h * (start + (i % 5) * 0.053) + 3 * sin(t + i);
     for (let j = -10; j <= 10; j++) {
       const density = 1 - Math.abs(j) / 11;
       const rise = round(density * (5 + 3 * sin(t * 0.7 + j * 0.8 + i)));
-      pixel(ctx, x + j * 4, y - rise, '#86dbef', 0.055 * density, 8, rise + 4);
-      pixel(ctx, x + j * 4, y - round(rise / 3), '#91fcf8', 0.05 * density, 12, 3);
+      pixel(ctx, x + j * 4, y - rise, shadow, 0.055 * density, 8, rise + 4);
+      pixel(ctx, x + j * 4, y - round(rise / 3), light, 0.05 * density, 12, 3);
     }
   }
-  const candles = tall ? [[37, 217], [179, 217], [34, 253], [167, 264]]
-    : [[62, 145], [421, 144], [54, 193], [385, 205], [468, 182]];
+}
+
+function candlelight(ctx, t, candles) {
   candles.forEach(([x, y], i) => {
     const flicker = sin(i + t * 9) + cos(i * 7 + t * 6);
     halo(ctx, x, y, 7, '#ff9e30', 0.085 + flicker * 0.025);
@@ -182,7 +194,109 @@ function crypt(ctx, t, tall) {
   });
 }
 
-const rooms = [castle, temple, library, forge, crypt];
+function defeat(ctx, t, tall) {
+  const { width: w, height: h } = ctx.canvas;
+  mist(ctx, t, tall ? 0.66 : 0.73, '#ba7690', '#ffa087');
+  candlelight(ctx, t, tall ? [[162, 327], [167, 334], [196, 342], [209, 294]]
+    : [[401, 193], [409, 206], [448, 219], [471, 162]]);
+  // Slow flakes settle into the haze while the brighter embers rise.
+  for (let i = 0; i < 42; i++) {
+    const p = cycle(t / (9 + i % 6) + i * 0.618);
+    const x = cycle(i * 0.379) * w + 8 * sin(p * 14 + i) + 4 * cos(t + i);
+    const turn = cos(t * 3 + i);
+    pixel(ctx, x, h * p, turn > 0 ? '#dfbbac' : '#907587',
+      0.65 * sin(p * PI), Math.abs(turn) > 0.8 ? 2 : 1);
+  }
+}
+
+// Pendulous ivy tips. Each joint lags behind the stem as the breeze passes.
+function ivy(ctx, t, x, y, length) {
+  for (let i = 0; i < length; i++) {
+    const wind = sin(1.9 * t + x * 0.03 - i * 0.1) + 0.35 * sin(3.6 * t + x);
+    const stem = round(x + wind * i * 0.24);
+    pixel(ctx, stem, y + i, '#3e4817');
+    if (i % 3) continue;
+    const side = i % 6 ? 1 : -1;
+    const tip = stem + side * 2 + round(wind);
+    pixel(ctx, stem + side, y + i, '#586715', 1, 1, 2);
+    pixel(ctx, tip - 1, y + i + 1, '#648421', 1, 3, 2);
+    pixel(ctx, tip, y + i + 1, '#b6ce2c', 1, 1, 3);
+    pixel(ctx, tip + side, y + i + 3, '#e2e447');
+  }
+}
+
+function victory(ctx, t, tall) {
+  const [x, y] = tall ? [82, 145] : [138, 128];
+  // Widen each sunbeam one scanline at a time, fading before the stone arch.
+  halo(ctx, x, y, 15, '#fff578', 0.055 + 0.025 * sin(t * 2));
+  for (const slope of [-1.15, -0.46, 0.08, 0.44, 0.95, 1.65]) {
+    const angle = slope + 0.044 * sin(t * 0.8 + slope * 4);
+    const length = (tall ? 107 : 114) / Math.hypot(1, angle);
+    const brightness = 0.19 + 0.14 * sin(t * 1.6 + slope * 6);
+    for (let j = 4; j < length; j++) {
+      const width = 2 + floor(j / 12);
+      pixel(ctx, x + angle * j - width / 2, y - j, '#fff7ac', brightness * (1 - (j / length) ** 2), width);
+    }
+  }
+  const vines = tall ? [[61, 49, 15], [97, 35, 10], [140, 45, 12], [165, 49, 17]]
+    : [[89, 30, 12], [115, 47, 16], [163, 23, 11], [326, 33, 15], [384, 35, 12]];
+  for (const [vx, vy, length] of vines) ivy(ctx, t, vx, vy, length);
+  const gems = tall ? [[24, 344], [45, 373], [66, 375], [147, 374], [156, 341], [177, 369], [195, 349]]
+    : [[34, 202], [61, 237], [97, 246], [379, 236], [398, 204], [433, 236], [460, 199]];
+  gems.forEach(([gx, gy], i) => glint(ctx, gx, gy, '#ffef83', Math.max(0, cos(t * 2 + i * 2.4)) ** 16));
+}
+
+// A travelling ripple along each torn fold, fixed at the shoulder. Draw
+// the shaded underside first so the lit edge stays one pixel wide.
+function cloak(ctx, t, tall) {
+  const scale = tall ? 0.61 : 1;
+  const [x, y] = tall ? [45, 193] : [94, 166];
+  const folds = [
+    [18, 38, 25, '#91052a', '#db1936'],
+    [10, 42, 25, '#a40729', '#e9243c'],
+    [1, 51, 22, '#c20e2a', '#ff453c'],
+  ];
+  for (const [start, length, drop, shade, edge] of folds) {
+    const span = round(length * scale);
+    for (let i = 0; i <= span; i++) {
+      const p = i / span;
+      const wave = 4 * sin(t * 4 - p * 7 + start * 0.16) + 1.5 * sin(t * 7 - p * 10);
+      const top = y + scale * (start + drop * p + p * (wave + 4 * sin(p * PI * 2)));
+      const blend = Math.min(1, p * 3);
+      const depth = 1 + round(scale * blend * (1 - p) * (8 + 3 * cos(p * 7 - t * 4)));
+      pixel(ctx, x - i, top + 1, '#480424', blend, 1, depth + 1);
+      pixel(ctx, x - i, top, shade, blend, 1, depth);
+      pixel(ctx, x - i, top, edge, blend * (0.65 + 0.3 * cos(p * 7 - t * 4)));
+    }
+  }
+}
+
+function intro(ctx, t, tall) {
+  // Keep the trailing edges within the arch and clear of the chains.
+  const [left, span] = tall ? [42, 126] : [91, 244];
+  for (let i = 0; i < 5; i++) {
+    const p = cycle(t / (24 + i * 3) + i * 0.38);
+    const x = left + 18 + p * (span - 36);
+    const y = (tall ? 50 : 32) + i * 9;
+    const alpha = 0.42 * Math.min(1, p * 6, (1 - p) * 6);
+    for (let j = -7; j <= 7; j++) {
+      const density = 1 - Math.abs(j) / 8;
+      const rise = round(density * (4 + 2 * sin(j * 1.4 + i)));
+      const base = y + round(sin(j * 0.7 + i));
+      pixel(ctx, x + j * 3, base - rise, '#717fdb', alpha * density, 3, rise + 1);
+      pixel(ctx, x + j * 3, base - rise, '#c1deff', alpha * density * 0.7, 3);
+    }
+  }
+  for (let i = 0; i < 3; i++) {
+    const p = cycle((t + 1.7 - i * 0.35) / 11) * 2.4;
+    if (p > 1) continue;
+    const y = (tall ? 78 : 63) - 27 * sin(p * PI) + 4 * sin(p * 10 + i) + i * 5;
+    bat(ctx, t, left + span * p, y, i, Math.min(1, p * 9, (1 - p) * 9));
+  }
+  cloak(ctx, t, tall);
+}
+
+const rooms = [castle, temple, library, forge, crypt, victory, defeat, intro];
 
 export function drawRoom(ctx, room, time) {
   const { width, height } = ctx.canvas;
