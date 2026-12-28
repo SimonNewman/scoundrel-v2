@@ -12,8 +12,24 @@
   font: 26px/1 Jersey, monospace;
   text-shadow: 0 2px #070615;
 }
+/* Hold this space as the logo moves, so the progress bar stays still. */
+#load-brand {
+  width: min(86vw, 70dvh, 590px);
+  aspect-ratio: 3;
+  margin-bottom: min(12px, 1dvh);
+}
+#load-brand #brand {
+  display: block;
+  position: relative;
+  inset: auto;
+  translate: none;
+  width: 100%;
+}
+#loading ~ main #brand {
+  z-index: 101;
+}
 #loading svg {
-  width: min(256px, 60vw, 48dvh);
+  width: min(200px, 44vw, 29dvh);
   margin-bottom: 10px;
   filter: drop-shadow(0 4px #070615);
 }

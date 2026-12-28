@@ -7,7 +7,6 @@ import defeat from './assets/images/defeat.webp';
 import heroes from './assets/images/heroes.webp';
 import icons from './assets/images/icons.webp';
 import intro from './assets/images/intro.webp';
-import logo from './assets/images/logo.webp';
 import tactics from './assets/images/tactics.png';
 import magic from './assets/images/magic.png';
 import minions from './assets/images/minions.webp';
@@ -48,7 +47,7 @@ function loadImage(src) {
 }
 
 export async function loadArtwork(onProgress) {
-  const images = [...backgrounds, ...Object.values(sheets), loadImage(logo)];
+  const images = [...backgrounds, ...Object.values(sheets), $('logo')];
   let ready = 0;
   await Promise.all(images.map(async (image) => {
     await image.decode();
@@ -164,4 +163,4 @@ function backdrop(n, forward = false) {
   else frames(next, [{ opacity: 0 }, { opacity: 1 }], 450).then(() => prior.remove());
 }
 
-export { logo, tile, cardArt, backdrop };
+export { tile, cardArt, backdrop };

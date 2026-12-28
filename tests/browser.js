@@ -22,6 +22,7 @@ try {
     const watcher = new MutationObserver(() => {
       const bar = document.getElementById('load-bar');
       if (!bar) return;
+      window.loadingLogo ??= document.querySelector('#load-brand #logo');
       window.startup.push(bar.value);
       if (bar.value === 100) watcher.disconnect();
     });
@@ -46,6 +47,8 @@ try {
   assert(progress.every((value, i) => !i || value >= progress[i - 1]), 'progress never goes backwards');
   assert.equal(progress.at(-1), 100);
   assert.equal(await page.locator('#loading').count(), 0);
+  assert(await page.evaluate(() => window.loadingLogo?.naturalWidth > 0 &&
+    window.loadingLogo === document.querySelector('#home #logo')), 'the menu keeps the loading logo');
   const click = (selector) => page.locator(selector).click();
   const press = (key) => page.keyboard.press(key);
   const start = async (seed) => {

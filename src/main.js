@@ -18,6 +18,36 @@ import { loadArtwork } from './artwork.js';
 import { initGame } from './game/controller.js';
 import { frames } from './effects/animations.js';
 
+async function revealHome(loading) {
+  const home = document.getElementById('home');
+  const brand = document.getElementById('brand');
+  const from = brand.getBoundingClientRect();
+  home.prepend(brand);
+  const to = brand.getBoundingClientRect();
+
+  // Start at the loader's centre and finish at the responsive menu position.
+  // Very short viewports hide the menu logo to keep the buttons accessible.
+  const reveal = [];
+  if (to.width) {
+    const dx = from.left - to.left + (from.width - to.width) / 2;
+    const dy = from.top - to.top + (from.height - to.height) / 2;
+    reveal.push(frames(brand, [
+      { transform: `translate(${dx}px, ${dy}px) scale(${from.width / to.width})` },
+      { transform: 'none' },
+    ], 720, { easing: 'cubic-bezier(.42,0,.16,1)', fill: 'backwards' }));
+  } else {
+    document.getElementById('load-brand').append(brand);
+  }
+
+  const fade = [{ opacity: 1 }, { opacity: 0 }];
+  await Promise.all([...loading.children].map((child) =>
+    frames(child, fade, 170, { fill: 'forwards' })));
+  reveal.push(frames(loading, fade, 500, { fill: 'forwards' }));
+  await Promise.all(reveal);
+  if (!to.width) home.prepend(brand);
+  loading.remove();
+}
+
 async function boot(loading) {
   // Embedded media accounts for 90% of startup. Reserve the rest for decoding
   // and show 100% only when the correct portrait or landscape intro is ready.
@@ -31,15 +61,10 @@ async function boot(loading) {
 
   const main = document.querySelector('main');
   initGame(main);
-  await Promise.all([document.querySelector('#world img').decode(), document.getElementById('logo').decode()]);
+  await document.querySelector('#world img').decode();
   loading.setProgress(100);
   stage.textContent = 'Dungeon ready';
-  // Clear the label before the menu buttons become visible underneath it.
-  const fade = [{ opacity: 1 }, { opacity: 0 }];
-  await Promise.all([...loading.children].map((child) =>
-    frames(child, fade, 160, { fill: 'forwards' })));
-  await frames(loading, fade, 320);
-  loading.remove();
+  await revealHome(loading);
   main.inert = false;
 }
 
