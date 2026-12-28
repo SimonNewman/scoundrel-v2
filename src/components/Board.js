@@ -2,7 +2,7 @@ import { $, q } from '../dom.js';
 import { chargeText } from '../game/heroes.js';
 import * as Rules from '../game/rules.js';
 import { sound } from '../effects/audio.js';
-import { tile, backdrop } from '../artwork.js';
+import { tile } from '../artwork.js';
 import { frames, motion, floatText } from '../effects/animations.js';
 import { burst, shatter } from '../effects/atmosphere.js';
 import { makeCard, clearHint, markSpent } from './Card.js';
@@ -61,7 +61,6 @@ export function updateBoard(s, busy) {
 }
 
 export function deal(state, actions, restoring = false) {
-  backdrop(state.scene);
   $('hand').replaceChildren();
   clearHint();
   state.hand.forEach((c, i) => {

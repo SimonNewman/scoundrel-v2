@@ -87,6 +87,7 @@ function enter(next, restoring) {
   state = next;
   show('play');
   music('play');
+  backdrop(state.scene);
   deal(state, actions, restoring);
 }
 
@@ -173,9 +174,10 @@ async function avoid() {
   setBusy(true);
   sound('avoid');
   animateAvoid();
-  await sleep(480);
   Rules.avoid(state);
   save({ avoid: true });
+  backdrop(state.scene, true);
+  await sleep(480);
   unlock();
   setBusy(false);
   deal(state, actions);
@@ -254,6 +256,7 @@ async function resolveMove(move) {
   setBusy(true, sameRoom ? index : undefined);
   const highlightReward = animatePlay(index, event, state.done === 'lost');
   if (!event.advance || state.done) updateBoard(state, busy);
+  if (event.advance && !state.done) backdrop(state.scene, true);
   await sleep(410);
   const slot = $('hand').children[index];
   slot.replaceChildren();

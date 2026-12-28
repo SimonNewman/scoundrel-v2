@@ -1,6 +1,6 @@
 import { $ } from './dom.js';
 import { sceneFX } from './effects/atmosphere.js';
-import { frames } from './effects/animations.js';
+import { frames, motion, reduced } from './effects/animations.js';
 import bosses from './assets/images/bosses.webp';
 import defeat from './assets/images/defeat.webp';
 import heroes from './assets/images/heroes.webp';
@@ -96,11 +96,55 @@ function cardArt(c, sz) {
   return tile(c.sheet, c.tile, sz);
 }
 
-function backdrop(n) {
+// The doorway expands faster than the room beyond it. Keep the camera
+// moving forward on both sides of the threshold, independently of the hand.
+let travel = [];
+function finishTravel() {
+  for (const animation of travel) animation.finish();
+  travel = [];
+}
+reduced.addEventListener('change', () => {
+  if (reduced.matches) finishTravel();
+});
+
+function walkThrough(prior, next) {
+  const duration = 900;
+  const outgoing = prior.animate([
+    { scale: 1, opacity: 1, easing: 'cubic-bezier(.54,0,.83,.38)' },
+    { scale: 2, opacity: 1, offset: 0.46 },
+    { scale: 3.8, opacity: 0, offset: 0.74 },
+    { scale: 3.8, opacity: 0 },
+  ], { duration, fill: 'forwards' });
+  // Blend the two floors at the threshold, then uncover the entire scene.
+  const floor = next.querySelector('img').animate({
+    maskImage: ['linear-gradient(black 77%, transparent)', 'linear-gradient(black 77%, transparent)'],
+    maskSize: ['100% 100%', '100% 130%'],
+  }, { duration: duration * 0.23, delay: duration * 0.53, fill: 'backwards' });
+  const incoming = next.animate([
+    { scale: 0.36, opacity: 0 },
+    { scale: 0.36, opacity: 0, clipPath: 'inset(20% 30% round 50% 50% 0 0)', offset: 0.26 },
+    { scale: 0.62, opacity: 0.85, clipPath: 'inset(7% 14% round 42% 42% 0 0)', offset: 0.53 },
+    { scale: 0.9, opacity: 1, clipPath: 'inset(0% 0% round 9% 9% 0 0)', offset: 0.74, easing: 'ease-out' },
+    { scale: 1, opacity: 1, clipPath: 'inset(0% 0% round 0% 0% 0 0)' },
+  ], duration);
+  travel = [outgoing, incoming, floor];
+  for (const id of ['ambience', 'air']) {
+    travel.push($(id).animate([{ opacity: 0 }, { opacity: 0, offset: 0.79 }, { opacity: 1 }], duration));
+  }
+  outgoing.finished.then(() => {
+    prior.remove();
+    outgoing.cancel();
+    if (travel[0] === outgoing) travel = [];
+  });
+}
+
+function backdrop(n, forward = false) {
+  finishTravel();
   const image = backgrounds[n].cloneNode();
   image.alt = '';
   if (n === 7) image.className = 'intro';
   const next = document.createElement('picture');
+  if (n < 5) next.className = 'dungeon';
   const source = document.createElement('source');
   source.media = '(orientation: portrait)';
   source.srcset = portraits[n];
@@ -108,7 +152,9 @@ function backdrop(n) {
   const prior = $('world').lastElementChild;
   $('world').append(next);
   sceneFX(n);
-  if (prior) frames(next, [{ opacity: 0 }, { opacity: 1 }], 450).then(() => prior.remove());
+  if (!prior) return;
+  if (forward && motion()) walkThrough(prior, next);
+  else frames(next, [{ opacity: 0 }, { opacity: 1 }], 450).then(() => prior.remove());
 }
 
 export { logo, tile, cardArt, backdrop };

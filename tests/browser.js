@@ -238,8 +238,15 @@ try {
   await ready();
   assert.equal(await page.textContent('#life'), '16 / 20');
   await press('3');
+  // Both rooms should move forward while the controls stay outside the camera.
+  const scales = await page.locator('#world picture').evaluateAll((pictures) =>
+    pictures.map((picture) => picture.getAnimations().flatMap((a) =>
+      a.effect.getKeyframes().map((frame) => Number(frame.scale)))));
+  assert.equal(scales.length, 2);
+  for (const steps of scales) assert(steps.at(-1) > steps[0]);
   await ready();
   assert.equal(await page.textContent('#room'), 'Room 2 / 15');
+  await page.waitForFunction(() => document.querySelectorAll('#world picture').length === 1);
   assert.equal(await page.textContent('#life'), '20 / 20');
   await press('m');
   assert.equal(await page.getAttribute('#audio', 'aria-label'), 'Enable sounds');
