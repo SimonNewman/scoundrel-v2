@@ -15,7 +15,7 @@ try {
   page.on('request', (request) => {
     if (request.url() !== url && !request.url().startsWith('data:')) errors.push(request.url());
   });
-  const url = pathToFileURL('dist/index.html').href;
+  const url = pathToFileURL('dist/play/index.html').href;
   await page.addInitScript(() => {
     // Record progress even if a cached file finishes before page.goto resolves.
     window.startup = [];

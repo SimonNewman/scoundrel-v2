@@ -2,66 +2,65 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
-    <meta name="theme-color" content="#100f20" />
-    <title>Scoundrel • Dungeon Solitaire</title>
-    <link rel="icon" type="image/png" sizes="32x32" href="./src/assets/images/favicon.png?inline" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#08071b" />
+    <title>Scoundrel • Play Dungeon Solitaire for Free</title>
+    <meta name="description" content="One deck. One dungeon. One life. Play Scoundrel, a free solitaire roguelike where every card is a choice, and every choice could be your last." />
+    <link rel="icon" type="image/png" sizes="32x32" href="/src/assets/images/favicon.png?inline" />
+    <link rel="stylesheet" href="/src/landing/entrance.css" />
+    <script type="module" src="/src/landing/entrance.js"></script>
   </head>
   <body>
-    <div id="loading">
-      <div id="load-brand">
-        <div id="brand">
-          <img id="logo" src="./src/assets/images/logo.webp?inline" width="2172" height="724" alt="Scoundrel" draggable="false">
-          <i class="spark s1"></i><i class="spark s2"></i><i class="spark s3"></i><i class="spark s4"></i>
+    <main>
+      <section class="entrance" id="entrance" aria-labelledby="title">
+        <div id="threshold" aria-hidden="true"></div>
+        <div class="scene">
+          <div class="valley" aria-hidden="true">
+            <picture>
+              <source media="(max-aspect-ratio: 5/8)" srcset="/src/assets/images/intro-portrait.webp" />
+              <img fetchpriority="high" src="/src/assets/images/intro.webp" alt="" />
+            </picture>
+            <canvas width="480" height="270"></canvas>
+          </div>
+          <div class="hall" aria-hidden="true">
+            <canvas width="480" height="270"></canvas>
+          </div>
+          <div class="shade"></div>
+
+          <div class="invitation">
+            <h1 id="title">
+              <img src="/src/assets/images/logo.webp" width="2172" height="724" fetchpriority="high" alt="Scoundrel" />
+              <i></i><i></i><i></i>
+            </h1>
+            <div class="pitch">
+              <p class="tagline">One deck. One dungeon. <span>One life.</span></p>
+              <div class="suits" aria-hidden="true">
+                <svg viewBox="0 0 59 11" shape-rendering="crispEdges">
+                  <path fill="#ff5361" d="M1 0h3v1h1v1h1V1h1V0h3v1h1v4h-1v1H9v1H8v1H7v1H6v1H5V9H4V8H3V7H2V6H1V5H0V1h1z"/>
+                  <path fill="#ffcf64" d="M21 0h1v1h1v1h1v1h1v1h1v1h1v3h-1v1h-3V8h-1v2h1v1h-3v-1h1V8h-1v1h-3V8h-1V5h1V4h1V3h1V2h1V1h1z"/>
+                  <path fill="#ff5361" d="M37 0h1v1h1v1h1v2h1v1h1v1h-1v1h-1v2h-1v1h-1v1h-1v-1h-1V9h-1V7h-1V6h-1V5h1V4h1V2h1V1h1z"/>
+                  <path fill="#ffcf64" d="M52 0h3v1h1v3h2v1h1v3h-1v1h-3V8h-1v2h1v1h-3v-1h1V8h-1v1h-3V8h-1V5h1V4h2V1h1z"/>
+                </svg>
+              </div>
+              <p class="description">A solitaire roguelike where every card is a choice, <span>and every choice could be your last.</span></p>
+            </div>
+            <a class="play" href="./play/">
+              <svg viewBox="0 0 9 11" shape-rendering="crispEdges" aria-hidden="true">
+                <path fill="#fff4af" d="M0 0h2v1h2v1h1v1h2v1h1v1h1v1H8v1H7v1H5v1H4v1H2v1H0z"/>
+                <path fill="#ffba41" d="M0 10h2V9h2V8h1V7h2V6h1V5h1v1H8v1H7v1H5v1H4v1H2v1H0z"/>
+              </svg>
+              Play for Free
+            </a>
+          </div>
+
+          <a class="discover" href="#threshold" hidden>
+            <span>Discover the Dungeon</span>
+            <svg viewBox="0 0 16 10" shape-rendering="crispEdges" aria-hidden="true">
+              <path fill="currentColor" d="M0 0h3v1h2v1h2v1h2V2h2V1h2V0h3v2h-2v1h-2v1h-2v1H6V4H4V3H2V2H0zM3 5h2v1h2v1h2V6h2V5h2v2h-2v1H9v1H7V8H5V7H3z"/>
+            </svg>
+          </a>
         </div>
-      </div>
-      <svg viewBox="0 0 64 44" shape-rendering="crispEdges" aria-hidden="true">
-        <!-- The sword from the title, with a ruby set into the guard. -->
-        <path fill="#100b22" d="M29 0h6v2h1v3h-1v8h5v-2h4v6h-2v2h-6v17h-1v2h-1v2h-1v2h-2v-2h-1v-2h-1v-2h-1V19h-6v-2h-2v-6h4v2h5z"/>
-        <path fill="#732037" d="M30 4h4v10h-4z"/>
-        <path fill="#e65239" d="M30 6h3v1h-3zm0 3h3v1h-3z"/>
-        <path fill="#6680bc" d="M29 17h6v18h-1v2h-1v2h-2v-2h-1v-2h-1z"/>
-        <path fill="#c6ebff" d="M29 18h3v21h-1v-3h-1v-2h-1z"/>
-        <path fill="#fff" d="M29 20h1v12h-1zm3 3h1v8h-1z"/>
-        <path fill="#ac5223" d="M30 1h4v1h1v3h-6V2h1zm-9 11h2v2h18v-2h2v4h-2v2h-7v2h-4v-2h-7v-2h-2z"/>
-        <path fill="#ffbd34" d="M30 1h4v3h-4zM21 12h2v2h6v-1h6v1h6v-2h2v3h-2v1h-6v2h-6v-2h-6v-1h-2z"/>
-        <path fill="#fff2a1" d="M30 1h3v1h-3zm-7 13h6v1h-6zm12 0h6v1h-6z"/>
-        <path fill="#b62339" d="M31 13h2v1h1v3h-1v1h-2v-1h-1v-3h1z"/>
-        <path fill="#ff6749" d="M31 14h2v2h-2z"/>
-        <path class="glints" fill="#ffda89" d="M12 19h1v2h2v1h-2v2h-1v-2h-2v-1h2zM50 6h1v2h2v1h-2v2h-1V9h-2V8h2zM20 33h1v1h-1zm25-7h2v2h-2zM18 5h1v1h-1z"/>
-      </svg>
-      <div class="load-label">
-        <span id="load-stage" role="status">Loading dungeon</span>
-        <span id="load-percent" aria-hidden="true">0%</span>
-      </div>
-      <progress id="load-bar" aria-labelledby="load-stage" value="0" max="100"></progress>
-    </div>
-    <script>
-      // This runs before the game module, even when opening the file offline.
-      {
-        const loader = document.getElementById('loading');
-        const bar = document.getElementById('load-bar');
-        const percent = document.getElementById('load-percent');
-        loader.assets = [];
-        loader.setProgress = (value) => {
-          bar.value = value;
-          percent.textContent = value + '%';
-        };
-        loader.addChunk = (index, chunk, progress) => {
-          loader.assets[index] = (loader.assets[index] || '') + chunk;
-          loader.setProgress(progress);
-          document.currentScript.remove();
-        };
-      }
-    </script>
-    <div id="world" aria-hidden="true"></div>
-    <canvas id="ambience" aria-hidden="true"></canvas>
-    <canvas id="air" aria-hidden="true"></canvas>
-    <div id="veil"></div>
-    <main inert></main>
-    <canvas id="fx" aria-hidden="true"></canvas>
-    <div id="notice" role="status"></div>
-    <dialog id="panel" aria-labelledby="panelTitle"></dialog>
-    <script type="module" src="/src/main.js"></script>
+      </section>
+    </main>
   </body>
 </html>

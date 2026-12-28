@@ -9,7 +9,7 @@ try {
     const page = await browser.newPage({ offline: true, ...options });
     page.setDefaultTimeout(5000);
     page.on('pageerror', (error) => errors.push(error.message));
-    await page.goto(pathToFileURL('dist/index.html').href);
+    await page.goto(pathToFileURL('dist/play/index.html').href);
     await page.click('#playGame');
     await page.fill('#seed', 'BATTLE');
     await page.click('#start');

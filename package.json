@@ -4,9 +4,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && vite build --mode game",
     "test": "node --test tests/rules.test.js",
-    "test:e2e": "npm run build && node tests/browser.js && node tests/daily.js && node tests/adventure.js && node tests/menu.js && node tests/motion.js"
+    "test:e2e": "npm run build && node tests/landing.js && node tests/browser.js && node tests/daily.js && node tests/adventure.js && node tests/menu.js && node tests/motion.js"
   },
   "devDependencies": {
     "playwright-core": "1.66.0",

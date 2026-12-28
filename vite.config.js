@@ -59,10 +59,16 @@ function embeddedMedia() {
   };
 }
 
-export default defineConfig({
+// Build the site first. Only the play entry should inline the game and its media.
+export default defineConfig(({ mode }) => ({
+  base: './',
+  build: mode === 'game' ? {
+    rollupOptions: { input: 'play/index.html' },
+    emptyOutDir: false,
+  } : {},
   plugins: [
-    embeddedMedia(),
-    viteSingleFile(),
+    mode === 'game' && embeddedMedia(),
+    mode === 'game' && viteSingleFile(),
     {
       name: 'jersey-license',
       transformIndexHtml(html) {
@@ -71,4 +77,4 @@ export default defineConfig({
       },
     },
   ],
-});
+}));

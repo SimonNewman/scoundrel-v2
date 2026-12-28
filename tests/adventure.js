@@ -13,7 +13,7 @@ try {
   page.setDefaultTimeout(5000);
   const errors = [];
   page.on('pageerror', (error) => errors.push(error.message));
-  await page.goto(pathToFileURL('dist/index.html').href);
+  await page.goto(pathToFileURL('dist/play/index.html').href);
 
   const pixels = (selector) => page.locator(selector).evaluate((canvas) => canvas.toDataURL());
   let spellArt;

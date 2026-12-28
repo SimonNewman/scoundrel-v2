@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 116 32" shape-rendering="crispEdges">
+  <defs>
+    <linearGradient id="gold" x2="0" y2="1">
+      <stop stop-color="#fff6a1"/>
+      <stop offset=".26" stop-color="#ffb22c"/>
+      <stop offset=".68" stop-color="#c4601a"/>
+      <stop offset=".9" stop-color="#ffca4b"/>
+      <stop offset="1" stop-color="#73331d"/>
+    </linearGradient>
+    <linearGradient id="ruby" x2="0" y2="1">
+      <stop stop-color="#ed2943"/>
+      <stop offset=".49" stop-color="#ce0e34"/>
+      <stop offset=".5" stop-color="#b5072d"/>
+      <stop offset="1" stop-color="#920627"/>
+    </linearGradient>
+    <g id="end">
+      <path fill="#ffa420" d="M1 13h2v-2h2V9h2v2h2v2h2v3H9v2H7v2H5v-2H3v-2H1z"/>
+      <path fill="#72201d" d="M3 14h1v-2h1v-1h2v1h1v2h1v1H8v2H7v1H5v-1H4v-2H3z"/>
+      <path fill="#fff5a8" d="M1 13h2v-2h2V9h2v2H5v2H3v2H1zm4 0h2v2H5zM4 4h2V2h5v1H7v2H5v2H4z"/>
+      <path fill="#ffb82c" d="M5 15h2v1H5zM4 22h1v2h2v2h4v1H6v-2H4z"/>
+    </g>
+  </defs>
+  <path fill="#100918" d="M0 5h2V3h2V1h2V0h104v1h2v2h2v2h2v22h-2v2h-2v2h-2v1H6v-1H4v-2H2v-2H0z"/>
+  <path fill="#742431" d="M2 6h112v20h-2v2h-2v2H6v-2H4v-2H2z"/>
+  <path fill="url(#gold)" d="M2 6h2V4h2V2h104v2h2v2h2v17h-2v2h-2v2H6v-2H4v-2H2z"/>
+  <path fill="#620f22" d="M4 7h2V5h2V4h100v1h2v2h2v15h-2v2h-2v1H8v-1H6v-2H4z"/>
+  <path fill="url(#ruby)" d="M5 8h2V6h2V5h98v1h2v2h2v12h-2v2h-2v1H9v-1H7v-2H5z"/>
+  <path fill="#ff5250" d="M9 5h98v1H9zM7 6h2v1H7zm100 0h2v1h-2zM6 8h1v3H6zm103 0h1v3h-1z"/>
+  <path fill="#ff9a6d" d="M11 5h10v1H11zm12 0h4v1h-4z"/>
+  <path fill="#f12b38" d="M9 22h98v1H9zM7 20h2v2H7zm100 0h2v2h-2z"/>
+  <use href="#end"/>
+  <use href="#end" transform="translate(116 0) scale(-1 1)"/>
+</svg>

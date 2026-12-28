@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright-core';
 
-const url = pathToFileURL('dist/index.html').href;
+const url = pathToFileURL('dist/play/index.html').href;
 const browser = await chromium.launch({ executablePath: process.env.CHROME });
 try {
   const context = await browser.newContext({

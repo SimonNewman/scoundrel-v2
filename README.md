@@ -1,8 +1,8 @@
 # Scoundrel V2
 
-[Play on GitHub Pages](https://simonnewman.github.io/scoundrel-v2/). Pushes to `main` run the rules tests, build the game and deploy `dist/` using [GitHub Actions](.github/workflows/pages.yml). Keep the Pages publishing source set to **GitHub Actions** so visitors get the built game.
+[Visit the site](https://simonnewman.github.io/scoundrel-v2/) or [play directly](https://simonnewman.github.io/scoundrel-v2/play/). Pushes to `main` run the rules tests, build both pages and deploy `dist/` using [GitHub Actions](.github/workflows/pages.yml). Keep the Pages publishing source set to **GitHub Actions**.
 
-Open **[dist/index.html](dist/index.html)** directly in a browser to play offline. You can share that single file. The original `Scoundrel v2.html` is a backup and is never read or overwritten by the build.
+Open **[dist/play/index.html](dist/play/index.html)** directly in a browser to play offline. You can share that single file. The original `Scoundrel v2.html` is a backup and is never read or overwritten by the build.
 
 ## Development
 
@@ -10,9 +10,9 @@ Use Node.js 22.12 or later in the Node 22 series and npm. From this folder, run 
 
 | Command | Purpose |
 | --- | --- |
-| `npm run build` | Regenerate the standalone game with all scripts, styles, artwork, font and font licence embedded |
+| `npm run build` | Build the landing page, then the standalone game with all scripts, styles, artwork, font and font licence embedded |
 | `npm test` | Run the rules tests with Node |
-| `npm run test:e2e` | Build and play through the offline file in headless Chromium, including the home menu, resuming a run, card motion and touch, the Daily Dungeon and Adventure |
+| `npm run test:e2e` | Check the landing page and Play route, then play through the offline file in headless Chromium, including the home menu, resuming a run, card motion and touch, the Daily Dungeon and Adventure |
 
 Building needs `ffmpeg` on the PATH (`brew install ffmpeg`): the music in `src/assets/music/` is compressed to 64 kbps and cached in `node_modules/.cache/music/`, so only the first build is slow. Sound effects in `src/assets/sound/<event>/` are embedded as they are, and one file per folder is picked at random; the event-to-folder and screen-to-track mappings are at the top of `src/effects/audio.js`.
 
@@ -22,7 +22,8 @@ The build embeds images and audio in small blocks after the loading screen. The 
 
 ## Where to edit
 
-- `index.html` contains the page shell. `src/main.js` loads styles and assets and starts the game.
+- `index.html` and `src/landing/` contain the landing page. Keep its media separate from the game bundle.
+- `play/index.html` contains the game shell. `src/main.js` loads styles and assets and starts the game.
 - `src/game/deck.js` defines the cards and seeded shuffle, plus the extra Adventure cards. `src/game/heroes.js` describes the Adventure classes. Keep the card order and seed streams stable for existing replays.
 - `src/game/rules.js` handles game state, combat, room progression and scoring. It runs without a browser.
 - `src/game/save.js` keeps the one unfinished Classic, Practice or Adventure run for Continue. It stores the seed and moves and replays them, so a rules or deck change that alters a saved run drops it.

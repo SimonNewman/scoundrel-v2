@@ -5,7 +5,7 @@ import * as Rules from '../src/game/rules.js';
 import { dailySeed } from '../src/game/daily.js';
 
 const DATE = '2027-01-15';
-const url = pathToFileURL('dist/index.html').href;
+const url = pathToFileURL('dist/play/index.html').href;
 const browser = await chromium.launch({ executablePath: process.env.CHROME });
 try {
   const context = await browser.newContext({
