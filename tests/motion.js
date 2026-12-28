@@ -29,6 +29,10 @@ try {
   };
 
   const phone = await open({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
+  const ambientFrame = (page) => page.locator('#ambience').evaluate((canvas) => {
+    const data = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data;
+    return data.some(Boolean) ? canvas.toDataURL() : null;
+  });
   const cdp = await phone.context().newCDPSession(phone);
   const touch = (type, at) =>
     cdp.send('Input.dispatchTouchEvent', { type, touchPoints: at ? [at] : [] });
@@ -39,9 +43,12 @@ try {
   }, index);
 
   // Cards drift out of step, and the drift ends by itself on touch screens.
+  const firstFrame = await ambientFrame(phone);
+  assert(firstFrame, 'room sprites appear on the phone');
   const before = await drift(phone);
   assert.equal(new Set(before).size, 4);
   await phone.waitForTimeout(500);
+  assert.notEqual(await ambientFrame(phone), firstFrame);
   (await drift(phone)).forEach((now, i) => assert.notEqual(now, before[i]));
   const ends = await phone.locator('.card').evaluateAll((cards) =>
     cards.map((card) => card.getAnimations().find((a) => a.animationName === 'float').effect.getComputedTiming().endTime));
@@ -84,10 +91,14 @@ try {
   await liftedIs(-1);
   await phone.tap('#cancelSupply');
   await phone.emulateMedia({ reducedMotion: 'reduce' });
+  await phone.waitForSelector('body.still');
+  assert.equal(await ambientFrame(phone), null);
   assert.deepEqual(await drift(phone), ['none', 'none', 'none', 'none']);
 
   // A mouse at the same spot gives the same angles, without the touch class.
   const desktop = await open({ viewport: { width: 1600, height: 900 } });
+  assert(await ambientFrame(desktop));
+  assert.equal(await desktop.locator('#ambience').evaluate((el) => getComputedStyle(el).pointerEvents), 'none');
   const spot = await point(desktop, 0, 0.2, 0.8);
   await desktop.mouse.move(spot.x, spot.y);
   const mouse = (await angles(desktop))[0];

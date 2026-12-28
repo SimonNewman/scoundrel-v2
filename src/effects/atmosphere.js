@@ -1,7 +1,10 @@
 import { $ } from '../dom.js';
+import { drawRoom } from './roomAmbience.js';
 import { motion, reduced } from './animations.js';
 
-const air = $('air'),
+const ambience = $('ambience'),
+  room = ambience.getContext('2d'),
+  air = $('air'),
   fx = $('fx'),
   a = air.getContext('2d'),
   f = fx.getContext('2d');
@@ -11,6 +14,7 @@ let frame = null,
   region,
   lights = [],
   lastTick = 0,
+  lastRoomFrame = -1,
   particles = [],
   cuts = [],
   sky;
@@ -56,7 +60,16 @@ function sizeCanvases() {
   air.height = fx.height = Math.round(innerHeight / u);
   const world = $('world');
   region = (world.lastElementChild ?? world).getBoundingClientRect();
-  lights = region.height > region.width ? portraitFires[sky] : fireLocations[sky];
+  const tall = region.height > region.width;
+  lights = tall ? portraitFires[sky] : fireLocations[sky];
+  ambience.hidden = sky == null || sky >= 5;
+  if (!ambience.hidden) {
+    ambience.width = tall ? 216 : 480;
+    ambience.height = tall ? 432 : 270;
+    for (const key of ['left', 'top', 'width', 'height'])
+      ambience.style[key] = region[key] + 'px';
+    lastRoomFrame = -1;
+  }
   wake();
 }
 window.addEventListener('resize', sizeCanvases);
@@ -77,6 +90,12 @@ const motes = Array.from({ length: 96 }, () => Array.from({ length: 5 }, Math.ra
 function atmosphere(t) {
   const w = air.width,
     h = air.height;
+  // Step the pixel sprites at 12 fps on the existing lighting clock.
+  const step = Math.floor(t * 12);
+  if (!ambience.hidden && step !== lastRoomFrame) {
+    drawRoom(room, sky, step / 12);
+    lastRoomFrame = step;
+  }
   a.clearRect(0, 0, w, h);
   a.globalCompositeOperation = 'lighter';
   const size = Math.min(h, w);
@@ -225,7 +244,11 @@ function wake() {
 function syncEffects() {
   if (document.hidden || !motion()) {
     stop();
-    if (!motion()) a.clearRect(0, 0, air.width, air.height);
+    if (!motion()) {
+      a.clearRect(0, 0, air.width, air.height);
+      room.clearRect(0, 0, ambience.width, ambience.height);
+      lastRoomFrame = -1;
+    }
     f.clearRect(0, 0, fx.width, fx.height);
     particles = [];
     cuts = [];

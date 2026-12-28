@@ -5,11 +5,11 @@ status: In Progress
 assignee:
   - '@codex'
 created_date: '2026-12-27T22:15:10Z'
-updated_date: '2026-12-28T07:43:19Z'
+updated_date: '2026-12-28T07:50:40Z'
 field_updated_at:
   status: '2026-12-27T22:22:54.907Z'
   assignee: '2026-12-27T22:22:54.907Z'
-  content: '2026-12-28T07:43:19.611Z'
+  content: '2026-12-28T07:50:40.986Z'
 labels: []
 dependencies: []
 modified_files:
@@ -23,6 +23,9 @@ modified_files:
   - src/effects/atmosphere.js
   - src/styles/base.css
   - tests/browser.js
+  - src/effects/roomAmbience.js
+  - index.html
+  - tests/motion.js
 type: enhancement
 ordinal: 38000
 workflow_history:
@@ -36,6 +39,9 @@ workflow_history:
   - at: '2026-12-28T07:43:19Z'
     author: '@codex'
     checked: {ac: [1]}
+  - at: '2026-12-28T07:50:40Z'
+    author: '@codex'
+    checked: {ac: [4]}
 ---
 
 ## Description
@@ -49,7 +55,7 @@ Make each room feel like a place the player travels through. Preserve the existi
 - [x] #1 Zoom out slightly in all five dungeon backgrounds to reveal more architecture without exposing blank edges or misaligning torchlight.
 - [ ] #2 Advancing to the next room uses a brief, smooth forward camera movement that settles into the new view.
 - [ ] #3 Create a subtle 3D effect with layered parallax so nearby scenery moves farther than distant walls.
-- [ ] #4 Add distinct ambient animations suited to the rooms, such as drifting crypt mist, swaying temple vines or sparks rising from the forge.
+- [x] #4 Add distinct ambient animations suited to the rooms, such as drifting crypt mist, swaying temple vines or sparks rising from the forge.
 - [ ] #5 Verify desktop and phone layouts, keep card input responsive during transitions and respect reduced motion preferences.
 <!-- AC:END -->
 
@@ -63,4 +69,6 @@ First improve room framing across phone, tablet and desktop viewports. Check all
 
 <!-- SECTION:NOTES:BEGIN -->
 Added 1:2 portrait versions of all five rooms, with separate torch coordinates and automatic landscape switching. At 390 × 844, 92% of the new scene width is visible compared with 26% of the previous landscape image. Checked desktop, phone and tablet framing in offline Chromium, including rotation. All 34 rules tests passed. Room transitions, parallax, ambient animation and final motion testing remain open.
+
+Added 12 fps pixel animations behind the cards. The castle has bats and moonlight, the temple has leaves and fireflies, the library has runes and portal sparks, the forge has molten falls and embers, and the crypt has mist, wisps and candlelight. Verified landscape and portrait movement for every room, reduced motion, mouse and touch in Chromium. Room travel, parallax and final transition testing remain open.
 <!-- SECTION:NOTES:END -->

@@ -164,6 +164,9 @@ button:disabled {
   transform-origin: right center;
   scale: 1.037;
 }
+#ambience {
+  position: absolute;
+}
 #air {
   mix-blend-mode: screen;
 }
