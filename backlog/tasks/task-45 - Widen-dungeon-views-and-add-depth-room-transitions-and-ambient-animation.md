@@ -1,17 +1,41 @@
 ---
 id: TASK-45
 title: Widen dungeon views and add depth, room transitions and ambient animation
-status: To Do
-assignee: []
+status: In Progress
+assignee:
+  - '@codex'
 created_date: '2026-12-27T22:15:10Z'
+updated_date: '2026-12-28T07:43:19Z'
+field_updated_at:
+  status: '2026-12-27T22:22:54.907Z'
+  assignee: '2026-12-27T22:22:54.907Z'
+  content: '2026-12-28T07:43:19.611Z'
 labels: []
 dependencies: []
+modified_files:
+  - src/assets/images/room-1-portrait.webp
+  - src/assets/images/room-2-portrait.webp
+  - src/assets/images/room-3-portrait.webp
+  - src/assets/images/room-4-portrait.webp
+  - src/assets/images/room-5-portrait.webp
+  - README.md
+  - src/artwork.js
+  - src/effects/atmosphere.js
+  - src/styles/base.css
+  - tests/browser.js
 type: enhancement
 ordinal: 38000
 workflow_history:
   - at: '2026-12-27T22:15:11Z'
-    status: To Do
     author: '@codex'
+    status: To Do
+  - at: '2026-12-27T22:22:54Z'
+    author: '@codex'
+    from: To Do
+    status: In Progress
+  - at: '2026-12-28T07:43:19Z'
+    author: '@codex'
+    checked: {ac: [1]}
 ---
 
 ## Description
@@ -22,9 +46,21 @@ Make each room feel like a place the player travels through. Preserve the existi
 
 ## Acceptance Criteria
 <!-- AC:BEGIN -->
-- [ ] #1 Zoom out slightly in all five dungeon backgrounds to reveal more architecture without exposing blank edges or misaligning torchlight.
+- [x] #1 Zoom out slightly in all five dungeon backgrounds to reveal more architecture without exposing blank edges or misaligning torchlight.
 - [ ] #2 Advancing to the next room uses a brief, smooth forward camera movement that settles into the new view.
 - [ ] #3 Create a subtle 3D effect with layered parallax so nearby scenery moves farther than distant walls.
 - [ ] #4 Add distinct ambient animations suited to the rooms, such as drifting crypt mist, swaying temple vines or sparks rising from the forge.
 - [ ] #5 Verify desktop and phone layouts, keep card input responsive during transitions and respect reduced motion preferences.
 <!-- AC:END -->
+
+## Implementation Plan
+
+<!-- SECTION:PLAN:BEGIN -->
+First improve room framing across phone, tablet and desktop viewports. Check all five rooms and torch alignment. Keep transitions, parallax and new ambient effects for subsequent passes.
+<!-- SECTION:PLAN:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Added 1:2 portrait versions of all five rooms, with separate torch coordinates and automatic landscape switching. At 390 × 844, 92% of the new scene width is visible compared with 26% of the previous landscape image. Checked desktop, phone and tablet framing in offline Chromium, including rotation. All 34 rules tests passed. Room transitions, parallax, ambient animation and final motion testing remain open.
+<!-- SECTION:NOTES:END -->

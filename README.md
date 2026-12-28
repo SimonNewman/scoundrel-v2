@@ -39,6 +39,7 @@ Replace a background in `src/assets/images/` by keeping its filename and dimensi
 | `intro.webp` | 1920 × 1080 | Title background |
 | `logo.webp` | 2172 × 724 | Title logo |
 | `room-1.webp` through `room-5.webp` | 1920 × 1080 each | Castle hall, overgrown temple, arcane library, forge and crypt |
+| `room-1-portrait.webp` through `room-5-portrait.webp` | 627 × 1254 (1–2), 512 × 1024 (3–5) | Portrait compositions of the same five rooms |
 | `victory.webp`, `defeat.webp` | 966 × 531 each | Result backgrounds |
 | `minions.webp`, `bosses.webp` | 1254 × 1254 | 4 × 4 monster grids |
 | `weapons.webp`, `potions.webp` | 1254 × 1254 | 3 × 3 grids with custom row offsets for potions |
@@ -49,7 +50,7 @@ Replace a background in `src/assets/images/` by keeping its filename and dimensi
 
 To try the Ranger, choose Adventure with seed `901`. Channel both Shrines in the first room. Open Tactics (`T`) to Scout or use the backpack. Choose a weapon or potion to Carry it. Select a monster to Banish it or, before the first choice in a full room, Distract it and resolve two other cards. The pinned monster returns next room. Carry takes a room choice, and using a stored supply takes none. The one-potion limit still applies.
 
-Use seeds `2`, `5`, `10`, `1` and `8` to preview backgrounds 1 through 5 respectively in the opening room. Torch positions for each background are in `src/effects/atmosphere.js`.
+Use seeds `2`, `5`, `10`, `1` and `8` to preview backgrounds 1 through 5 respectively in the opening room. Rotate the device to check both compositions. The game selects the 1:2 artwork in portrait and the original 16:9 artwork in landscape. Keep the image ratio in sync with the room dimensions in `src/styles/base.css`. Torch positions in `src/effects/atmosphere.js` are fractions of the selected artwork’s width and height.
 
 <details>
 <summary>AI upscale prompt for the intro and five rooms</summary>

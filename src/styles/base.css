@@ -133,10 +133,25 @@ button:disabled {
   left: 50%;
   top: 50%;
   translate: -50% -50%;
-  /* Always 16:9 like the artwork, covering the viewport and cropping the overflow. */
+  /* Default landscape framing for the title, results and wide rooms. */
   width: max(100vw, 177.78vh);
   height: max(100vh, 56.25vw);
   pointer-events: none;
+}
+#world picture {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  width: 100%;
+  height: 100%;
+}
+@media (orientation: portrait) {
+  /* Match the 1:2 source and the visible screen as mobile browser bars move. */
+  #world picture {
+    width: max(100dvw, 50dvh);
+    height: max(100dvh, 200dvw);
+  }
 }
 #world img {
   position: absolute;

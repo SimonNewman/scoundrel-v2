@@ -14,6 +14,14 @@ let frame = null,
   particles = [],
   cuts = [],
   sky;
+// Normalised flame centres on the tall room artwork.
+const portraitFires = [
+  [[0.096, 0.371], [0.908, 0.371]],
+  [[0.095, 0.371], [0.905, 0.371]],
+  [[0.089, 0.369], [0.911, 0.369]],
+  [[0.084, 0.369], [0.917, 0.369]],
+  [[0.086, 0.369], [0.917, 0.369]],
+];
 const fireLocations = [
   [
     [0.094, 0.355],
@@ -48,11 +56,11 @@ function sizeCanvases() {
   air.height = fx.height = Math.round(innerHeight / u);
   const world = $('world');
   region = (world.lastElementChild ?? world).getBoundingClientRect();
+  lights = region.height > region.width ? portraitFires[sky] : fireLocations[sky];
   wake();
 }
 window.addEventListener('resize', sizeCanvases);
 function sceneFX(n) {
-  lights = fireLocations[n];
   sky = n;
   sizeCanvases();
 }
@@ -71,19 +79,20 @@ function atmosphere(t) {
     h = air.height;
   a.clearRect(0, 0, w, h);
   a.globalCompositeOperation = 'lighter';
+  const size = Math.min(h, w);
   lights.forEach(([px, py], j) => {
     const x = ((region.left + px * region.width) * w) / innerWidth;
     const y = ((region.top + py * region.height) * h) / innerHeight;
     const u = t + 3 * j;
     const burn = 0.35 + 0.1 * Math.sin(14 * u) + 0.1 * Math.sin(26 * u) + Math.random() * 0.12;
-    glow(a, x, y, h * 0.16, '#ff600c', burn);
-    glow(a, x, y, h * 0.055, '#ffc147', burn);
+    glow(a, x, y, size * 0.16, '#ff600c', burn);
+    glow(a, x, y, size * 0.055, '#ffc147', burn);
     for (let i = 0; i < 20; i++) {
       const life = (u * (0.6 + (i % 5) * 0.1) + i * 0.394) % 1;
       const drift = (Math.sin(i * 54) + Math.cos(i * 31 + u * 3)) * (1 + life * 10);
       a.globalAlpha = (1 - life) * (0.7 + Math.sin(i * 4 + u) * 0.3);
       a.fillStyle = i % 2 ? '#ffa528' : '#ff721b';
-      a.fillRect(Math.floor(x + drift), Math.floor(y - life * h * 0.21), 1, 2);
+      a.fillRect(Math.floor(x + drift), Math.floor(y - life * size * 0.21), 1, 2);
     }
     for (let i = 0; i < 6; i++) {
       const p = (u * (1.7 + i * 0.074) + i * 0.62) % 1;

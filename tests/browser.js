@@ -45,15 +45,20 @@ try {
   async function checkBackground(name) {
     const image = page.locator('#world img').last();
     const data = readFileSync(`src/assets/images/${name}.webp`, 'base64');
-    assert((await image.getAttribute('src')) === 'data:image/webp;base64,' + data, name);
-    const size = await image.evaluate(async (img) => {
-      await img.decode();
-      return [img.naturalWidth, img.naturalHeight];
-    });
-    assert.deepEqual(size, [1920, 1080], name);
-    const bounds = await image.boundingBox();
-    assert(Math.abs(bounds.width / bounds.height - 16 / 9) < 0.01, name + ' squashed');
     const { width, height } = page.viewportSize();
+    const portrait = name.endsWith('-portrait');
+    const ratio = portrait ? 0.5 : 16 / 9;
+    // A picture can still show its previous source for a frame after rotation.
+    await page.waitForFunction((aspect) => {
+      const img = [...document.querySelectorAll('#world img')].at(-1);
+      return img?.complete && img.naturalWidth / img.naturalHeight === aspect;
+    }, ratio);
+    assert((await image.evaluate((img) => img.currentSrc)) === 'data:image/webp;base64,' + data, name);
+    if (!portrait) assert.equal(await image.evaluate((img) => img.naturalWidth), 1920);
+    const bounds = await image.boundingBox();
+    assert(Math.abs(bounds.width / bounds.height - ratio) < 0.01, name + ' squashed');
+    assert(bounds.width >= width - 1 && bounds.height >= height - 1, name + ' exposed edges');
+    if (portrait) assert(width / bounds.width > 0.9, name + ' cropped too much');
     const centre = name === 'intro' ? 0.518 : 0.5;
     assert(Math.abs(bounds.x + bounds.width * centre - width / 2) < 1, name);
     assert(Math.abs(bounds.y + bounds.height / 2 - height / 2) < 1, name);
@@ -63,6 +68,13 @@ try {
   for (const [index, seed] of ['2', '5', '10', '1', '8'].entries()) {
     await start(seed);
     assert.equal(await track(), 'The_Undercroft');
+    const desktop = page.viewportSize();
+    await checkBackground(`room-${index + 1}`);
+    for (const viewport of [{ width: 390, height: 844 }, { width: 768, height: 1024 }]) {
+      await page.setViewportSize(viewport);
+      await checkBackground(`room-${index + 1}-portrait`);
+    }
+    await page.setViewportSize(desktop);
     await checkBackground(`room-${index + 1}`);
     await click('#pause');
     await click('#quit');

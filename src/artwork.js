@@ -16,9 +16,15 @@ import room2 from './assets/images/room-2.webp';
 import room3 from './assets/images/room-3.webp';
 import room4 from './assets/images/room-4.webp';
 import room5 from './assets/images/room-5.webp';
+import tall1 from './assets/images/room-1-portrait.webp';
+import tall2 from './assets/images/room-2-portrait.webp';
+import tall3 from './assets/images/room-3-portrait.webp';
+import tall4 from './assets/images/room-4-portrait.webp';
+import tall5 from './assets/images/room-5-portrait.webp';
 import victory from './assets/images/victory.webp';
 import weapons from './assets/images/weapons.webp';
 
+const portraits = [tall1, tall2, tall3, tall4, tall5];
 const backgrounds = [room1, room2, room3, room4, room5, victory, defeat, intro].map(loadImage);
 const sheets = {
   bosses: loadImage(bosses),
@@ -88,9 +94,17 @@ function cardArt(c, sz) {
 }
 
 function backdrop(n) {
-  const next = backgrounds[n].cloneNode();
-  next.alt = '';
-  if (n === 7) next.className = 'intro';
+  const image = backgrounds[n].cloneNode();
+  image.alt = '';
+  if (n === 7) image.className = 'intro';
+  let next = image;
+  if (portraits[n]) {
+    next = document.createElement('picture');
+    const source = document.createElement('source');
+    source.media = '(orientation: portrait)';
+    source.srcset = portraits[n];
+    next.append(source, image);
+  }
   const prior = $('world').lastElementChild;
   $('world').append(next);
   sceneFX(n);
