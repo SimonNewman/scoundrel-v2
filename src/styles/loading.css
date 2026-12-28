@@ -1,0 +1,59 @@
+#loading {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  grid-template-columns: min(260px, 76vw);
+  place-content: center;
+  justify-items: center;
+  gap: 12px;
+  color: #ffe6ac;
+  background: radial-gradient(ellipse at center, #24193d, #0e0b20 48%, #070615);
+  font: 26px/1 Jersey, monospace;
+  text-shadow: 0 2px #070615;
+}
+#loading svg {
+  width: min(256px, 60vw, 48dvh);
+  margin-bottom: 10px;
+  filter: drop-shadow(0 4px #070615);
+}
+@media (prefers-reduced-motion: no-preference) {
+  #loading .glints {
+    animation: loading-spark 1.6s steps(5) infinite alternate;
+  }
+}
+@keyframes loading-spark {
+  from { opacity: 0.35; }
+  to { opacity: 1; }
+}
+.load-label {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+}
+#load-percent {
+  color: #ffbf50;
+}
+#load-bar {
+  appearance: none;
+  width: 100%;
+  height: 16px;
+  border: 3px solid #0a0715;
+  outline: 2px solid #bc8649;
+  box-shadow: 0 4px #080516;
+  background: #392b4b;
+  --fill: repeating-linear-gradient(90deg, transparent 0 8px, #44203a 8px 10px),
+    linear-gradient(#fff4a7 0 20%, #ffbf39 20% 65%, #e37230 65%);
+}
+#load-bar::-webkit-progress-bar {
+  background: #392b4b;
+}
+#load-bar::-webkit-progress-value {
+  background: var(--fill);
+}
+#load-bar::-moz-progress-bar {
+  background: var(--fill);
+}
+#loading.failed :is(#load-percent, #load-bar) {
+  display: none;
+}

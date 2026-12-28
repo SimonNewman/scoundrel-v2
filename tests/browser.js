@@ -17,6 +17,15 @@ try {
   });
   const url = pathToFileURL('dist/index.html').href;
   await page.addInitScript(() => {
+    // Record progress even if a cached file finishes before page.goto resolves.
+    window.startup = [];
+    const watcher = new MutationObserver(() => {
+      const bar = document.getElementById('load-bar');
+      if (!bar) return;
+      window.startup.push(bar.value);
+      if (bar.value === 100) watcher.disconnect();
+    });
+    watcher.observe(document, { subtree: true, attributes: true, attributeFilter: ['value'] });
     const play = HTMLMediaElement.prototype.play;
     HTMLMediaElement.prototype.play = function () {
       if (this.title) window.track = this.title;
@@ -31,6 +40,12 @@ try {
     });
   });
   await page.goto(url);
+  await page.waitForSelector('main:not([inert]) #playGame');
+  const progress = await page.evaluate(() => window.startup);
+  assert(progress.some((value) => value > 0 && value < 90), 'progress during media loading');
+  assert(progress.every((value, i) => !i || value >= progress[i - 1]), 'progress never goes backwards');
+  assert.equal(progress.at(-1), 100);
+  assert.equal(await page.locator('#loading').count(), 0);
   const click = (selector) => page.locator(selector).click();
   const press = (key) => page.keyboard.press(key);
   const start = async (seed) => {

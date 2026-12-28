@@ -18,6 +18,8 @@ Building needs `ffmpeg` on the PATH (`brew install ffmpeg`): the music in `src/a
 
 For browser tests, run `npx playwright-core install chromium` once or set `CHROME` to the path of an installed Chrome or Chromium executable.
 
+The build embeds images and audio in small blocks after the loading screen. The first 90% of the progress bar tracks the share of encoded media received. The final 10% covers decoding artwork and preparing the intro. The development server loads assets directly, so its progress covers startup and decoding only.
+
 ## Where to edit
 
 - `index.html` contains the page shell. `src/main.js` loads styles and assets and starts the game.

@@ -8,11 +8,51 @@
     <link rel="icon" type="image/png" sizes="32x32" href="./src/assets/images/favicon.png?inline" />
   </head>
   <body>
+    <div id="loading">
+      <svg viewBox="0 0 64 44" shape-rendering="crispEdges" aria-hidden="true">
+        <!-- The sword from the title, with a ruby set into the guard. -->
+        <path fill="#100b22" d="M29 0h6v2h1v3h-1v8h5v-2h4v6h-2v2h-6v17h-1v2h-1v2h-1v2h-2v-2h-1v-2h-1v-2h-1V19h-6v-2h-2v-6h4v2h5z"/>
+        <path fill="#732037" d="M30 4h4v10h-4z"/>
+        <path fill="#e65239" d="M30 6h3v1h-3zm0 3h3v1h-3z"/>
+        <path fill="#6680bc" d="M29 17h6v18h-1v2h-1v2h-2v-2h-1v-2h-1z"/>
+        <path fill="#c6ebff" d="M29 18h3v21h-1v-3h-1v-2h-1z"/>
+        <path fill="#fff" d="M29 20h1v12h-1zm3 3h1v8h-1z"/>
+        <path fill="#ac5223" d="M30 1h4v1h1v3h-6V2h1zm-9 11h2v2h18v-2h2v4h-2v2h-7v2h-4v-2h-7v-2h-2z"/>
+        <path fill="#ffbd34" d="M30 1h4v3h-4zM21 12h2v2h6v-1h6v1h6v-2h2v3h-2v1h-6v2h-6v-2h-6v-1h-2z"/>
+        <path fill="#fff2a1" d="M30 1h3v1h-3zm-7 13h6v1h-6zm12 0h6v1h-6z"/>
+        <path fill="#b62339" d="M31 13h2v1h1v3h-1v1h-2v-1h-1v-3h1z"/>
+        <path fill="#ff6749" d="M31 14h2v2h-2z"/>
+        <path class="glints" fill="#ffda89" d="M12 19h1v2h2v1h-2v2h-1v-2h-2v-1h2zM50 6h1v2h2v1h-2v2h-1V9h-2V8h2zM20 33h1v1h-1zm25-7h2v2h-2zM18 5h1v1h-1z"/>
+      </svg>
+      <div class="load-label">
+        <span id="load-stage" role="status">Loading dungeon</span>
+        <span id="load-percent" aria-hidden="true">0%</span>
+      </div>
+      <progress id="load-bar" aria-labelledby="load-stage" value="0" max="100"></progress>
+    </div>
+    <script>
+      // This runs before the game module, even when opening the file offline.
+      {
+        const loader = document.getElementById('loading');
+        const bar = document.getElementById('load-bar');
+        const percent = document.getElementById('load-percent');
+        loader.assets = [];
+        loader.setProgress = (value) => {
+          bar.value = value;
+          percent.textContent = value + '%';
+        };
+        loader.addChunk = (index, chunk, progress) => {
+          loader.assets[index] = (loader.assets[index] || '') + chunk;
+          loader.setProgress(progress);
+          document.currentScript.remove();
+        };
+      }
+    </script>
     <div id="world" aria-hidden="true"></div>
     <canvas id="ambience" aria-hidden="true"></canvas>
     <canvas id="air" aria-hidden="true"></canvas>
     <div id="veil"></div>
-    <main></main>
+    <main inert></main>
     <canvas id="fx" aria-hidden="true"></canvas>
     <div id="notice" role="status"></div>
     <dialog id="panel" aria-labelledby="panelTitle"></dialog>

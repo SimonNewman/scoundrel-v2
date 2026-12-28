@@ -47,9 +47,13 @@ function loadImage(src) {
   return image;
 }
 
-export async function loadArtwork() {
+export async function loadArtwork(onProgress) {
   const images = [...backgrounds, ...Object.values(sheets), loadImage(logo)];
-  await Promise.all(images.map((image) => image.decode()));
+  let ready = 0;
+  await Promise.all(images.map(async (image) => {
+    await image.decode();
+    onProgress(++ready / images.length);
+  }));
 }
 
 function crop(sheet, x, y, w, h, size) {

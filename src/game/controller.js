@@ -129,6 +129,7 @@ function menu() {
 
 function handleKey(e) {
   if (
+    document.querySelector('main').inert ||
     e.repeat ||
     e.ctrlKey ||
     e.altKey ||
