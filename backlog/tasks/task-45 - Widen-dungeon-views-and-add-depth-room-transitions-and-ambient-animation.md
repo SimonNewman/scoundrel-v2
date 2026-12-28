@@ -5,11 +5,11 @@ status: In Progress
 assignee:
   - '@codex'
 created_date: '2026-12-27T22:15:10Z'
-updated_date: '2026-12-28T07:50:40Z'
+updated_date: '2026-12-28T08:04:30Z'
 field_updated_at:
   status: '2026-12-27T22:22:54.907Z'
   assignee: '2026-12-27T22:22:54.907Z'
-  content: '2026-12-28T07:50:40.986Z'
+  content: '2026-12-28T08:04:30.898Z'
 labels: []
 dependencies: []
 modified_files:
@@ -26,6 +26,12 @@ modified_files:
   - src/effects/roomAmbience.js
   - index.html
   - tests/motion.js
+  - src/assets/images/intro-portrait.webp
+  - src/assets/images/defeat-portrait.webp
+  - src/assets/images/victory-portrait.webp
+  - src/styles/animations.css
+  - src/styles/cards.css
+  - src/styles/mobile.css
 type: enhancement
 ordinal: 38000
 workflow_history:
@@ -71,4 +77,6 @@ First improve room framing across phone, tablet and desktop viewports. Check all
 Added 1:2 portrait versions of all five rooms, with separate torch coordinates and automatic landscape switching. At 390 × 844, 92% of the new scene width is visible compared with 26% of the previous landscape image. Checked desktop, phone and tablet framing in offline Chromium, including rotation. All 34 rules tests passed. Room transitions, parallax, ambient animation and final motion testing remain open.
 
 Added 12 fps pixel animations behind the cards. The castle has bats and moonlight, the temple has leaves and fireflies, the library has runes and portal sparks, the forge has molten falls and embers, and the crypt has mist, wisps and candlelight. Verified landscape and portrait movement for every room, reduced motion, mouse and touch in Chromium. Room travel, parallax and final transition testing remain open.
+
+Extended portrait framing to the title, defeat and victory screens. Checked the three screens at 320 × 568, 390 × 844, 768 × 1024 and 1280 × 720. On touch devices, room animations and card drift now share a one-minute idle timer that resets on a tap or keypress.
 <!-- SECTION:NOTES:END -->

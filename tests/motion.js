@@ -42,7 +42,7 @@ try {
     return want < 0 ? !up.length : up.length === 1 && up[0] === want;
   }, index);
 
-  // Cards drift out of step, and the drift ends by itself on touch screens.
+  // Cards drift out of step until the shared idle timer pauses them.
   const firstFrame = await ambientFrame(phone);
   assert(firstFrame, 'room sprites appear on the phone');
   const before = await drift(phone);
@@ -50,9 +50,6 @@ try {
   await phone.waitForTimeout(500);
   assert.notEqual(await ambientFrame(phone), firstFrame);
   (await drift(phone)).forEach((now, i) => assert.notEqual(now, before[i]));
-  const ends = await phone.locator('.card').evaluateAll((cards) =>
-    cards.map((card) => card.getAnimations().find((a) => a.animationName === 'float').effect.getComputedTiming().endTime));
-  assert(ends.every((ms) => ms <= 60000));
 
   // The tilt follows the finger with the same angles as a mouse.
   await touch('touchStart', await point(phone, 0, 0.8, 0.2));

@@ -159,10 +159,12 @@ button:disabled {
   width: 100%;
   height: 100%;
 }
-/* The title's torch pair is centred at 51.8% of the artwork. */
-#world img.intro {
-  transform-origin: right center;
-  scale: 1.037;
+/* Only the landscape title needs a small crop to centre its torches. */
+@media (orientation: landscape) {
+  #world img.intro {
+    transform-origin: right center;
+    scale: 1.037;
+  }
 }
 #ambience {
   position: absolute;

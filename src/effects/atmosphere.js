@@ -8,6 +8,7 @@ const ambience = $('ambience'),
   fx = $('fx'),
   a = air.getContext('2d'),
   f = fx.getContext('2d');
+const touchIdleMs = 60_000;
 const touch = matchMedia('(pointer: coarse)');
 let frame = null,
   idleAt,
@@ -25,6 +26,9 @@ const portraitFires = [
   [[0.089, 0.369], [0.911, 0.369]],
   [[0.084, 0.369], [0.917, 0.369]],
   [[0.086, 0.369], [0.917, 0.369]],
+  [],
+  [],
+  [[0.073, 0.272], [0.934, 0.272]],
 ];
 const fireLocations = [
   [
@@ -59,7 +63,7 @@ function sizeCanvases() {
   air.width = fx.width = Math.round(innerWidth / u);
   air.height = fx.height = Math.round(innerHeight / u);
   const world = $('world');
-  region = (world.lastElementChild ?? world).getBoundingClientRect();
+  region = (world.lastElementChild?.querySelector('img') ?? world).getBoundingClientRect();
   const tall = region.height > region.width;
   lights = tall ? portraitFires[sky] : fireLocations[sky];
   ambience.hidden = sky == null || sky >= 5;
@@ -150,9 +154,10 @@ function atmosphere(t) {
     }
   });
   if (sky === 7) {
-    const moonX = ((region.left + region.width * 0.255) * w) / innerWidth;
-    const moonY = ((region.top + region.height * 0.159) * h) / innerHeight;
-    glow(a, moonX, moonY, h * 0.11, '#92cdff', 0.16 + 0.08 * Math.sin(t * 1.6));
+    const tall = region.height > region.width;
+    const moonX = ((region.left + region.width * (tall ? 0.32 : 0.255)) * w) / innerWidth;
+    const moonY = ((region.top + region.height * (tall ? 0.134 : 0.159)) * h) / innerHeight;
+    glow(a, moonX, moonY, size * 0.11, '#92cdff', 0.16 + 0.08 * Math.sin(t * 1.6));
     for (let i = 0; i < 21; i++) {
       const m = motes[i];
       a.globalAlpha = Math.max(0, Math.sin(t * 1.8 + i * 2.5)) * 0.8;
@@ -234,7 +239,7 @@ function stop() {
 
 function wake() {
   if (sky == null || document.hidden || !motion()) return;
-  idleAt = performance.now() + 3000;
+  idleAt = performance.now() + touchIdleMs;
   if (frame !== null) return;
   document.body.classList.remove('still');
   lastTick = 0;
@@ -257,6 +262,7 @@ function syncEffects() {
 document.addEventListener('visibilitychange', syncEffects);
 reduced.addEventListener('change', syncEffects);
 document.addEventListener('pointerdown', wake);
+document.addEventListener('keydown', wake);
 
 function tick(time) {
   // Leave the last lighting frame in place while the player considers a move.

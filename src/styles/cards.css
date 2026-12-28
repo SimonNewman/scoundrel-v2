@@ -12,6 +12,7 @@
   isolation: isolate;
   /* Card.js sets the delay. The drift uses translate and rotate so transform stays free. */
   animation: float 6s ease-in-out infinite;
+  animation-play-state: var(--drift, running);
   touch-action: pinch-zoom;
   --tx: 0deg;
   --ty: 0deg;

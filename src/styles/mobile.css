@@ -362,13 +362,9 @@
   }
 }
 @media (hover: none) {
-  /* Nine cycles, then the cards rest until the next room to save battery. */
-  .card {
-    animation-iteration-count: 9;
-  }
   /* A touched card keeps :hover after the finger lifts. */
   .slot:not(.busy) .card:hover:not(:focus-visible, .lifted) {
-    animation-play-state: running;
+    animation-play-state: var(--drift, running);
     filter: drop-shadow(0 13rem 7rem #050212b0) drop-shadow(0 0 var(--radius) var(--halo));
     --a: 0;
   }

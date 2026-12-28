@@ -63,14 +63,18 @@ try {
     assert(Math.abs(bounds.x + bounds.width * centre - width / 2) < 1, name);
     assert(Math.abs(bounds.y + bounds.height / 2 - height / 2) < 1, name);
   }
+  const desktop = page.viewportSize();
+  const portraitPhone = { width: 390, height: 844 };
+  await page.setViewportSize(portraitPhone);
+  await checkBackground('intro-portrait');
+  await page.setViewportSize(desktop);
   await checkBackground('intro');
   assert.equal(await track(), 'Goodhaven');
   for (const [index, seed] of ['2', '5', '10', '1', '8'].entries()) {
     await start(seed);
     assert.equal(await track(), 'The_Undercroft');
-    const desktop = page.viewportSize();
     await checkBackground(`room-${index + 1}`);
-    for (const viewport of [{ width: 390, height: 844 }, { width: 768, height: 1024 }]) {
+    for (const viewport of [portraitPhone, { width: 768, height: 1024 }]) {
       await page.setViewportSize(viewport);
       await checkBackground(`room-${index + 1}-portrait`);
     }
@@ -99,6 +103,9 @@ try {
   await press('3');
   await click('#bare');
   await page.waitForSelector('.summary.lost');
+  await page.setViewportSize(portraitPhone);
+  await checkBackground('defeat-portrait');
+  await page.setViewportSize(desktop);
   assert.equal(await page.textContent('.summary h2'), 'Practice');
   await click('#undoResult');
   assert.equal(await page.textContent('#life'), '8 / 20');
@@ -242,6 +249,7 @@ try {
     await tap(selector);
     await phone.waitForSelector('#pause:enabled');
   };
+  await phone.clock.install();
   await phone.goto(url);
   await tap('#learn');
   await tap('.tab:last-child');
@@ -317,9 +325,17 @@ try {
   await phone.emulateMedia({ reducedMotion: 'no-preference' });
   await tap('#start');
   await tap('#confirm');
+  await phone.waitForSelector('#pause:enabled');
+  const driftState = () => phone.locator('.card').nth(1).evaluate((card) => getComputedStyle(card).animationPlayState);
+  await phone.clock.fastForward(55_000);
+  assert.equal(await phone.locator('body.still').count(), 0);
+  assert.equal(await driftState(), 'running');
+  await phone.clock.fastForward(5_100);
   await phone.waitForSelector('body.still');
+  assert.equal(await driftState(), 'paused');
   await tapCard(0);
   assert.equal(await phone.locator('body.still').count(), 0);
+  assert.equal(await driftState(), 'running');
   await take('#take');
   await phone.evaluate(() => {
     Object.defineProperty(document, 'hidden', { configurable: true, value: true });
