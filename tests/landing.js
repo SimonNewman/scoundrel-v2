@@ -18,38 +18,70 @@ try {
     requests.push(response.url());
   });
   const play = page.getByRole('link', { name: 'Play for Free' });
+  const enter = page.getByRole('link', { name: 'Enter the Dungeon' });
+  const discover = page.getByRole('link', { name: 'Discover the Dungeon' });
+  const deckVisible = () => page.waitForFunction(() =>
+    Math.abs(document.querySelector('#deck').getBoundingClientRect().top) <= 1 &&
+    [...document.querySelectorAll('figcaption')].every((el) => getComputedStyle(el).opacity === '1'));
   await page.goto(home);
   await page.evaluate(() => document.fonts.ready);
   await page.keyboard.press('Tab');
   assert(await play.evaluate((el) => el === document.activeElement));
   await page.keyboard.press('Tab');
   await page.keyboard.press('Enter');
-  await page.waitForFunction(() => document.querySelector('#threshold').getBoundingClientRect().top <= 1);
-  await page.getByRole('link', { name: 'Back to the Entrance' }).click();
+  await deckVisible();
+  await page.keyboard.press('Tab');
+  assert(await enter.evaluate((el) => el === document.activeElement));
+  await page.setViewportSize({ width: 390, height: 844 });
+  await deckVisible();
+  await page.setViewportSize({ width: 844, height: 390 });
+  await deckVisible();
+  await page.keyboard.press('Home');
   await page.waitForFunction(() => scrollY === 0);
   assert.equal(await page.locator('h1').evaluate((el) => getComputedStyle(el).opacity), '1');
 
-  for (const [width, height] of [[320, 568], [390, 844], [844, 390], [768, 1024], [1440, 900]]) {
+  for (const [width, height] of [[320, 568], [390, 844], [568, 320], [844, 390], [768, 1024], [1440, 900]]) {
     await page.setViewportSize({ width, height });
     await page.waitForFunction(() => document.querySelector('.valley img').naturalWidth);
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-    for (const fraction of [0, .5, 1, 0]) {
-      await page.evaluate((fraction) => {
-        const distance = document.querySelector('.entrance').offsetHeight - innerHeight;
-        scrollTo({ top: distance * fraction, behavior: 'instant' });
-      }, fraction);
+    // Progress 1 is arrival in the hall. Progress 2 is the completed deal.
+    for (const progress of [0, .5, 1, 1.5, 2, 1.5, 0]) {
+      await page.evaluate((progress) => {
+        const gallery = document.querySelector('.gallery');
+        const top = Math.min(progress, 1) * gallery.offsetTop
+          + Math.max(0, progress - 1) * (gallery.offsetHeight - innerHeight);
+        scrollTo({ top, behavior: 'instant' });
+      }, progress);
       await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
-      const box = await play.boundingBox();
+      const action = progress > 1 ? enter : play;
+      const box = await action.boundingBox();
       assert(box.y >= 0 && box.y + box.height <= height, 'Play stays on screen during travel');
-      await play.click({ trial: true });
+      await action.click({ trial: true });
+      if (progress === 1.5) {
+        const captions = await page.locator('figcaption').evaluateAll((items) => items.map((el) => +getComputedStyle(el).opacity));
+        assert(captions[0] > 0 && captions[2] === 0, 'the monster appears before the potion');
+      }
+      if (progress === 2) {
+        await deckVisible();
+        const faces = page.locator('.hand img');
+        assert.equal(await faces.count(), 3);
+        assert(await faces.evaluateAll((images) => images.every((el) => el.naturalWidth > 0)));
+        for (const item of await page.locator('.hand img, figcaption').all()) {
+          const rect = await item.boundingBox();
+          assert(rect.x >= 0 && rect.x + rect.width <= width && rect.y >= 0 && rect.y + rect.height < box.y,
+            `card or caption clipped at ${width} × ${height}`);
+        }
+      }
     }
   }
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.locator('.discover').waitFor({ state: 'hidden' });
-  assert(await page.evaluate(() => document.querySelector('.entrance').offsetHeight === innerHeight));
-  assert(!requests.some((url) => url.includes('/play/') || url.includes('.mp3')), 'game loaded early');
+  await page.waitForFunction(() => !document.querySelector('.journey').classList.contains('travel'));
+  await discover.click();
+  await deckVisible();
+  assert(await page.evaluate(() => scrollY === innerHeight), 'reduced motion skips the pinned scenes');
+  assert(!requests.some((url) => /\/play\/|\.mp3|\/(bosses|weapons|potions)-/.test(url)), 'game media loaded early');
 
-  await play.click();
+  await enter.click();
   await page.waitForSelector('main:not([inert]) #playGame');
   assert.equal(page.url(), home + 'play/');
   await page.click('#playGame');

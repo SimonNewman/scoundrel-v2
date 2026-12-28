@@ -1,5 +1,7 @@
 import { drawRoom } from '../effects/roomAmbience.js';
+import { deal, ease, measureDeck } from './deck.js';
 
+const journey = document.querySelector('.journey');
 const entrance = document.querySelector('.entrance');
 const scene = entrance.querySelector('.scene');
 const valley = scene.querySelector('.valley');
@@ -11,6 +13,7 @@ const pitch = scene.querySelector('.pitch');
 const play = scene.querySelector('.play');
 const discover = scene.querySelector('.discover');
 const motion = matchMedia('(prefers-reduced-motion: no-preference)');
+const upright = matchMedia('(orientation: portrait)');
 const portrait = matchMedia(picture.querySelector('source').media);
 const tallHall = matchMedia('(max-aspect-ratio: 9/10)');
 
@@ -72,15 +75,15 @@ function createArch(left, top, right, bottom) {
   ];
 }
 
-function ease(value, start, end) {
-  const p = Math.min(1, Math.max(0, (value - start) / (end - start)));
-  return p * p * (3 - 2 * p);
-}
+let distance, width, height, drop, frame, arch, deck, end;
+let vertical = upright.matches;
+let position = 0;
 
-let distance, width, height, drop, frame, arch;
 function update() {
   frame = null;
   const progress = distance ? Math.min(1, Math.max(0, scrollY / distance)) : 0;
+  const dealt = distance ? Math.min(1, Math.max(0, (scrollY - distance) / deck.length)) : 1;
+  if (distance && vertical === upright.matches) position = dealt > .995 ? 2 : progress + dealt;
   const step = ease(progress, 0, .52);
   const approach = ease(progress, .12, .87);
   const arrival = ease(progress, .69, 1);
@@ -110,18 +113,17 @@ function update() {
   title.style.opacity = pitch.style.opacity = 1 - leave;
   title.style.transform = `translateY(${-60 * leave}%)`;
   pitch.style.transform = `translateY(${-25 * leave}%)`;
-  play.style.transform = `translateY(${drop * step}px)`;
-
-  const back = progress > .78;
-  if (back !== (discover.hash === '#entrance')) {
-    discover.href = back ? '#entrance' : '#threshold';
-    discover.querySelector('span').textContent = back ? 'Back to the Entrance' : 'Discover the Dungeon';
-  }
-  const hint = 1 - ease(progress, .03, .22) + ease(progress, .84, 1);
+  const handover = distance ? ease(dealt, .05, .17) : 0;
+  const offset = drop * step + handover * deck.buttonShift;
+  play.style.transform = `translateY(${offset}px)`;
+  play.style.visibility = handover === 1 ? 'hidden' : '';
+  discover.style.visibility = handover === 1 ? 'hidden' : '';
+  const hint = 1 - ease(progress, .03, .22) + ease(progress, .84, 1) * (1 - ease(dealt, 0, .06));
   discover.style.setProperty('--hint', hint);
   discover.style.pointerEvents = hint ? '' : 'none';
+  deal(deck, dealt, !distance || handover === 1);
 
-  if (!distance || document.hidden || scrollY >= entrance.offsetHeight) animate(null);
+  if (!distance || document.hidden || scrollY >= end) animate(null);
   else if (progress < .12) animate(outside);
   else if (arrival > 0) animate(inside);
   else animate(null);
@@ -133,14 +135,22 @@ function requestUpdate() {
 
 function layout() {
   const travel = motion.matches && scene.offsetHeight <= innerHeight;
-  entrance.classList.toggle('travel', travel);
-  discover.hidden = !travel;
-  distance = entrance.offsetHeight - scene.offsetHeight;
+  const rotated = vertical !== upright.matches && distance && travel;
+  vertical = upright.matches;
+  journey.classList.toggle('travel', travel);
   width = valley.offsetWidth;
   height = valley.offsetHeight;
+  end = journey.offsetHeight;
   const target = Math.min(.8 * scene.offsetHeight - play.offsetHeight / 2,
     discover.offsetTop - play.offsetHeight - 8);
   drop = target - play.offsetTop;
+  deck = measureDeck(target);
+  distance = travel ? deck.threshold : 0;
+  // A fixed pixel offset can take a reader back outside the castle on rotation.
+  if (rotated && position > 0) {
+    const top = Math.min(1, position) * distance + Math.max(0, position - 1) * deck.length;
+    window.scrollTo({ top, behavior: 'instant' });
+  }
   for (const [ctx, tall] of [[outside, portrait.matches], [inside, tallHall.matches]]) {
     ctx.canvas.width = tall ? 216 : 480;
     ctx.canvas.height = tall ? 432 : 270;

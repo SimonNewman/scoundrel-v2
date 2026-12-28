@@ -11,14 +11,13 @@ body {
   font: 1rem/1 Jersey, monospace;
 }
 
-.entrance {
+.journey {
   --screen: max(100dvh, 320px);
   position: relative;
 }
 
 .scene {
-  position: sticky;
-  top: 0;
+  position: relative;
   height: var(--screen);
   overflow: hidden;
   isolation: isolate;
@@ -139,13 +138,13 @@ body {
 
 .description span { display: block; }
 
-.entrance a {
+.journey a {
   color: inherit;
   text-decoration: none;
   -webkit-tap-highlight-color: transparent;
 }
 
-.entrance a:focus-visible {
+.journey a:focus-visible {
   outline: 3px solid #fff9c5;
   outline-offset: 5px;
 }
@@ -177,7 +176,7 @@ body {
 
 .play:active { translate: 0 .09em; }
 
-#threshold {
+#deck {
   position: absolute;
   bottom: 0;
   height: var(--screen);
@@ -200,15 +199,13 @@ body {
   text-shadow: 0 2px #060419, 0 0 .25em #060419;
 }
 
-.entrance .discover[hidden] { display: none; }
 .discover:not(:focus-visible) { opacity: var(--hint, 1); }
 .discover svg { width: 1.05em; filter: drop-shadow(0 2px #060419); }
-.discover[href="#entrance"] svg { rotate: 180deg; }
 .entrance .discover:hover { color: #fff5c9; }
 
 /* Leave the bridge and the hero's silhouette between the title and the copy. */
 @media (max-aspect-ratio: 9/10) {
-  .entrance { --screen: max(100dvh, 520px); }
+  .journey { --screen: max(100dvh, 520px); }
   .valley {
     top: 6%;
     translate: -50% 0;
@@ -265,11 +262,6 @@ body {
 
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
-  .entrance.travel { height: calc(var(--screen) + 105svh); }
-  .travel .hall { background-image: url(../assets/images/room-1.webp); }
-  @media (max-aspect-ratio: 9/10) {
-    .travel .hall { background-image: url(../assets/images/room-1-portrait.webp); }
-  }
   #title i { animation: shine 6s steps(6) infinite; }
   .discover svg { animation: beckon 1.6s steps(4) infinite; }
   .play { transition: filter .16s, translate .1s; }

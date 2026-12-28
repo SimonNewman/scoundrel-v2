@@ -8,12 +8,12 @@
     <meta name="description" content="One deck. One dungeon. One life. Play Scoundrel, a free solitaire roguelike where every card is a choice, and every choice could be your last." />
     <link rel="icon" type="image/png" sizes="32x32" href="/src/assets/images/favicon.png?inline" />
     <link rel="stylesheet" href="/src/landing/entrance.css" />
+    <link rel="stylesheet" href="/src/landing/deck.css" />
     <script type="module" src="/src/landing/entrance.js"></script>
   </head>
   <body>
-    <main>
+    <main class="journey">
       <section class="entrance" id="entrance" aria-labelledby="title">
-        <div id="threshold" aria-hidden="true"></div>
         <div class="scene">
           <div class="valley" aria-hidden="true">
             <picture>
@@ -53,12 +53,66 @@
             </a>
           </div>
 
-          <a class="discover" href="#threshold" hidden>
+          <a class="discover" href="#deck">
             <span>Discover the Dungeon</span>
             <svg viewBox="0 0 16 10" shape-rendering="crispEdges" aria-hidden="true">
               <path fill="currentColor" d="M0 0h3v1h2v1h2v1h2V2h2V1h2V0h3v2h-2v1h-2v1h-2v1H6V4H4V3H2V2H0zM3 5h2v1h2v1h2V6h2V5h2v2h-2v1H9v1H7V8H5V7H3z"/>
             </svg>
           </a>
+        </div>
+      </section>
+      <section class="gallery" aria-labelledby="deck-title">
+        <div id="deck" aria-hidden="true"></div>
+        <div class="deal">
+          <header>
+            <div class="crest" aria-hidden="true">
+              <svg viewBox="0 0 24 16" shape-rendering="crispEdges">
+                <path fill="#f8a037" d="M1 4h3v2h2v2h2V6h2V3h4v3h2v2h2V6h2V4h3v4h-1v3h-1v4H3v-4H2V8H1z"/>
+                <path fill="#ffe88a" d="M0 3h4v3H0zm10-2h1V0h2v1h1v3h-4zm10 2h4v3h-4zM3 12h18v2H3z"/>
+                <path fill="#a04123" d="M3 14h18v2H3zm7-6h4v3h-4z"/>
+                <path fill="#ff414a" d="M11 7h2v3h-2z"/>
+              </svg>
+            </div>
+            <h2 id="deck-title">44 cards. <span>20 health.</span></h2>
+            <p>Survive the deck and escape the dungeon.</p>
+          </header>
+
+          <div class="hand">
+            <figure class="monster">
+              <div class="flight">
+                <div class="face">
+                  <img src="/src/landing/cards/elder-root.webp" width="504" height="722" fetchpriority="low" alt="Elder Root, a strength 8 monster" />
+                </div>
+              </div>
+              <figcaption>
+                <strong>Lose 8 health</strong>
+                Fight bare-handed and you take the full hit.
+              </figcaption>
+            </figure>
+            <figure class="weapon">
+              <div class="flight">
+                <div class="face">
+                  <img src="/src/landing/cards/frostfang.webp" width="504" height="722" fetchpriority="low" alt="Frostfang, a strength 9 weapon" />
+                </div>
+              </div>
+              <figcaption>
+                <strong>Block up to 9 damage</strong>
+                Each kill limits this blade to that strength or less.
+              </figcaption>
+            </figure>
+            <figure class="potion">
+              <div class="flight">
+                <div class="face">
+                  <img src="/src/landing/cards/remedy.webp" width="504" height="722" fetchpriority="low" alt="Remedy, a strength 4 potion" />
+                </div>
+              </div>
+              <figcaption>
+                <strong>Restore 4 health</strong>
+                Only the first potion in each room heals you.
+              </figcaption>
+            </figure>
+          </div>
+          <a class="play" href="./play/"><span>Enter the Dungeon</span></a>
         </div>
       </section>
     </main>

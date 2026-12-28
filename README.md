@@ -23,6 +23,7 @@ The build embeds images and audio in small blocks after the loading screen. The 
 ## Where to edit
 
 - `index.html` and `src/landing/` contain the landing page. Keep its media separate from the game bundle.
+- The three WebP files in `src/landing/cards/` are exported from the Classic `ACES` deal. After changing the card artwork or frame, run `npm run build` and `node scripts/export-cards.js` with Chromium available, then review the new files and rebuild the site.
 - `play/index.html` contains the game shell. `src/main.js` loads styles and assets and starts the game.
 - `src/game/deck.js` defines the cards and seeded shuffle, plus the extra Adventure cards. `src/game/heroes.js` describes the Adventure classes. Keep the card order and seed streams stable for existing replays.
 - `src/game/rules.js` handles game state, combat, room progression and scoring. It runs without a browser.
