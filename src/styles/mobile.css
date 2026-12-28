@@ -25,15 +25,12 @@
     max-width: 100%;
     font-size: max(22px, 35rem);
   }
-  #brand {
-    width: min(98%, 790rem);
-  }
   #credit {
     width: 96%;
     text-align: center;
     font-size: max(15px, 23rem);
   }
-  .options, .seed-entry {
+  #brand, .options, .seed-entry {
     width: min(90dvw, 430rem);
   }
   .options .btn {
@@ -65,6 +62,9 @@
 }
 
 @media (orientation: portrait) {
+  #brand {
+    top: 24%;
+  }
   :root {
     font-size: min(0.18dvw, 0.9px);
   }
