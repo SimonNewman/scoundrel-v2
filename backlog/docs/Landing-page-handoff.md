@@ -2,18 +2,18 @@
 id: doc-3
 title: Landing page handoff
 created_date: '2026-12-28T19:00:58Z'
-updated_date: '2026-12-28T19:45:05Z'
+updated_date: '2026-12-29T07:28:24Z'
 labels:
   - design
   - website
 ---
 # Scoundrel landing page handoff
 
-**Next run — 03 · The first room.** Section 01 is live. Section 02 is ready for review on `codex/landing-02-deck`. Start from that branch if it has not reached `main`. Handle any requested revisions to the deal first.
+**Next run — 04 · The forge.** Sections 01 and 02 are live on `main`. Section 03 is ready for review on `codex/landing-03-first-room`. Start from the review branch if the temple hasn't reached `main`. Handle requested revisions first.
 
 **Start prompt**
 
-> Read `backlog/docs/Landing-page-handoff.md` in `SimonNewman/scoundrel-v2`. Start from the completed castle hall. Build only Section 03, the interactive ACES room in the temple. Verify it, update this Markdown handoff, link the updated file and a preview, then stop. Leave later sections for separate runs.
+> Read `backlog/docs/Landing-page-handoff.md` in `SimonNewman/scoundrel-v2`. Build only Section 04. Extend the actual Red Dragon card art into a full pixel-art dragon that breaks out into the forge on scroll. Preserve the playable room, test both directions on desktop and mobile, update the handoff for Section 05 and link the Markdown and motion preview. Stop before the library.
 
 ## How to work
 
@@ -21,28 +21,33 @@ Spend the run on one polished section, including its responsive layout, artwork,
 
 Start with this file, `AGENTS.md`, the current Git state and only the references needed for this section. Check the remote points to `SimonNewman/scoundrel-v2`. Use the [product proposal](Scoundrel-product-proposal-and-roadmap.md) for vision and the current game for claims about what is playable.
 
-## 03 · The first room
+## 04 · The forge
 
-**First step** — Run `npm run dev` and follow **Discover the Dungeon** to `#deck`. Inspect where the three cards land on desktop and phone. In `src/game/rules.js`, verify `start('ACES')` and try both combat orders below before designing the interaction.
+**First step** — Run `npm run dev` and open `/#first-room` on desktop and phone. Look at the dragon before playing, after defeating it and after carrying it. Compare `src/landing/cards/red-dragon.webp` with tile 12 (bottom left of the four-by-four sheet) in `src/assets/images/bosses.webp` using the game's crop in `src/artwork.js`. Inspect both `room-4.webp` and `room-4-portrait.webp` in that images folder.
 
-**Goal** — Let a visitor discover how the order of two fights changes the outcome. Lead with **Four cards. Three choices. One follows you.** Suggested prompt — “Equip Frostfang. Which monster will you fight first?”
+**Goal** — Make the scale of a single monster feel startling. Suggested headline — **One wrong move. Fourteen damage.** Supporting copy — “Face the Red Dragon bare-handed and it takes 14 of your 20 health.” Keep this a showcase of the real strength-14 Classic monster. Avoid promising a separate boss fight or a scripted next room.
 
-- Continue from the completed deal. Carry the three familiar faces into the temple and reveal the fourth card, Red Dragon 14, in the actual Classic order. Use `src/assets/images/room-2.webp` and `room-2-portrait.webp` with the game's temple ambience. For the fourth face, extend `scripts/export-cards.js` with Red Dragon and use its existing card frame. Reserve the expanded dragon illustration and forge for Section 04.
-- Give the visitor a small, replayable first room with 20 health. Use the pure rules functions for a local demo. Show equipped weapon, legal actions, damage and the remaining target limit in plain language. Resolve three choices and show which card follows the player. Allow a reset to try the other order. Keep the demo separate from real runs, saves, stats, audio and the Daily Dungeon.
-- Equip Frostfang first. Fighting Elder Root with it leaves 20 health but prevents using it against the dragon. Fighting the dragon with it first leaves 15 health. The visitor can then defeat Elder Root for free and carry Remedy, or drink Remedy to reach 19 health and carry Elder Root. Both paths were checked with the current rules. Use the actual carried card when the rules refill the room.
-- Point **Enter the Dungeon** at the interactive room when it exists. Offer **Try This Dungeon** at the end. To promise the same deal, implement and test a site-relative launch that prefills `ACES` in the existing game setup and respects Continue and replacement confirmation. Until then, use **Play for Free** and the existing `./play/` route.
-- Preserve natural scroll in both directions. Scrolling should reveal the encounter without making gameplay choices. Keep decisions playable by touch, keyboard and mouse, provide reduced motion, and leave the temple ready for the forge. Stop before Section 04.
-- Test both combat orders, potion healing, carry-over, reset, device rotation, browser back, existing saves and the Pages prefix. Run the rules and landing checks. Add focused demo tests. Review desktop and mobile stills and a motion preview, then update this file for Section 04.
+- Start with the game's own artwork as the visual reference. Extend the existing snout, horns, eye, teeth, flame, scales and palette into a full silhouette with wings, claws and a curling tail. Keep the chunky card pixels and crisp warm highlights. Prepare transparent, optimised landing assets. Keep the game sheets unchanged. Check the head against the actual card at the transition size.
+- Use scroll to bring the fourth card forward, let the frame separate and reveal the dragon against the forge. Make space for the face, wings, copy and CTA on wide screens. Compose a separate portrait view with the face and fire visible. Look at `drawRoom(ctx, 3, t)` in `src/effects/roomAmbience.js` for matching forge embers. Keep any extra motion restrained.
+- Treat this as a visual transition that works at every encounter state. Leave the demo playable and preserve its outcome when scrolling back. Use a separate visual copy if needed. Once the forge is visible, keep covered controls out of keyboard focus. Extend the scroll and rotation calculations beyond position 3 without changing previous distances. Provide a composed still for reduced motion.
+- Offer **Face the Dungeon** via `./play/`. Keep **Try This Dungeon** in the temple. End with the dragon framed against the forge and space for the next transition. Stop before Section 05.
+- Check the untouched, partially played, dragon defeated and dragon carried states, reverse scroll, deep links, touch, keyboard, device rotation and reduced motion. Run `npm test`, `npm run build` and `CHROME=/usr/bin/chromium node tests/landing.js`. Review desktop and phone stills and a motion preview. Update this handoff.
+
+## 03 · Temple handoff
+
+**Completed** — `8638f47` on `codex/landing-03-first-room`. The three cards move into their actual Classic slots as Red Dragon turns over. Equip Frostfang, choose a fight and resolve one more card. The remaining card follows you. Health, damage, weapon limit, legal choices, carry-over and Reset all work locally. No demo saves, stats, Daily progress or audio. Await user review.
+
+**Reuse** — `src/landing/encounter.js` uses the pure game rules. `src/landing/room.js` drives the controls and reversible card movement. See `room.css` and the last `.choices button .draw` in `index.html` for the dragon. All four faces in `src/landing/cards/` come from the shipped renderer. Regenerate after a build with `CHROME=/usr/bin/chromium node scripts/export-cards.js`. Keep game sheets out of the site bundle.
+
+**Scroll boundary** — `src/landing/entrance.js` drives 105svh to the hall, 125svh for the deal and 100svh for the temple. The end of `#first-room` travel is position 3. The ruins are at scale 1 under a four-card row or portrait grid. Red Dragon sits on the right or bottom right and can be untouched, actionable, defeated or held. Scrolling never makes a move. Without JavaScript the hall links straight to the game.
+
+**Launch** — **Try This Dungeon** opens `./play/?seed=ACES`. Setup accepts a seed up to 32 characters and still asks before replacing an active save with moves. Choose Classic to replay the same deal from the start. The hero still opens the normal game at `./play/`.
+
+**Verified** — Production build, 39 tests, landing checks under the Pages prefix, both fight orders, healing, reset, keyboard, touch, reverse scroll, rotation, browser back, reduced motion, no-script fallback, seeded setup and Continue passed. Chromium blocked direct `file://` access. The game, menu, Daily, Adventure and motion suites passed with the built HTML served through an offline Playwright route. Safari and physical devices remain untested. Previews live outside Git in `/workspace/scratch/room/` as `Desktop.png`, `Phone-choice.png` and `Scoundrel-Room.mp4`. The preview scripts are in the same folder.
 
 ## 02 · Castle hall handoff
 
-**Completed** — `172e2ba` on `codex/landing-02-deck`. The deck rises from the carpet. Three cards turn over in sequence with a flash of light. Desktop shows a fan with captions below. Portrait alternates the faces and explanations down the screen. Reduced motion and the no-script version show a static deal. Await user feedback on this section.
-
-**Reuse** — The two sections share `.journey` in `index.html`. `src/landing/entrance.js` drives the approach and calls `measureDeck` and `deal` in `src/landing/deck.js`. See `deck.css`, `card-back.svg` and the three full faces in `src/landing/cards/`. Regenerate after a build with `CHROME=/usr/bin/chromium node scripts/export-cards.js`. The script captures the real ACES cards. Keep the game artwork module out of the site bundle.
-
-**Scroll boundary** — After 105svh of travel, the torchlit hall is centred at scale 1.075 and opacity 0.88. The deal runs for a further 125svh. The `#deck` anchor lands on the completed hand with **Enter the Dungeon** at the bottom, currently opening `./play/`. Keep both distances stable when adding the temple. Scope the sticky entrance and rotation handling to the first two scenes so later scrolling cannot drag the reader back into the hall.
-
-**Verified** — Production build, 34 rules tests and `CHROME=/usr/bin/chromium node tests/landing.js` passed. Checked the Pages prefix, both Play links, Continue, keyboard, touch swipes, reverse scroll, rotation, reduced motion and no-script layout. No game, original card sheets or audio requests on the landing page. The standalone game stayed byte-identical. Tests used Chromium emulation. Safari and physical devices remain untested. Desktop, phone and video previews are outside Git in `/workspace/scratch/deck/` as `Desktop.png`, `Phone.png` and `Scoundrel-Deck.mp4`.
+**Live** — Approved `ce1b9f6` was pushed to `main`. GitHub Pages deployed successfully. `#deck` lands on a fan of three Classic faces with captions, stacked vertically in portrait. See `src/landing/deck.js`, `deck.css` and `card-back.svg`. **Enter the Dungeon** now leads to `#first-room` with JavaScript.
 
 ## 01 · Entrance handoff
 
@@ -64,7 +69,7 @@ Each numbered row is a separate run. Keep the primary Play action accessible as 
 | 08 | Sunrise · Reveal the victory landscape and ask “Will you make it out alive?” | Play Scoundrel for Free |
 | 09 | Stone footer · Credits, useful links and final navigation checks. | Play Game and back to top |
 
-**Gameplay continuity** — The verified Classic seed `ACES` deals Frostfang 9, Remedy 4, Elder Root 8 and Red Dragon 14. Equip Frostfang. Striking Elder Root costs 0 HP but limits that weapon to monsters of 8 or less. Striking the dragon first costs 5 HP and leaves Elder Root within reach. Verify against the current rules before building the demo. Seed and Daily deep links are proposed features. Wire and test them before promising a specific launch.
+**Gameplay continuity** — The verified Classic seed `ACES` deals Frostfang 9, Remedy 4, Elder Root 8 and Red Dragon 14. Equip Frostfang. Striking Elder Root costs 0 HP but limits that weapon to monsters of 8 or less. Striking the dragon first costs 5 HP and leaves Elder Root within reach. The seeded link is implemented. Add and test a Daily link before promising that launch.
 
 **Product boundary** — Lead with free Classic. Adventure is a prototype. At planning, the Knight was unavailable and Endless, purchases and legendary encounters were roadmap items. Check `src/game/heroes.js` before promoting classes. Credit original designers Zach Gage and Kurt Bieg.
 
