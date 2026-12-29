@@ -3,9 +3,11 @@
 #crypt { position: absolute; bottom: 0; height: var(--screen); }
 .travel .catacombs {
   margin-top: calc(-1 * (var(--screen) + var(--tunnel)));
-  height: calc(var(--screen) + var(--tunnel));
+  height: calc(var(--screen) + var(--tunnel) + var(--ascent));
   pointer-events: none;
 }
+.travel #crypt { bottom: var(--ascent); }
+.travel .crypt:not(.arrived) .descend { visibility: hidden; }
 .travel .crypt { position: sticky; top: 0; }
 
 .crypt {

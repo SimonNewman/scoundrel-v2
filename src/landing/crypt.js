@@ -85,8 +85,10 @@ function flyThrough(progress) {
   }
 }
 
-export function enterCrypt(scene, progress, travel) {
-  if (scene.previous === progress) return;
+export function enterCrypt(scene, progress, travel, leaving) {
+  if (scene.previous === progress && scene.leaving === leaving) return;
+  scene.leaving = leaving;
+  stage.classList.toggle('arrived', progress > .97 && !leaving);
   scene.previous = progress;
   const leave = travel ? ease(progress, 0, .32) : 0;
   stacks.style.scale = leave ? 1 + leave * .85 : '';
@@ -96,7 +98,7 @@ export function enterCrypt(scene, progress, travel) {
     part.style.scale = leave ? 1 + leave * .32 : '';
   }
   stage.style.visibility = progress ? '' : 'hidden';
-  stage.inert = progress <= .22;
+  stage.inert = progress <= .22 || leaving;
   if (!progress) return;
   const arrival = ease(progress, .13, .41);
   passage.style.opacity = arrival;

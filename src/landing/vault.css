@@ -1,0 +1,247 @@
+.journey { --ascent: 125svh; }
+.treasury { position: relative; }
+#vault { position: absolute; bottom: 0; height: var(--screen); }
+.travel .treasury {
+  margin-top: calc(-1 * (var(--screen) + var(--ascent)));
+  height: calc(var(--screen) + var(--ascent));
+  pointer-events: none;
+}
+.travel .vault { position: sticky; top: 0; }
+.vault {
+  --centre: 50%;
+  --copy: 50%;
+  position: relative;
+  height: var(--screen);
+  overflow: hidden;
+  isolation: isolate;
+  container-type: size;
+  text-align: center;
+  text-shadow: 0 .08em #09061d, 0 0 .18em #050716, 0 0 .42em #050716;
+}
+
+.strongroom {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  width: max(100%, 136cqh);
+  height: max(100%, 48cqw);
+  background: #09061c url(./vault.webp) center / 100% 100%;
+  image-rendering: pixelated;
+}
+.strongroom canvas, .strongroom::after {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  width: 100%;
+  image-rendering: pixelated;
+}
+.strongroom::after {
+  content: '';
+  box-shadow: inset 0 0 14cqh 3cqh #05051b99;
+  background:
+    radial-gradient(ellipse 33% 41% at 50% 66%, #05061cf5, #07051c99 58%, transparent),
+    linear-gradient(#0d041ae8, #0d051955 22%, transparent 36% 45%, #10061c44 58% 79%, #09061c99);
+}
+
+.vault header, .exhibit, .inscription, .relics, .vault .begin {
+  position: absolute;
+  left: var(--copy);
+  translate: -50% 0;
+}
+.vault header { z-index: 1; width: 100%; top: max(3.3cqh, env(safe-area-inset-top)); }
+.vault .crest {
+  display: flex;
+  color: #ffdb81;
+  letter-spacing: .12em;
+  font-size: min(2.65cqw, 3.4cqh);
+  text-transform: uppercase;
+}
+.vault h2 {
+  margin: .9cqh 0 0;
+  font-weight: normal;
+  font-size: min(9.6cqw, 10cqh);
+  line-height: .94;
+}
+.vault h2 span { color: #ffcc61; }
+
+/* Each icon uses the same 600px window over the transparent 2172 × 724 sheet.
+   The contours keep the edges of neighbouring sprites outside the window. */
+.vault, .relics .medal {
+  --sprite: -2.86%;
+  --outline: polygon(0 0, 89% 0, 89% 32%, 94% 34%, 94% 66%, 89% 75%, 89% 100%, 0 100%);
+  --aura: #ff9b23;
+}
+.vault:has(.glass input:checked), .relics .glass {
+  --sprite: 24.11%;
+  --outline: polygon(20% 0, 80% 0, 80% 100%, 20% 100%, 20% 75%, 24% 60%, 24% 32%, 20% 23%);
+  --aura: #51e6ff;
+}
+.vault:has(.die input:checked), .relics .die {
+  --sprite: 49.81%;
+  --outline: inset(0 17% 0 14%);
+  --aura: #c582ff;
+}
+.vault:has(.cup input:checked), .relics .cup {
+  --sprite: 77.48%;
+  --outline: polygon(11% 0, 90% 0, 90% 55%, 80% 68%, 80% 100%, 11% 100%);
+  --aura: #ffdc56;
+}
+.vault:has(.journal input:checked), .relics .journal {
+  --sprite: 104.33%;
+  --outline: polygon(22% 0, 100% 0, 100% 100%, 10% 100%, 10% 63%, 19% 52%, 22% 44%);
+  --aura: #52eac8;
+}
+.prize i, .relics i {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: url(./treasures.webp) var(--sprite) 40.32% / 362% auto no-repeat;
+  clip-path: var(--outline);
+  image-rendering: pixelated;
+}
+.exhibit {
+  top: 32%;
+  left: var(--centre);
+  translate: -50% -50%;
+  width: min(32cqw, 29cqh);
+  aspect-ratio: 1;
+  pointer-events: none;
+}
+.prize, .rays, .last-heart { position: absolute; inset: 0; }
+.prize {
+  filter: drop-shadow(0 .7cqh .15cqh #16051ddd) drop-shadow(0 0 1.6cqh var(--aura));
+}
+.rays {
+  inset: -56%;
+  color: var(--aura);
+  background: repeating-conic-gradient(currentColor 0deg, transparent 7deg 16deg);
+  mask-image: radial-gradient(closest-side, black 24%, transparent);
+  opacity: .68;
+}
+.last-heart { color: #ff4255; filter: drop-shadow(0 0 .75cqh #ff531f); }
+.last-heart svg { width: 100%; }
+.inscription { top: 47%; width: min(74cqw, 88cqh); }
+.inscription > div { display: none; }
+.vault:has(.medal input:checked) .inscription .medal,
+.vault:has(.glass input:checked) .inscription .glass,
+.vault:has(.die input:checked) .inscription .die,
+.vault:has(.cup input:checked) .inscription .cup,
+.vault:has(.journal input:checked) .inscription .journal { display: block; }
+.inscription h3 {
+  margin: 0;
+  font-weight: normal;
+  font-size: min(6.2cqw, 5.8cqh);
+  color: #ffdd78;
+}
+.inscription p {
+  margin: .6cqh auto 0;
+  max-width: 22em;
+  font-size: min(3.3cqw, 3.35cqh);
+  line-height: 1.06;
+  text-wrap: balance;
+  color: #fff7e5;
+}
+
+.relics {
+  display: flex;
+  align-items: start;
+  width: min(63cqw, 73cqh);
+  top: 64%;
+}
+.relics label {
+  flex: 1;
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 1cqh;
+  color: #e5daea;
+  font-size: min(2.6cqw, 3.16cqh);
+}
+.relics input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+  pointer-events: auto;
+  z-index: 1;
+}
+.relics span {
+  width: 74%;
+  aspect-ratio: 1;
+  padding: 5%;
+  box-sizing: border-box;
+  background: radial-gradient(#423054, #100e21 75%);
+  border: .1em solid #947054;
+  box-shadow: 0 0 0 .11em #15091c, 0 .19em 0 .11em #05051b, inset 0 0 0 .13em #08051c;
+  clip-path: polygon(0 9%, 9% 9%, 9% 0, 91% 0, 91% 9%, 100% 9%, 100% 91%, 91% 91%, 91% 100%, 9% 100%, 9% 91%, 0 91%);
+}
+.relics label:has(:checked) { color: #ffda62; }
+.relics input:checked + span {
+  border-color: #ffdf7c;
+  background: radial-gradient(#a2542e, #390d20);
+  box-shadow: inset 0 0 0 .1em #a85e24, inset 0 0 .5em #ffb02c;
+  translate: 0 -.4cqh;
+}
+.relics label:has(:focus-visible) { outline: 2px solid #fff4c6; outline-offset: .18em; }
+.vault .begin {
+  margin: 0;
+  bottom: max(3.7cqh, env(safe-area-inset-bottom));
+  pointer-events: auto;
+}
+.begin span { font-size: .77em; }
+
+@media (hover: hover) {
+  .relics input:hover + span { filter: brightness(1.3); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .relics span { transition: translate .17s, filter .17s; }
+  .vault.resting .rays { animation: glimmer 20s steps(120) infinite; }
+  .vault.resting .prize { animation: hover-prize 3s steps(15) infinite alternate; }
+}
+@keyframes glimmer { to { rotate: 1turn; } }
+@keyframes hover-prize { to { translate: 0 -4%; } }
+
+@media (max-aspect-ratio: 9/10) {
+  .strongroom {
+    width: max(100%, 45cqh);
+    top: 46%;
+    height: max(108%, 146cqw);
+    background-image: url(./vault-portrait.webp);
+  }
+  .strongroom::after {
+    box-shadow: inset 0 0 7cqh 1cqh #05051b72;
+    background:
+      radial-gradient(ellipse 49% 13% at 50% 56%, #08031df5, #09051b94 72%, transparent),
+      linear-gradient(#09051a88, transparent 36%, #09041b29 58%, #09051b88 74%, #09051ab0);
+  }
+  .vault header { top: max(4cqh, env(safe-area-inset-top)); }
+  .vault .crest { font-size: min(5.25cqw, 3cqh); }
+  .vault h2 { font-size: min(10.5cqw, 6.8cqh); margin-top: 1.75cqh; }
+  .exhibit { width: min(56cqw, 27cqh); top: 30%; }
+  .inscription { width: 90%; top: 45%; }
+  .inscription h3 { font-size: min(9cqw, 5.2cqh); }
+  .inscription p { font-size: min(5.65cqw, 3.05cqh); }
+  .relics { width: min(96cqw, 72cqh); top: 65%; }
+  .relics label { font-size: min(5.2cqw, 3.1cqh); }
+  .relics span { width: 81%; }
+  .vault .begin { bottom: max(5cqh, env(safe-area-inset-bottom)); }
+}
+
+@media (min-aspect-ratio: 3/2) and (max-height: 540px) {
+  .vault { --centre: 23%; --copy: 64%; }
+  .strongroom::after { background: linear-gradient(90deg, #06071b44, #0e051ce6 62%, #07091d88); }
+  .vault header { top: 5%; width: 64%; }
+  .vault .crest { font-size: 4.1cqh; }
+  .vault h2 { font-size: min(6.6cqw, 11cqh); }
+  .exhibit { top: 47%; width: 30cqw; }
+  .inscription { top: 26%; width: 55%; }
+  .inscription h3 { font-size: 7cqh; }
+  .inscription p { font-size: min(2.8cqw, 4.7cqh); }
+  .relics { width: min(50cqw, 94cqh); top: 52%; }
+  .relics label { font-size: min(4cqh, 2.6cqw); }
+  .vault .begin { bottom: max(4cqh, env(safe-area-inset-bottom)); font-size: 7cqh; }
+}

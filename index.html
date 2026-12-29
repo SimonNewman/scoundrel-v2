@@ -13,6 +13,7 @@
     <link rel="stylesheet" href="/src/landing/forge.css" />
     <link rel="stylesheet" href="/src/landing/library.css" />
     <link rel="stylesheet" href="/src/landing/crypt.css" />
+    <link rel="stylesheet" href="/src/landing/vault.css" />
     <script type="module" src="/src/landing/entrance.js"></script>
   </head>
   <body>
@@ -283,6 +284,75 @@
             <p>Share your run with friends without spoiling the deal.</p>
           </div>
           <a class="play today" href="./play/?daily=1"><span>Play Today’s Dungeon</span></a>
+          <a class="descend" href="#vault" aria-label="Enter the treasure vault">
+            <svg viewBox="0 0 16 10" shape-rendering="crispEdges" aria-hidden="true">
+              <path fill="currentColor" d="M0 0h3v1h2v1h2v1h2V2h2V1h2V0h3v2h-2v1h-2v1h-2v1H6V4H4V3H2V2H0zM3 5h2v1h2v1h2V7h2V6h2v2h-2v1H9v1H7V8H5V7H3z"/>
+            </svg>
+          </a>
+        </div>
+      </section>
+      <section class="treasury" aria-labelledby="vault-title">
+        <div id="vault" aria-hidden="true"></div>
+        <div class="vault">
+          <div class="strongroom" aria-hidden="true"><canvas width="480" height="270"></canvas></div>
+          <header>
+            <div class="crest">Treasure vault</div>
+            <h2 id="vault-title">What will you <span>take home?</span></h2>
+          </header>
+          <div class="relics" role="radiogroup" aria-label="Explore the treasures">
+            <label class="medal">
+              <input type="radio" name="treasure" value="medal" checked />
+              <span aria-hidden="true"><i></i></span>
+              Awards
+            </label>
+            <label class="glass">
+              <input type="radio" name="treasure" value="glass" />
+              <span aria-hidden="true"><i></i></span>
+              Practice
+            </label>
+            <label class="die">
+              <input type="radio" name="treasure" value="die" />
+              <span aria-hidden="true"><i></i></span>
+              Seeds
+            </label>
+            <label class="cup">
+              <input type="radio" name="treasure" value="cup" />
+              <span aria-hidden="true"><i></i></span>
+              Records
+            </label>
+            <label class="journal">
+              <input type="radio" name="treasure" value="journal" />
+              <span aria-hidden="true"><i></i></span>
+              Continue
+            </label>
+          </div>
+          <div class="exhibit" aria-hidden="true">
+            <div class="rays"></div>
+            <div class="prize"><i></i></div>
+          </div>
+          <div class="inscription" aria-live="polite" aria-atomic="true">
+            <div class="medal">
+              <h3>Against All Odds</h3>
+              <p>Win a Classic run with just 1 HP left to earn this achievement.</p>
+            </div>
+            <div class="glass">
+              <h3>Take back a move</h3>
+              <p>Try a different fight in Practice. Undo as often as you like, with no score at stake.</p>
+            </div>
+            <div class="die">
+              <h3>Same cards, new plan</h3>
+              <p>Enter ACES as your seed in Classic to replay the deal from the temple.</p>
+            </div>
+            <div class="cup">
+              <h3>Beat your best</h3>
+              <p>Check Statistics for your best score, wins and monsters slain across Classic and Daily runs.</p>
+            </div>
+            <div class="journal">
+              <h3>Return to your run</h3>
+              <p>Choose Continue in this browser to pick up where you left off. Daily runs save separately.</p>
+            </div>
+          </div>
+          <a class="play begin" href="./play/"><span>Start Your First Run</span></a>
         </div>
       </section>
     </main>
