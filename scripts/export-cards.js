@@ -1,4 +1,4 @@
-// Run after npm run build. Capture just the three ACES faces using the
+// Run after npm run build. Capture just the four ACES faces using the
 // shipped renderer, so the site doesn't need the game or its sprite sheets.
 import { writeFile } from 'node:fs/promises';
 import { chromium } from 'playwright-core';
@@ -29,7 +29,7 @@ try {
   ` });
   const session = await page.context().newCDPSession(page);
   await session.send('Emulation.setDefaultBackgroundColorOverride', { color: { r: 0, g: 0, b: 0, a: 0 } });
-  for (const name of ['Elder Root', 'Frostfang', 'Remedy']) {
+  for (const name of ['Frostfang', 'Remedy', 'Elder Root', 'Red Dragon']) {
     const card = page.locator('#hand .card').filter({ hasText: name });
     await card.evaluate((el) => document.body.append(el));
     const { data } = await session.send('Page.captureScreenshot', {

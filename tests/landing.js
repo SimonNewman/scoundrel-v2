@@ -19,6 +19,12 @@ try {
   });
   const play = page.getByRole('link', { name: 'Play for Free' });
   const enter = page.getByRole('link', { name: 'Enter the Dungeon' });
+  const launch = page.getByRole('link', { name: 'Try This Dungeon' });
+  const cards = page.locator('.choices button');
+  const reset = page.locator('.reset');
+  const roomVisible = () => page.waitForFunction(() =>
+    Math.abs(document.querySelector('#first-room').getBoundingClientRect().top) <= 1 &&
+    document.querySelector('.temple.ready'));
   const discover = page.getByRole('link', { name: 'Discover the Dungeon' });
   const deckVisible = () => page.waitForFunction(() =>
     Math.abs(document.querySelector('#deck').getBoundingClientRect().top) <= 1 &&
@@ -36,6 +42,22 @@ try {
   await deckVisible();
   await page.setViewportSize({ width: 844, height: 390 });
   await deckVisible();
+  await page.keyboard.press('Enter');
+  await roomVisible();
+  await page.keyboard.press('Tab');
+  assert(await cards.first().evaluate((el) => el === document.activeElement));
+  await page.keyboard.press('Space');
+  assert(await cards.nth(2).evaluate((el) => el === document.activeElement));
+  await page.keyboard.press('Enter');
+  assert.match(await cards.last().textContent(), /Fists · −14 HP/);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await roomVisible();
+  await cards.last().click();
+  assert.equal(await page.textContent('.health span'), '6 / 20');
+  assert.match(await page.textContent('#prompt'), /Remedy follows/);
+  await reset.click();
+  await page.goBack();
+  await deckVisible();
   await page.keyboard.press('Home');
   await page.waitForFunction(() => scrollY === 0);
   assert.equal(await page.locator('h1').evaluate((el) => getComputedStyle(el).opacity), '1');
@@ -44,22 +66,33 @@ try {
     await page.setViewportSize({ width, height });
     await page.waitForFunction(() => document.querySelector('.valley img').naturalWidth);
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-    // Progress 1 is arrival in the hall. Progress 2 is the completed deal.
-    for (const progress of [0, .5, 1, 1.5, 2, 1.5, 0]) {
+    // Arrive at the hall, finish the deal, then carry the cards into the temple.
+    for (const progress of [0, .5, 1, 1.5, 2, 2.3, 2.7, 3, 2, 1.5, 0]) {
       await page.evaluate((progress) => {
         const gallery = document.querySelector('.gallery');
         const top = Math.min(progress, 1) * gallery.offsetTop
-          + Math.max(0, progress - 1) * (gallery.offsetHeight - innerHeight);
+          + Math.min(1, Math.max(0, progress - 1)) * document.querySelector('#deck').offsetTop
+          + Math.max(0, progress - 2) * document.querySelector('#first-room').offsetTop;
         scrollTo({ top, behavior: 'instant' });
       }, progress);
       await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
-      const action = progress > 1 ? enter : play;
+      const action = progress > 2.48 ? launch : progress > 1 ? enter : play;
       const box = await action.boundingBox();
       assert(box.y >= 0 && box.y + box.height <= height, 'Play stays on screen during travel');
       await action.click({ trial: true });
       if (progress === 1.5) {
         const captions = await page.locator('figcaption').evaluateAll((items) => items.map((el) => +getComputedStyle(el).opacity));
         assert(captions[0] > 0 && captions[2] === 0, 'the monster appears before the potion');
+      }
+      if (progress === 3) {
+        await roomVisible();
+        assert.equal(await page.textContent('.blade span'), 'Unarmed');
+        assert.equal(await page.locator('.choices button:enabled').count(), 1);
+        for (const item of await page.locator('.choices button, .readout, .prompt, .temple h2').all()) {
+          const rect = await item.boundingBox();
+          assert(rect.x >= 0 && rect.x + rect.width <= width && rect.y >= 0 && rect.y + rect.height < box.y,
+            `temple clipped at ${width} × ${height}`);
+        }
       }
       if (progress === 2) {
         await deckVisible();
@@ -79,19 +112,64 @@ try {
   await discover.click();
   await deckVisible();
   assert(await page.evaluate(() => scrollY === innerHeight), 'reduced motion skips the pinned scenes');
+  await enter.click();
+  await roomVisible();
+  assert(await page.evaluate(() => scrollY === 2 * innerHeight));
+  await cards.first().click();
+  await cards.last().click();
+  assert.equal(await page.textContent('.health span'), '15 / 20');
+  assert.match(await page.textContent('.blade span'), /14 or less/);
+  await cards.nth(1).click();
+  assert.equal(await page.textContent('.health span'), '19 / 20');
+  assert.match(await page.textContent('#prompt'), /Elder Root follows/);
+  assert.equal(await page.locator('.choices button:enabled').count(), 0);
+  assert.equal(await page.evaluate(() => localStorage.length), 0);
   assert(!requests.some((url) => /\/play\/|\.mp3|\/(bosses|weapons|potions)-/.test(url)), 'game media loaded early');
 
-  await enter.click();
-  await page.waitForSelector('main:not([inert]) #playGame');
-  assert.equal(page.url(), home + 'play/');
-  await page.click('#playGame');
-  await page.fill('#seed', 'ACES');
+  await launch.click();
+  await page.waitForSelector('#newRun');
+  assert.equal(page.url(), home + 'play/?seed=ACES');
+  assert.equal(await page.inputValue('#seed'), 'ACES');
   await page.click('#start');
   await page.waitForSelector('#pause:enabled');
+  assert.deepEqual(await page.locator('#hand .cardname').allTextContents(),
+    ['Frostfang', 'Remedy', 'Elder Root', 'Red Dragon']);
+  await page.click('#hand .card[data-index="0"]');
+  await page.waitForFunction(() => JSON.parse(localStorage['scoundrel.run']).moves.length === 1);
+  const save = () => page.evaluate(() => localStorage['scoundrel.run']);
+  const saved = await save();
+  await page.goBack();
+  await roomVisible();
+  await launch.click();
+  await page.waitForSelector('#newRun');
+  assert.equal(await save(), saved);
+  await page.click('#start');
+  assert.equal(await page.textContent('#back'), 'Keep Saved Run');
+  await page.click('#back');
+  assert.equal(await save(), saved);
+  await page.click('#continue');
+  await page.waitForSelector('#pause:enabled');
+  assert.equal(await page.locator('#hand .card').count(), 3);
   await page.goto(home);
   await play.click();
+  assert.equal(page.url(), home + 'play/');
   await page.waitForSelector('main:not([inert]) #continue');
   assert.match(await page.textContent('#continue'), /Classic · Room 1 · 20 HP/);
+  await page.click('#playGame');
+  assert.equal(await page.inputValue('#seed'), '');
+  const phone = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  await phone.goto(home + '#first-room');
+  await phone.waitForSelector('.temple.ready');
+  for (const index of [0, 3, 2]) await phone.locator('.choices button').nth(index).tap();
+  assert.match(await phone.textContent('#prompt'), /Remedy follows/);
+  await phone.locator('.reset').tap();
+  assert.equal(await phone.textContent('.health span'), '20 / 20');
+  await phone.close();
+  const staticPage = await browser.newPage({ javaScriptEnabled: false });
+  await staticPage.goto(home);
+  assert.equal(await staticPage.locator('.deal .play').getAttribute('href'), './play/');
+  assert(await staticPage.locator('.encounter').isHidden());
+  await staticPage.close();
   assert.deepEqual(errors, []);
   console.log('Landing, scroll, Play and saved game checks passed');
 } finally {

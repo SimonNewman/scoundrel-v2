@@ -5,7 +5,7 @@ import { icon } from '../components/Icon.js';
 import { sound } from '../effects/audio.js';
 import { randomSeed } from '../game/deck.js';
 
-export function showPlay(start) {
+export function showPlay(start, seed = '') {
   openPanel(
     'Choose Your Adventure',
     `<form class="choices" id="newRun" autocomplete="off">
@@ -21,6 +21,7 @@ export function showPlay(start) {
     </form>`,
     'modes',
   );
+  $('seed').value = seed;
   $('newRun').onsubmit = (e) => {
     e.preventDefault();
     start($('seed').value, e.submitter === $('practice'));

@@ -1,6 +1,7 @@
 /* Keep the entrance pinned behind the deal. The two distances stay independent
    so extending the hall never slows down the approach to the castle. */
 .journey {
+  --crossing: 100svh;
   --hall: url(../assets/images/room-1.webp);
 }
 
@@ -19,9 +20,11 @@
 
 .travel .gallery {
   margin-top: calc(105svh - var(--screen));
-  height: calc(var(--screen) + 125svh);
+  height: calc(var(--screen) + 125svh + var(--crossing));
   pointer-events: none;
 }
+
+.travel #deck { bottom: var(--crossing); }
 
 .travel .hall { background-image: var(--hall); }
 

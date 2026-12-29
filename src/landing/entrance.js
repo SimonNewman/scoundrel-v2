@@ -1,5 +1,6 @@
 import { drawRoom } from '../effects/roomAmbience.js';
 import { deal, ease, measureDeck } from './deck.js';
+import { enterRoom, measureRoom, mountRoom } from './room.js';
 
 const journey = document.querySelector('.journey');
 const entrance = document.querySelector('.entrance');
@@ -20,6 +21,7 @@ const tallHall = matchMedia('(max-aspect-ratio: 9/10)');
 // Keep the game's clouds, bats and cloak on the artwork's own pixel grid.
 const outside = valley.querySelector('canvas').getContext('2d');
 const inside = hall.querySelector('canvas').getContext('2d');
+const temple = document.querySelector('.temple canvas').getContext('2d');
 let active, timer;
 function atmosphere() {
   const t = performance.now() / 1000;
@@ -27,7 +29,7 @@ function atmosphere() {
   const torches = active === outside
     ? (tall ? [[16, 117], [202, 117]] : [[37, 101], [459, 103]])
     : (tall ? [[21, 160], [196, 160]] : [[45, 96], [435, 96]]);
-  drawRoom(active, active === outside ? 7 : 0, t);
+  drawRoom(active, active === outside ? 7 : active === inside ? 0 : 1, t);
   for (const [x, y] of torches) {
     const glow = active.createRadialGradient(x, y, 1, x, y, 33);
     glow.addColorStop(0, '#ffca5a');
@@ -75,15 +77,24 @@ function createArch(left, top, right, bottom) {
   ];
 }
 
-let distance, width, height, drop, frame, arch, deck, end;
+let distance, width, height, drop, frame, arch, deck, crossing, end;
 let vertical = upright.matches;
 let position = 0;
 
+// CSS viewport units can leave anchors between whole scroll pixels. Snap
+// both ends before carrying the scene position over to another orientation.
+function phase(offset, length) {
+  if (offset <= 1) return 0;
+  if (offset >= length - 1) return 1;
+  return offset / length;
+}
+
 function update() {
   frame = null;
-  const progress = distance ? Math.min(1, Math.max(0, scrollY / distance)) : 0;
-  const dealt = distance ? Math.min(1, Math.max(0, (scrollY - distance) / deck.length)) : 1;
-  if (distance && vertical === upright.matches) position = dealt > .995 ? 2 : progress + dealt;
+  const progress = distance ? phase(scrollY, distance) : 0;
+  const dealt = distance ? phase(scrollY - distance, deck.length) : 1;
+  const through = distance ? phase(scrollY - crossing.threshold, crossing.length) : 1;
+  if (distance && vertical === upright.matches) position = progress + dealt + through;
   const step = ease(progress, 0, .52);
   const approach = ease(progress, .12, .87);
   const arrival = ease(progress, .69, 1);
@@ -105,7 +116,7 @@ function update() {
   valley.style.transform = `translate(${pan * 100}%, ${lift * 100}%) scale(${1 + zoom})`;
   valley.style.opacity = 1 - ease(progress, .62, .86);
   hall.style.opacity = arrival * .88;
-  hall.style.transform = `scale(${1 + arrival * .075})`;
+  hall.style.transform = `scale(${1 + arrival * .075 + .65 * ease(through, 0, .52)})`;
   outside.canvas.style.opacity = 1 - ease(progress, .015, .12);
 
   const leave = ease(progress, .015, .26);
@@ -121,9 +132,11 @@ function update() {
   const hint = 1 - ease(progress, .03, .22) + ease(progress, .84, 1) * (1 - ease(dealt, 0, .06));
   discover.style.setProperty('--hint', hint);
   discover.style.pointerEvents = hint ? '' : 'none';
-  deal(deck, dealt, !distance || handover === 1);
+  deal(deck, dealt, !distance || (handover === 1 && through <= .48), distance ? through : 0);
+  enterRoom(crossing, through, !!distance);
 
   if (!distance || document.hidden || scrollY >= end) animate(null);
+  else if (through > .4) animate(temple);
   else if (progress < .12) animate(outside);
   else if (arrival > 0) animate(inside);
   else animate(null);
@@ -145,19 +158,23 @@ function layout() {
     discover.offsetTop - play.offsetHeight - 8);
   drop = target - play.offsetTop;
   deck = measureDeck(target);
+  crossing = measureRoom();
   distance = travel ? deck.threshold : 0;
   // A fixed pixel offset can take a reader back outside the castle on rotation.
   if (rotated && position > 0) {
-    const top = Math.min(1, position) * distance + Math.max(0, position - 1) * deck.length;
+    const top = position >= 2
+      ? crossing.threshold + (position - 2) * crossing.length
+      : Math.min(1, position) * distance + Math.max(0, position - 1) * deck.length;
     window.scrollTo({ top, behavior: 'instant' });
   }
-  for (const [ctx, tall] of [[outside, portrait.matches], [inside, tallHall.matches]]) {
+  for (const [ctx, tall] of [[outside, portrait.matches], [inside, tallHall.matches], [temple, tallHall.matches]]) {
     ctx.canvas.width = tall ? 216 : 480;
     ctx.canvas.height = tall ? 432 : 270;
   }
   requestUpdate();
 }
 
+mountRoom();
 layout();
 new ResizeObserver(layout).observe(scene);
 document.fonts.ready.then(layout);

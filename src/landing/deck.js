@@ -26,24 +26,28 @@ export function measureDeck(buttonTop) {
   });
   return {
     threshold: gallery.offsetTop,
-    length: gallery.offsetHeight - height,
+    length: gallery.querySelector('#deck').offsetTop,
     buttonShift: enter.offsetTop - buttonTop,
     height,
     previous: null,
   };
 }
 
-export function deal(deck, progress, active) {
-  if (progress === deck.previous) return;
+export function deal(deck, progress, active, crossing) {
+  if (progress === deck.previous && crossing === deck.crossing) return;
+  deck.crossing = crossing;
   deck.previous = progress;
   const raise = ease(progress, 0, .25);
-  const reveal = ease(progress, .04, .22);
+  const fade = 1 - ease(crossing, 0, .24);
+  const reveal = ease(progress, .04, .22) * fade;
   stage.style.setProperty('--light', reveal);
   enter.style.visibility = active ? '' : 'hidden';
   stage.inert = !active;
-  hand.style.opacity = ease(progress, .01, .12);
+  hand.style.opacity = ease(progress, .01, .12) * fade;
   heading.style.opacity = reveal;
   heading.style.transform = `translateY(${(1 - reveal) * 22}%)`;
+  if (crossing && deck.dealt) return;
+  deck.dealt = progress === 1;
   cards.forEach(({ flight, face, caption, x, y }, i) => {
     const start = .2 + i * .165;
     const move = ease(progress, start, start + .36);

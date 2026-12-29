@@ -60,12 +60,16 @@ async function boot(loading) {
   ]);
 
   const main = document.querySelector('main');
-  initGame(main);
+  const openSetup = initGame(main);
   await document.querySelector('#world img').decode();
   loading.setProgress(100);
   stage.textContent = 'Dungeon ready';
   await revealHome(loading);
   main.inert = false;
+  // A dungeon link only fills out the usual form. Starting or replacing a
+  // run is still a separate choice, including when a save already exists.
+  const seed = new URLSearchParams(location.search).get('seed')?.trim();
+  if (seed && seed.length <= 32) openSetup(seed);
 }
 
 boot(document.getElementById('loading')).catch((error) => {

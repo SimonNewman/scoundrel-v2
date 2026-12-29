@@ -14,6 +14,7 @@ import { clearHint } from '../components/Card.js';
 import { showAvoidHint } from '../components/HUD.js';
 import { renderResult } from '../components/Result.js';
 import { closePanel } from '../dialogs/Dialog.js';
+import { showPlay } from '../dialogs/Play.js';
 import { guide } from '../dialogs/Guide.js';
 import { showMenu, confirm } from '../dialogs/Menu.js';
 import { showDaily } from '../dialogs/Daily.js';
@@ -39,6 +40,7 @@ export function initGame(main) {
   main.insertAdjacentHTML('beforeend', '<section id="result" hidden></section>');
   document.addEventListener('keydown', handleKey);
   home();
+  return (seed) => showPlay(start, seed);
 }
 
 function show(page) {
