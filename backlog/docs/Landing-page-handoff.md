@@ -2,18 +2,18 @@
 id: doc-3
 title: Landing page handoff
 created_date: '2026-12-28T19:00:58Z'
-updated_date: '2026-12-29T08:17:14Z'
+updated_date: '2026-12-29T15:02:03Z'
 labels:
   - design
   - website
 ---
 # Scoundrel landing page handoff
 
-**Next run — 06 · The crypt.** Sections 01–04 are live on `main`. Section 05 is ready for review on `codex/landing-05-library`. Start from that branch if the library hasn't reached `main`. Handle requested revisions first.
+**Next run — 07 · The treasure vault.** Sections 01–06 are on `main`. Start from the latest `main`. Handle requested revisions first.
 
 **Start prompt**
 
-> Read `backlog/docs/Landing-page-handoff.md` in `SimonNewman/scoundrel-v2`. Build only Section 06. Carry the library's purple sparks into the crypt and introduce the Daily Dungeon. Show how players can compare results without spoiling the deal. Make Play Today's Dungeon open the existing Daily dialog safely. Verify scrolling, mobile, keyboard, reduced motion and saved games. Update this Markdown handoff for Section 07 and link it with a preview. Stop before the vault.
+> Read `backlog/docs/Landing-page-handoff.md` in `SimonNewman/scoundrel-v2`. Build only Section 07. Carry the crypt's one-health victory into the treasure vault with the real Against All Odds achievement. Show visitors how to practise, replay a deal and pick up a saved run. Verify the game link, keyboard, touch, motion, responsive layout and saves. Update the handoff for Section 08 and link it with a preview. Stop before sunrise.
 
 ## How to work
 
@@ -21,26 +21,29 @@ Spend the run on one polished section, including its responsive layout, artwork,
 
 Start with this file, `AGENTS.md`, the current Git state and only the references needed for this section. Check the remote points to `SimonNewman/scoundrel-v2`. Use the [product proposal](Scoundrel-product-proposal-and-roadmap.md) for vision and the current game for claims about what is playable.
 
-## 06 · The crypt
+## 07 · The treasure vault
 
-**First step** — Run `npm run dev`. Inspect `/#library` at desktop and phone sizes with each hero selected. Open Daily Dungeon from `/play/` and compare fresh, unfinished and completed days. Check `src/game/daily.js`, `src/dialogs/Daily.js`, `tests/daily.js` and the product proposal.
+**First step** — Run `npm run dev` and inspect `/#crypt` at desktop and phone sizes. Select several squares, then return to the final room. In `/play/`, inspect Achievements, records, seed entry, Practice with Undo and Continue. Check `src/game/achievements.js`, `stats.js`, `save.js`, `rules.js`, `controller.js` and the product proposal against what ships.
 
-**Goal** — Try **Same deck. One shot.** Everyone gets the same Classic deal for the same local calendar date. The first attempt scores and can be resumed. Invite visitors to compare their route with friends. Keep it clear that playing is free.
+**Goal** — Reward the example's narrow escape with **Against All Odds** (win with 1 health remaining). Suggested heading **What will you take home?** Give visitors a reason to return after a loss as well as a win.
 
-- Carry the library's light through the arch into `room-5.webp` and its portrait variant. Use the crypt ambience at index 4. Let each scroll step reveal an example result, one room at a time. Leave a lit passage for the vault. Preserve the existing distances and hero selection when scrolling back.
-- Use a clearly labelled example of the game's shared squares. Green means no net health lost, orange means 1–7 lost and red means 8 or more. Explain it accessibly without relying on colour. Keep the deal secret. Avoid invented player counts, live scores or leaderboard claims.
-- Make **Play Today's Dungeon** open the real Daily dialog via a new relative link such as `./play/?daily=1`. Use `showDaily(actions)` with today's local date. Only the player's explicit Play or Resume action should invoke `openDaily`, which can write `scoundrel.daily`. A finished day should offer Copy Result and Practice It. Preserve Continue, seed and hero links.
-- Test fresh, resumed and finished days, local date changes, Back, keyboard, touch, rotation, small screens, landscape, reverse scrolling, reduced motion and the GitHub Pages prefix. Verify opening and dismissing the dialog leaves both save keys untouched. Run `npm test`, `npm run build`, `CHROME=/usr/bin/chromium node tests/landing.js` and the Daily browser checks. Review stills and a motion preview. Update this file and stop before Section 07.
+- Let the gold edge of the crypt tablet catch the light. Bring the example’s last heart into a vault and reveal a trophy or medal as the centrepiece. Respect the visitor’s chosen square when scrolling back. Keep the award explicitly illustrative and never write a real unlock. Leave warm light behind the door for Section 08.
+- There is no separate vault room in the game assets. Build on the existing arches, candles, pixel icons and gold trim. Use the art as reference if extending it, produce portrait and landscape compositions, and reserve the victory landscape for sunrise. Avoid implying loot, currencies or equipment that carry between runs.
+- Keep the copy tight. Use interactive treasures to show unscored Practice with Undo, replaying a seed, personal Classic records and achievements, and Continue for a saved run in this browser. The Daily has its own save. Keep the marketing page independent of real progress. No fabricated personal stats or sync claims.
+- **Start Your First Run** should open the regular site-relative `./play/` menu. Leave Continue available and preserve existing confirmation steps and all deep links.
+- Preserve earlier scroll distances, keep one primary action reachable in motion mode, and check reverse scrolling, keyboard, touch, small landscape and portrait screens, rotation, Back, reduced motion and the Pages prefix. Run `npm test`, `npm run build` and `CHROME=/usr/bin/chromium node tests/landing.js`. Update the phone End-key test for the new last scene. Review stills and a motion preview. Update this handoff and stop before Section 08.
+
+## 06 · Crypt handoff
+
+**Completed** — `fb9263f` on `main`. The library chevron or scroll takes visitors through the arch to **Same deck. One shot.** The squares follow an actual Classic win on seed `EXAMPLE1098`. The move sequence is in `src/landing/crypt.js`. Room 15 costs 8 HP, leaving 1. The 15 radio buttons show each room's net change and remaining health. Colour, icon and text distinguish the three outcomes. **Play Today’s Dungeon** opens `./play/?daily=1` via the usual Daily dialog. It does not start a scored attempt. Valid seed and hero parameters take priority.
+
+**Scroll boundary** — The crypt adds 135svh after 105, 125, 100, 135 and 115svh. At `#crypt` (position 6) the winged tablet floats between the statues, or on the right in short landscape. See `src/landing/crypt.js`, `crypt.css`, `wing.svg`, `entrance.js` and `.catacombs` in `index.html`. The crypt uses `room-5.webp`, its portrait version and ambience index 4. Extend the stage list and anchor geometry. Transfer the active canvas, focus and CTA, and keep the tablet usable on return.
+
+**Verified** — Build, 39 unit tests and Chromium landing checks under the Pages prefix. Tested keyboard, touch, rotation, reduced motion, Back, reverse scroll, Classic save preservation, fresh and resumed Daily attempts, completed results and local date rollover. Daily gameplay checks passed with the built HTML served via an offline Playwright route because Cloud Chromium blocks direct file URLs. Physical phones and Safari remain untested. Stills and video outside Git in `/workspace/scratch/crypt/` include `Desktop.png`, `Phone.png` and `Scoundrel-Crypt.mp4`.
 
 ## 05 · Arcane library handoff
 
-**Completed** — `7969363` on `codex/landing-05-library`. From the forge, scroll or use the chevron to summon a hero. Wizard starts selected to show how Fireball handles the dragon. Choose Scoundrel for Frostfang or Ranger for the backpack. Wizard and Ranger show the actual purple Shrine. **Explore Adventure** opens `./play/?hero=wizard` or the chosen hero in the existing Adventure chooser. Starting and replacing a save still require player action. Awaiting review.
-
-**Art** — `src/landing/adventurers.webp` contains three full-body extensions of the original portraits. The transparent source is outside Git at `/workspace/generated_images/exec-72cc9808-383d-4daa-8334-324b6e026f58.png`. The game art is unchanged. After building, `CHROME=/usr/bin/chromium node scripts/export-cards.js` captures the original portraits and card faces, including Shrine from Ranger seed `901`.
-
-**Scroll boundary** — The library adds 115svh after 105, 125, 100 and 135svh. At `#library` (position 5), the hero stands on a luminous circle left of the choices or above them in portrait. The library uses `room-3.webp`, its portrait variant and ambience index 2. See `src/landing/library.js`, `library.css`, `entrance.js` and `.archives` in `index.html`. Extend the stage list and anchor geometry, hand off the active canvas and controls, and keep the primary action visible throughout.
-
-**Verified** — Production build, 39 unit tests and Chromium landing checks under the Pages prefix. Tested hero switching, touch, keyboard, rotation, Back, reverse scroll, reduced motion, the no-script layout and save protection. Game browser suites passed with the built HTML fulfilled offline through Playwright because Cloud Chromium blocks direct file URLs. Physical phones and Safari remain untested. Previews outside Git in `/workspace/scratch/library/` include `Desktop.png`, `Phone-ranger.png` and `Scoundrel-Library.mp4`.
+**Live** — Approved `0b172e8` reached `main`. At `#library`, Wizard, Scoundrel and Ranger demonstrate their abilities. **Explore Adventure** opens `./play/?hero=wizard` or the selected hero in the existing chooser. See `src/landing/library.js`, `library.css`, `adventurers.webp` and `sigil.svg`. The room uses `room-3.webp`, its portrait variant and ambience index 2. After building, `CHROME=/usr/bin/chromium node scripts/export-cards.js` captures the three game portraits, the four ACES cards and the Shrine from Ranger seed `901`.
 
 ## 04 · Forge handoff
 
@@ -74,7 +77,7 @@ Each numbered row is a separate run. Keep the primary Play action accessible as 
 | 08 | Sunrise · Reveal the victory landscape and ask “Will you make it out alive?” | Play Scoundrel for Free |
 | 09 | Stone footer · Credits, useful links and final navigation checks. | Play Game and back to top |
 
-**Gameplay continuity** — The verified Classic seed `ACES` deals Frostfang 9, Remedy 4, Elder Root 8 and Red Dragon 14. Equip Frostfang. Striking Elder Root costs 0 HP but limits that weapon to monsters of 8 or less. Striking the dragon first costs 5 HP and leaves Elder Root within reach. The seed and hero links are implemented. Add and test the Daily link in Section 06.
+**Gameplay continuity** — The verified Classic seed `ACES` deals Frostfang 9, Remedy 4, Elder Root 8 and Red Dragon 14. Equip Frostfang. Striking Elder Root costs 0 HP but limits that weapon to monsters of 8 or less. Striking the dragon first costs 5 HP and leaves Elder Root within reach. The seed, hero and Daily links are implemented and tested.
 
 **Product boundary** — Lead with free Classic. Adventure is a prototype. At planning, the Knight was unavailable and Endless, purchases and legendary encounters were roadmap items. Check `src/game/heroes.js` before promoting classes. Credit original designers Zach Gage and Kurt Bieg.
 
