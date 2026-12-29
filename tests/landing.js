@@ -22,15 +22,26 @@ try {
   const launch = page.getByRole('link', { name: 'Try This Dungeon' });
   const descend = page.getByRole('link', { name: 'Meet the Red Dragon' });
   const face = page.getByRole('link', { name: 'Face the Dungeon' });
-  const forgeVisible = () => page.waitForFunction(() =>
+  const heroes = page.getByRole('link', { name: 'Discover the Adventure heroes' });
+  const explore = page.getByRole('link', { name: 'Explore Adventure' });
+  const libraryVisible = () => page.waitForFunction(() =>
+    Math.abs(document.querySelector('#library').getBoundingClientRect().top) <= 1 &&
+    document.querySelector('.stacks canvas').width === (matchMedia('(max-aspect-ratio: 9/10)').matches ? 216 : 480) &&
+    document.querySelector('.library:not([inert]) .selection:not([inert])'));
+  const checkHero = async (hero) => {
+    assert(await page.locator(`.roster input[value="${hero}"]`).isChecked());
+    assert(await page.locator('.ability.' + hero).isVisible());
+    assert.equal(await explore.getAttribute('href'), './play/?hero=' + hero);
+  };
+  const forgeVisible = (device = page) => device.waitForFunction(() =>
     Math.abs(document.querySelector('#forge').getBoundingClientRect().top) <= 1 &&
     document.querySelector('.furnace canvas').width === (matchMedia('(max-aspect-ratio: 9/10)').matches ? 216 : 480) &&
-    document.querySelectorAll('.hearts .spent').length === 14);
+    document.querySelectorAll('.hearts .spent').length === 14 && document.querySelector('.forge:not([inert])'));
   const cards = page.locator('.choices button');
   const reset = page.locator('.reset');
   const roomVisible = () => page.waitForFunction(() =>
     Math.abs(document.querySelector('#first-room').getBoundingClientRect().top) <= 1 &&
-    document.querySelector('.temple.ready'));
+    document.querySelector('.temple.ready:not([inert])'));
   const discover = page.getByRole('link', { name: 'Discover the Dungeon' });
   const deckVisible = () => page.waitForFunction(() =>
     Math.abs(document.querySelector('#deck').getBoundingClientRect().top) <= 1 &&
@@ -66,6 +77,22 @@ try {
   await page.keyboard.press('Tab');
   assert(await face.evaluate((el) => el === document.activeElement));
   assert(await page.locator('.temple').evaluate((el) => el.inert));
+  await page.keyboard.press('Tab');
+  assert(await heroes.evaluate((el) => el === document.activeElement));
+  await page.keyboard.press('Enter');
+  await libraryVisible();
+  assert(await page.locator('.forge').evaluate((el) => el.inert));
+  await page.keyboard.press('Tab');
+  await checkHero('wizard');
+  await page.keyboard.press('ArrowRight');
+  await checkHero('ranger');
+  await page.setViewportSize({ width: 844, height: 390 });
+  await libraryVisible();
+  await checkHero('ranger');
+  await page.setViewportSize({ width: 390, height: 844 });
+  await libraryVisible();
+  await page.goBack();
+  await forgeVisible();
   await page.setViewportSize({ width: 844, height: 390 });
   await forgeVisible();
   await page.setViewportSize({ width: 390, height: 844 });
@@ -84,21 +111,30 @@ try {
     await page.setViewportSize({ width, height });
     await page.waitForFunction(() => document.querySelector('.valley img').naturalWidth);
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-    // Arrive at the hall, finish the deal, then carry the cards into the temple.
-    for (const progress of [0, .5, 1, 1.5, 2, 2.3, 2.7, 3, 3.2, 3.5, 4, 3, 2, 1.5, 0]) {
+    // Use the actual anchor positions to avoid adding rounded viewport units.
+    for (const progress of [0, .5, 1, 1.5, 2, 2.3, 2.7, 3, 3.2, 3.5, 4, 4.2, 4.6, 5, 4, 3, 2, 1.5, 0]) {
       await page.evaluate((progress) => {
-        const gallery = document.querySelector('.gallery');
-        const top = Math.min(progress, 1) * gallery.offsetTop
-          + Math.min(1, Math.max(0, progress - 1)) * document.querySelector('#deck').offsetTop
-          + Math.min(1, Math.max(0, progress - 2)) * document.querySelector('#first-room').offsetTop
-          + Math.max(0, progress - 3) * document.querySelector('#forge').offsetTop;
+        const stops = [0, ...['.gallery', '#deck', '#first-room', '#forge', '#library']
+          .map((selector) => document.querySelector(selector).getBoundingClientRect().top + scrollY)];
+        const top = stops[Math.floor(progress)] * (1 - progress % 1) + stops[Math.ceil(progress)] * (progress % 1);
         scrollTo({ top, behavior: 'instant' });
       }, progress);
       await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
-      const action = progress > 3 ? face : progress > 2.48 ? launch : progress > 1 ? enter : play;
+      const action = progress > 4.25 ? explore : progress > 3 ? face : progress > 2.48 ? launch : progress > 1 ? enter : play;
       const box = await action.boundingBox();
       assert(box.y >= 0 && box.y + box.height <= height, 'Play stays on screen during travel');
       await action.click({ trial: true });
+      if (progress === 5) {
+        await libraryVisible();
+        await checkHero('ranger');
+        for (const hero of ['scoundrel', 'wizard', 'ranger']) {
+          await page.locator(`.roster input[value="${hero}"]`).check();
+          await checkHero(hero);
+          const copy = await page.locator('.ability.' + hero).boundingBox();
+          assert(copy.x >= 0 && copy.x + copy.width <= width && copy.y + copy.height < box.y,
+            `${hero} clipped at ${width} × ${height}`);
+        }
+      }
       if (progress === 4) {
         await forgeVisible();
         assert.equal(await page.locator('.hearts .heart:not(.spent)').count(), 6);
@@ -153,6 +189,12 @@ try {
   await descend.click();
   await forgeVisible();
   assert(await page.evaluate(() => scrollY === 3 * innerHeight));
+  await heroes.click();
+  await libraryVisible();
+  assert(await page.evaluate(() => scrollY === 4 * innerHeight));
+  assert.equal(await page.evaluate(() => document.getAnimations().length), 0);
+  await page.goBack();
+  await forgeVisible();
   await page.goBack();
   await roomVisible();
   assert.equal(await page.evaluate(() => localStorage.length), 0);
@@ -189,6 +231,25 @@ try {
   assert.match(await page.textContent('#continue'), /Classic · Room 1 · 20 HP/);
   await page.click('#playGame');
   assert.equal(await page.inputValue('#seed'), '');
+  await page.goto(home + '#library');
+  await libraryVisible();
+  await page.getByRole('radio', { name: 'Ranger' }).check();
+  await explore.click();
+  await page.waitForSelector('#playHero');
+  assert.equal(page.url(), home + 'play/?hero=ranger');
+  assert.equal(await page.textContent('.tab.selected'), 'Ranger');
+  assert.equal(await save(), saved);
+  await page.click('#playHero');
+  await page.click('#back');
+  assert.equal(await save(), saved);
+  assert(await page.locator('#continue').isVisible());
+  await page.goBack();
+  await libraryVisible();
+  await checkHero('ranger');
+  await page.goto(home + 'play/?hero=knight');
+  await page.waitForSelector('main:not([inert]) #continue');
+  assert.equal(await page.locator('#playHero').count(), 0);
+  assert.equal(await save(), saved);
   const phone = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   await phone.goto(home + '#first-room');
   await phone.waitForSelector('.temple.ready');
@@ -198,21 +259,35 @@ try {
   assert.equal(await phone.textContent('.health span'), '20 / 20');
   await phone.locator('.choices button').first().tap();
   await phone.keyboard.press('End');
-  await phone.waitForFunction(() => document.querySelectorAll('.hearts .spent').length === 14);
+  await phone.waitForSelector('.library:not([inert]) .selection:not([inert])');
   await phone.locator('#first-room').evaluate((el) => el.scrollIntoView({ behavior: 'instant' }));
   await phone.waitForSelector('.temple:not([inert]) .played');
   assert.match(await phone.textContent('.blade span'), /Frostfang/);
   for (const index of [2, 1]) await phone.locator('.choices button').nth(index).tap();
-  await phone.locator('.descend').tap();
-  await phone.waitForFunction(() => document.querySelectorAll('.hearts .spent').length === 14);
+  await phone.locator('.temple .descend').tap();
+  await forgeVisible(phone);
   await phone.goBack();
-  await phone.waitForSelector('.temple:not([inert]) .held');
+  await phone.waitForFunction(() =>
+    Math.abs(document.querySelector('#first-room').getBoundingClientRect().top) <= 1 &&
+    document.querySelector('.temple:not([inert]) .held'));
   assert.match(await phone.textContent('#prompt'), /Red Dragon follows/);
   await phone.goto(home + '#forge');
-  await phone.waitForFunction(() => document.querySelectorAll('.hearts .spent').length === 14);
+  await forgeVisible(phone);
   await phone.locator('.challenge .play').tap();
   await phone.waitForURL(home + 'play/', { waitUntil: 'commit' });
   assert.equal(phone.url(), home + 'play/');
+  await phone.goto(home + '#library');
+  await phone.waitForSelector('.selection:not([inert]) input');
+  await phone.getByRole('radio', { name: 'Scoundrel' }).tap();
+  assert(await phone.locator('.ability.scoundrel').isVisible());
+  await phone.getByRole('radio', { name: 'Wizard' }).tap();
+  await phone.locator('.explore').tap();
+  await phone.waitForSelector('#playHero');
+  assert.equal(await phone.textContent('.tab.selected'), 'Wizard');
+  assert.equal(await phone.evaluate(() => localStorage.getItem('scoundrel.run')), null);
+  await phone.tap('#playHero');
+  await phone.waitForSelector('#pause:enabled');
+  assert.equal(await phone.textContent('#left'), '46');
   await phone.close();
   const staticPage = await browser.newPage({ javaScriptEnabled: false });
   await staticPage.goto(home);
@@ -222,7 +297,7 @@ try {
   assert.equal(await staticPage.locator('.challenge .play').getAttribute('href'), './play/');
   await staticPage.close();
   assert.deepEqual(errors, []);
-  console.log('Landing, temple, forge, Play and saved game checks passed');
+  console.log('Landing, temple, forge, library, Play and saved game checks passed');
 } finally {
   await browser.close();
   await server.close();

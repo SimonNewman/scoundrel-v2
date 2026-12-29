@@ -44,16 +44,18 @@ export function measureForge() {
 
 const scatter = [[-72, -69, -32], [92, -28, 38], [31, 68, -21], [-104, 35, 51]];
 
-export function enterForge(scene, progress, travel) {
-  if (scene.previous === progress) return;
+export function enterForge(scene, progress, travel, leaving) {
+  if (scene.previous === progress && scene.leaving === leaving) return;
   scene.previous = progress;
+  scene.leaving = leaving;
   // Allow a little overscroll while playing the temple on a touchscreen.
   const rising = travel && progress > .045;
   temple.inert = rising;
   temple.classList.toggle('rising', rising);
-  stage.inert = travel && !rising;
-  stage.style.visibility = stage.inert ? 'hidden' : '';
-  if (stage.inert) return;
+  stage.inert = (travel && !rising) || leaving;
+  stage.classList.toggle('arrived', progress > .94 && !leaving);
+  stage.style.visibility = travel && !rising ? 'hidden' : '';
+  if (travel && !rising) return;
 
   const lift = ease(progress, .045, .28);
   const split = ease(progress, .34, .61);

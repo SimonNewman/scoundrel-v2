@@ -11,6 +11,7 @@
     <link rel="stylesheet" href="/src/landing/deck.css" />
     <link rel="stylesheet" href="/src/landing/room.css" />
     <link rel="stylesheet" href="/src/landing/forge.css" />
+    <link rel="stylesheet" href="/src/landing/library.css" />
     <script type="module" src="/src/landing/entrance.js"></script>
   </head>
   <body>
@@ -182,6 +183,74 @@
             </div>
             <a class="play" href="./play/"><span>Face the Dungeon</span></a>
           </div>
+          <a class="descend" href="#library" aria-label="Discover the Adventure heroes">
+            <svg viewBox="0 0 16 10" shape-rendering="crispEdges" aria-hidden="true">
+              <path fill="currentColor" d="M0 0h3v1h2v1h2v1h2V2h2V1h2V0h3v2h-2v1h-2v1h-2v1H6V4H4V3H2V2H0zM3 5h2v1h2v1h2V7h2V6h2v2h-2v1H9v1H7V8H5V7H3z"/>
+            </svg>
+          </a>
+        </div>
+      </section>
+      <section class="archives" aria-labelledby="library-title">
+        <div id="library" aria-hidden="true"></div>
+        <div class="library">
+          <div class="stacks" aria-hidden="true">
+            <canvas width="480" height="270"></canvas>
+          </div>
+          <canvas class="motes" aria-hidden="true"></canvas>
+          <header>
+            <div class="crest">Adventure prototype</div>
+            <h2 id="library-title">How will you <span>survive?</span></h2>
+          </header>
+          <div class="summon" aria-hidden="true">
+            <div class="sigil"></div>
+            <div class="champion"></div>
+          </div>
+          <div class="selection">
+            <div class="roster" role="radiogroup" aria-label="Choose your hero">
+              <label>
+                <input type="radio" name="hero" value="scoundrel" />
+                <img src="/src/landing/portraits/scoundrel.webp" width="198" height="198" alt="" />
+                Scoundrel
+              </label>
+              <label>
+                <input type="radio" name="hero" value="wizard" checked />
+                <img src="/src/landing/portraits/wizard.webp" width="198" height="198" alt="" />
+                Wizard
+              </label>
+              <label>
+                <input type="radio" name="hero" value="ranger" />
+                <img src="/src/landing/portraits/ranger.webp" width="198" height="198" alt="" />
+                Ranger
+              </label>
+            </div>
+            <div class="abilities" aria-live="polite" aria-atomic="true">
+              <div class="ability scoundrel">
+                <img src="/src/landing/cards/frostfang.webp" width="504" height="722" alt="Frostfang, strength 9" />
+                <div>
+                  <h3>Trust your blade</h3>
+                  <p>Equip Frostfang and strike the dragon first. You’ll lose just 5 health.</p>
+                  <p>44 cards. No Shrines. Just your wits.</p>
+                </div>
+              </div>
+              <div class="ability wizard">
+                <img src="/src/landing/cards/shrine.webp" width="504" height="722" alt="Purple Shrine card" />
+                <div>
+                  <h3>Cast Fireball</h3>
+                  <p>Spend your starting spell charge to slay the dragon without a scratch.</p>
+                  <p>Channel either Shrine to gain a spell charge.</p>
+                </div>
+              </div>
+              <div class="ability ranger">
+                <img src="/src/landing/cards/shrine.webp" width="504" height="722" alt="Purple Shrine card" />
+                <div>
+                  <h3>Pack a spare</h3>
+                  <p>Stash a potion in your backpack. Drink it later for free.</p>
+                  <p>Start with no charges. Either Shrine gives you one to Scout ahead.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <a class="play explore" href="./play/"><span>Explore Adventure</span></a>
         </div>
       </section>
     </main>

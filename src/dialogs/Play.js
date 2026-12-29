@@ -5,7 +5,9 @@ import { icon } from '../components/Icon.js';
 import { sound } from '../effects/audio.js';
 import { randomSeed } from '../game/deck.js';
 
-export function showPlay(start, seed = '') {
+export function showPlay(start, seed = '', selectedHero) {
+  const adventure = (deal) => showAdventure((hero) => start(deal, false, hero), selectedHero);
+  if (selectedHero) return adventure(seed);
   openPanel(
     'Choose Your Adventure',
     `<form class="choices" id="newRun" autocomplete="off">
@@ -26,10 +28,7 @@ export function showPlay(start, seed = '') {
     e.preventDefault();
     start($('seed').value, e.submitter === $('practice'));
   };
-  $('adventure').onclick = () => {
-    const seed = $('seed').value;
-    showAdventure((hero) => start(seed, false, hero));
-  };
+  $('adventure').onclick = () => adventure($('seed').value);
   $('rollSeed').onclick = () => {
     sound('click');
     $('seed').value = randomSeed();

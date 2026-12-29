@@ -40,7 +40,7 @@ export function initGame(main) {
   main.insertAdjacentHTML('beforeend', '<section id="result" hidden></section>');
   document.addEventListener('keydown', handleKey);
   home();
-  return (seed) => showPlay(start, seed);
+  return (seed, hero) => showPlay(start, seed, hero);
 }
 
 function show(page) {

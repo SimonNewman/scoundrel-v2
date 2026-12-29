@@ -1,4 +1,4 @@
-.journey { --reveal: 135svh; }
+.journey { --reveal: 135svh; --descent: 115svh; }
 .smithy { position: relative; }
 
 #forge {
@@ -9,13 +9,14 @@
 
 .travel .smithy {
   margin-top: calc(-1 * (var(--screen) + var(--reveal)));
-  height: calc(var(--screen) + var(--reveal));
+  height: calc(var(--screen) + var(--reveal) + var(--descent));
   pointer-events: none;
 }
 
+.travel #forge { bottom: var(--descent); }
 .travel .forge { position: sticky; top: 0; }
 
-.temple .descend {
+.journey .descend {
   position: absolute;
   right: max(2cqw, env(safe-area-inset-right));
   bottom: max(4cqh, env(safe-area-inset-bottom));
@@ -28,6 +29,7 @@
 }
 
 .temple:not(.ready) .descend { visibility: hidden; }
+.travel .forge:not(.arrived) .descend, .forge[inert] .play { visibility: hidden; }
 .descend svg { width: 54%; filter: drop-shadow(0 3px #09051b); }
 .descend:hover { color: #fffce0; }
 

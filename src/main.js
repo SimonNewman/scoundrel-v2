@@ -16,6 +16,7 @@ import './styles/animations.css';
 import './styles/mobile.css';
 import { loadArtwork } from './artwork.js';
 import { initGame } from './game/controller.js';
+import { heroes } from './game/heroes.js';
 import { frames } from './effects/animations.js';
 
 async function revealHome(loading) {
@@ -68,8 +69,11 @@ async function boot(loading) {
   main.inert = false;
   // A dungeon link only fills out the usual form. Starting or replacing a
   // run is still a separate choice, including when a save already exists.
-  const seed = new URLSearchParams(location.search).get('seed')?.trim();
-  if (seed && seed.length <= 32) openSetup(seed);
+  const params = new URLSearchParams(location.search);
+  const seed = params.get('seed')?.trim();
+  const hero = heroes.find((item) => item.playable && item.id === params.get('hero'));
+  const validSeed = seed && seed.length <= 32 ? seed : '';
+  if (hero || validSeed) openSetup(validSeed, hero);
 }
 
 boot(document.getElementById('loading')).catch((error) => {
