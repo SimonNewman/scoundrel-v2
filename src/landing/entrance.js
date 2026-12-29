@@ -5,6 +5,7 @@ import { breatheFire, enterForge, measureForge } from './forge.js';
 import { enterLibrary, measureLibrary } from './library.js';
 import { enterCrypt, measureCrypt } from './crypt.js';
 import { enterVault, measureVault, lightVault } from './vault.js';
+import { enterSunrise, measureSunrise } from './sunrise.js';
 
 const journey = document.querySelector('.journey');
 const entrance = document.querySelector('.entrance');
@@ -30,7 +31,8 @@ const forge = document.querySelector('.furnace canvas').getContext('2d');
 const library = document.querySelector('.stacks canvas').getContext('2d');
 const crypt = document.querySelector('.passage canvas').getContext('2d');
 const vault = document.querySelector('.strongroom canvas').getContext('2d');
-const rooms = new Map([[outside, 7], [inside, 0], [temple, 1], [forge, 3], [library, 2], [crypt, 4]]);
+const sunrise = document.querySelector('.horizon canvas').getContext('2d');
+const rooms = new Map([[outside, 7], [inside, 0], [temple, 1], [forge, 3], [library, 2], [crypt, 4], [sunrise, 5]]);
 let active, timer;
 function atmosphere() {
   const t = performance.now() / 1000;
@@ -40,6 +42,7 @@ function atmosphere() {
     ? (tall ? [[16, 117], [202, 117]] : [[37, 101], [459, 103]])
     : (tall ? [[21, 160], [196, 160]] : [[45, 96], [435, 96]]);
   drawRoom(active, rooms.get(active), t);
+  if (active === sunrise) return;
   if (active === forge) breatheFire(t);
   for (const [x, y] of torches) {
     const glow = active.createRadialGradient(x, y, 1, x, y, 33);
@@ -88,7 +91,7 @@ function createArch(left, top, right, bottom) {
   ];
 }
 
-let distance, width, height, drop, frame, arch, deck, crossing, reveal, descent, tunnel, ascent, end;
+let distance, width, height, drop, frame, arch, deck, crossing, reveal, descent, tunnel, ascent, exit, end;
 let vertical = upright.matches;
 let position = 0;
 
@@ -109,7 +112,8 @@ function update() {
   const magic = distance ? phase(scrollY - descent.threshold, descent.length) : 1;
   const daily = distance ? phase(scrollY - tunnel.threshold, tunnel.length) : 1;
   const gold = distance ? phase(scrollY - ascent.threshold, ascent.length) : 1;
-  if (distance && vertical === upright.matches) position = progress + dealt + through + fire + magic + daily + gold;
+  const dawn = distance ? phase(scrollY - exit.threshold, exit.length) : 1;
+  if (distance && vertical === upright.matches) position = progress + dealt + through + fire + magic + daily + gold + dawn;
   const step = ease(progress, 0, .52);
   const approach = ease(progress, .12, .87);
   const arrival = ease(progress, .69, 1);
@@ -155,9 +159,12 @@ function update() {
   enterLibrary(descent, magic, !distance || (leavingForge && !leavingLibrary), !!distance);
   const leavingCrypt = !!distance && gold > .24;
   enterCrypt(tunnel, daily, !!distance, leavingCrypt);
-  enterVault(ascent, gold, !distance || leavingCrypt, !!distance);
+  const leavingVault = !!distance && dawn > .23;
+  enterVault(ascent, gold, !distance || (leavingCrypt && !leavingVault), !!distance, !!distance && dawn > 0);
+  enterSunrise(exit, dawn, !distance || leavingVault, !!distance);
 
   if (!distance || document.hidden || scrollY >= end) animate(null);
+  else if (dawn > .49) animate(sunrise);
   else if (gold > .43) animate(vault);
   else if (daily > .34) animate(crypt);
   else if (magic > .4) animate(library);
@@ -189,10 +196,11 @@ function layout() {
   descent = measureLibrary();
   tunnel = measureCrypt();
   ascent = measureVault();
+  exit = measureSunrise();
   distance = travel ? deck.threshold : 0;
   // A fixed pixel offset can take a reader back outside the castle on rotation.
   if (rotated && position > 0) {
-    const stages = [{ threshold: 0, length: distance }, deck, crossing, reveal, descent, tunnel, ascent];
+    const stages = [{ threshold: 0, length: distance }, deck, crossing, reveal, descent, tunnel, ascent, exit];
     const index = Math.min(Math.floor(position), stages.length - 1);
     const top = stages[index].threshold + (position - index) * stages[index].length;
     window.scrollTo({ top, behavior: 'instant' });
@@ -216,17 +224,17 @@ motion.addEventListener('change', layout);
 document.addEventListener('visibilitychange', () => document.hidden ? animate(null) : requestUpdate());
 window.addEventListener('scroll', requestUpdate);
 
-// History restores a pixel offset, which can be in a different room after
-// rotation. Only realign entries that were at their anchor when we left.
+// After a manual scroll the URL can still name a much earlier room.
+// Remember the visible stop so Back also works after a rotation.
 journey.addEventListener('click', (event) => {
   if (!event.target.closest('a[href^="#"]')) return;
-  const anchor = journey.querySelector(':target');
-  if (!anchor) return;
-  const atAnchor = Math.abs(anchor.getBoundingClientRect().top) <= 1;
-  history.replaceState({ ...history.state, atAnchor }, '');
+  const section = event.target.closest('section');
+  const anchor = section.id ? section : section.querySelector(':scope > [id]');
+  const returnTo = anchor && Math.abs(anchor.getBoundingClientRect().top) <= 1 ? anchor.id : null;
+  history.replaceState({ ...history.state, returnTo }, '');
 });
 window.addEventListener('popstate', ({ state }) => {
-  if (state?.atAnchor) requestAnimationFrame(() => {
-    journey.querySelector(':target')?.scrollIntoView({ behavior: 'instant' });
+  if (state?.returnTo) requestAnimationFrame(() => {
+    document.getElementById(state.returnTo)?.scrollIntoView({ behavior: 'instant' });
   });
 });

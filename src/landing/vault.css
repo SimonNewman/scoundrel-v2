@@ -3,9 +3,11 @@
 #vault { position: absolute; bottom: 0; height: var(--screen); }
 .travel .treasury {
   margin-top: calc(-1 * (var(--screen) + var(--ascent)));
-  height: calc(var(--screen) + var(--ascent));
+  height: calc(var(--screen) + var(--ascent) + var(--exit));
   pointer-events: none;
 }
+.travel #vault { bottom: var(--exit); }
+.travel .vault:not(.resting) .descend { visibility: hidden; }
 .travel .vault { position: sticky; top: 0; }
 .vault {
   --centre: 50%;
@@ -37,6 +39,7 @@
   image-rendering: pixelated;
 }
 .strongroom::after {
+  opacity: var(--shade, 1);
   content: '';
   box-shadow: inset 0 0 14cqh 3cqh #05051b99;
   background:

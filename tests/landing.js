@@ -28,6 +28,14 @@ try {
   const today = page.getByRole('link', { name: 'Play Today’s Dungeon' });
   const vault = page.getByRole('link', { name: 'Enter the treasure vault' });
   const begin = page.getByRole('link', { name: 'Start Your First Run' });
+  const doors = page.getByRole('link', { name: 'Open the vault doors' });
+  const finale = page.getByRole('link', { name: 'Play Scoundrel for Free' });
+  const sunriseVisible = (device = page) => device.waitForFunction(() =>
+    Math.abs(document.querySelector('#sunrise').getBoundingClientRect().top) <= 1 &&
+    document.querySelector('.sunrise:not([inert])') &&
+    getComputedStyle(document.querySelector('#sunrise-title')).opacity === '1' &&
+    document.querySelector('.horizon img').naturalWidth &&
+    document.querySelector('.horizon canvas').width === (matchMedia('(max-aspect-ratio: 9/10)').matches ? 216 : 480));
   const vaultVisible = (device = page) => device.waitForFunction(() =>
     Math.abs(document.querySelector('#vault').getBoundingClientRect().top) <= 1 &&
     document.querySelector('.strongroom canvas').width === (matchMedia('(max-aspect-ratio: 9/10)').matches ? 216 : 480) &&
@@ -122,7 +130,18 @@ try {
   assert.match(await page.innerText('.inscription'), /Against All Odds.*1 HP/s);
   await page.keyboard.press('ArrowRight');
   assert.match(await page.innerText('.inscription'), /Practice.*Undo/s);
+  await page.keyboard.press('Tab');
+  assert(await begin.evaluate((el) => el === document.activeElement));
+  await page.keyboard.press('Tab');
+  assert(await doors.evaluate((el) => el === document.activeElement));
+  await page.keyboard.press('Enter');
+  await sunriseVisible();
+  assert(await page.locator('.vault').evaluate((el) => el.inert));
+  await page.keyboard.press('Tab');
+  assert(await finale.evaluate((el) => el === document.activeElement));
   await page.setViewportSize({ width: 844, height: 390 });
+  await sunriseVisible();
+  await page.goBack();
   await vaultVisible();
   assert(await page.locator('.glass input').isChecked());
   await page.goBack();
@@ -154,15 +173,15 @@ try {
     await page.waitForFunction(() => document.querySelector('.valley img').naturalWidth);
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     // Use the actual anchor positions to avoid adding rounded viewport units.
-    for (const progress of [0, .5, 1, 1.5, 2, 2.3, 2.7, 3, 3.2, 3.5, 4, 4.2, 4.6, 5, 5.2, 5.4, 5.7, 6, 6.2, 6.5, 6.8, 7, 6, 5, 4, 3, 2, 1.5, 0]) {
+    for (const progress of [0, .5, 1, 1.5, 2, 2.3, 2.7, 3, 3.2, 3.5, 4, 4.2, 4.6, 5, 5.2, 5.4, 5.7, 6, 6.2, 6.5, 6.8, 7, 7.2, 7.45, 7.7, 8, 7, 6, 5, 4, 3, 2, 1.5, 0]) {
       await page.evaluate((progress) => {
-        const stops = [0, ...['.gallery', '#deck', '#first-room', '#forge', '#library', '#crypt', '#vault']
+        const stops = [0, ...['.gallery', '#deck', '#first-room', '#forge', '#library', '#crypt', '#vault', '#sunrise']
           .map((selector) => document.querySelector(selector).getBoundingClientRect().top + scrollY)];
         const top = stops[Math.floor(progress)] * (1 - progress % 1) + stops[Math.ceil(progress)] * (progress % 1);
         scrollTo({ top, behavior: 'instant' });
       }, progress);
       await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
-      const action = progress > 6.24 ? begin : progress > 5.22 ? today : progress > 4.25 ? explore : progress > 3 ? face : progress > 2.48 ? launch : progress > 1 ? enter : play;
+      const action = progress > 7.23 ? finale : progress > 6.24 ? begin : progress > 5.22 ? today : progress > 4.25 ? explore : progress > 3 ? face : progress > 2.48 ? launch : progress > 1 ? enter : play;
       const box = await action.boundingBox();
       assert(box.y >= 0 && box.y + box.height <= height, 'Play stays on screen during travel');
       await action.click({ trial: true });
@@ -171,6 +190,17 @@ try {
         const lit = await page.locator('.stones label').evaluateAll((items) =>
           items.filter((el) => +getComputedStyle(el).opacity === 1).length);
         assert(lit > 0 && lit < 15);
+      }
+      if (progress === 7.45) {
+        assert(await page.locator('.doors').isVisible());
+        assert.match(await page.locator('.doors i').first().evaluate((el) => el.style.transform), /^rotateY\([1-9]/);
+      }
+      if (progress === 8) {
+        await sunriseVisible();
+        assert(await page.locator('.doors').isHidden());
+        const title = await page.locator('#sunrise-title').boundingBox();
+        assert(title.y >= 0 && title.y + title.height < box.y);
+        assert(box.x >= 0 && box.x + box.width <= width);
       }
       if (progress === 7) {
         await vaultVisible();
@@ -271,6 +301,12 @@ try {
   await vaultVisible();
   assert(await page.evaluate(() => scrollY === 6 * innerHeight));
   await page.locator('.medal input').check();
+  await doors.click();
+  await sunriseVisible();
+  assert(await page.evaluate(() => scrollY === 7 * innerHeight));
+  assert.equal(await page.evaluate(() => document.getAnimations().length), 0);
+  await page.goBack();
+  await vaultVisible();
   assert.equal(await page.evaluate(() => document.getAnimations().length), 0);
   await page.goBack();
   await cryptVisible();
@@ -384,6 +420,13 @@ try {
   assert.equal(await save(), saved);
   assert.equal(await dailySave(), result);
   assert.equal(await page.evaluate(() => localStorage.getItem('scoundrel.classic.achievements')), null);
+  await page.goto(home + '#sunrise');
+  await sunriseVisible();
+  await finale.click();
+  assert.equal(page.url(), home + 'play/');
+  await page.waitForSelector('main:not([inert]) #continue');
+  assert.equal(await save(), saved);
+  assert.equal(await dailySave(), result);
   const phone = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   await phone.goto(home + '#first-room');
   await phone.waitForSelector('.temple.ready');
@@ -393,11 +436,17 @@ try {
   assert.equal(await phone.textContent('.health span'), '20 / 20');
   await phone.locator('.choices button').first().tap();
   await phone.keyboard.press('End');
+  await sunriseVisible(phone);
+  await phone.locator('#vault').evaluate((el) => el.scrollIntoView({ behavior: 'instant' }));
   await vaultVisible(phone);
   await phone.getByRole('radio', { name: 'Seeds' }).tap();
   assert.match(await phone.innerText('.inscription'), /ACES/);
   await phone.getByRole('radio', { name: 'Continue' }).tap();
   assert.match(await phone.innerText('.inscription'), /Daily runs save separately/);
+  await phone.locator('.vault .descend').tap();
+  await sunriseVisible(phone);
+  await phone.goBack();
+  await vaultVisible(phone);
   await phone.locator('#crypt').evaluate((el) => el.scrollIntoView({ behavior: 'instant' }));
   await cryptVisible(phone);
   await phone.locator('.stones input').first().tap();
@@ -430,6 +479,10 @@ try {
   await phone.tap('#playHero');
   await phone.waitForSelector('#pause:enabled');
   assert.equal(await phone.textContent('#left'), '46');
+  await phone.goto(home + '#sunrise');
+  await sunriseVisible(phone);
+  await phone.locator('.finale').tap();
+  await phone.waitForURL(home + 'play/', { waitUntil: 'commit' });
   await phone.close();
   const staticPage = await browser.newPage({ javaScriptEnabled: false });
   await staticPage.goto(home);
@@ -440,9 +493,11 @@ try {
   assert.equal(await staticPage.locator('.today').getAttribute('href'), './play/?daily=1');
   assert.equal(await staticPage.locator('.begin').getAttribute('href'), './play/');
   assert(await staticPage.locator('.inscription .medal').isVisible());
+  assert.equal(await staticPage.locator('.finale').getAttribute('href'), './play/');
+  assert(await staticPage.locator('.horizon img').isVisible());
   await staticPage.close();
   assert.deepEqual(errors, []);
-  console.log('Landing, temple, forge, library, crypt, vault, Play and saved game checks passed');
+  console.log('Landing, temple, forge, library, crypt, vault, sunrise, Play and saved game checks passed');
 } finally {
   await browser.close();
   await server.close();

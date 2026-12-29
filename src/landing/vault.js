@@ -53,8 +53,10 @@ function heartOrigin() {
   };
 }
 
-export function enterVault(scene, progress, active, travel) {
-  if (scene.previous === progress) return;
+export function enterVault(scene, progress, active, travel, departing) {
+  if (scene.previous === progress && scene.active === active && scene.departing === departing) return;
+  scene.active = active;
+  scene.departing = departing;
   scene.previous = progress;
   const leave = travel ? ease(progress, .02, .31) : 0;
   if (travel && progress && progress < .55) scene.origin ??= heartOrigin();
@@ -65,7 +67,7 @@ export function enterVault(scene, progress, active, travel) {
   passage.style.scale = leave ? 1 + 1.1 * ease(progress, .07, .56) : '';
   stage.style.visibility = progress ? '' : 'hidden';
   stage.inert = !active;
-  stage.classList.toggle('resting', progress === 1 && travel);
+  stage.classList.toggle('resting', progress === 1 && travel && !departing);
   if (!progress) return;
 
   const arrival = ease(progress, .22, .57);
@@ -93,7 +95,7 @@ export function enterVault(scene, progress, active, travel) {
     choice.style.opacity = p;
     choice.style.transform = `translateY(${(1 - p) * 34}%)`;
   }
-  relics.inert = progress < .95;
+  relics.inert = progress < .95 || departing;
   const shift = 1 - ease(progress, .24, .65);
   begin.style.visibility = active ? '' : 'hidden';
   begin.style.transform = `translate(${scene.x * shift}px, ${scene.y * shift}px)`;

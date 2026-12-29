@@ -14,6 +14,7 @@
     <link rel="stylesheet" href="/src/landing/library.css" />
     <link rel="stylesheet" href="/src/landing/crypt.css" />
     <link rel="stylesheet" href="/src/landing/vault.css" />
+    <link rel="stylesheet" href="/src/landing/sunrise.css" />
     <script type="module" src="/src/landing/entrance.js"></script>
   </head>
   <body>
@@ -353,6 +354,33 @@
             </div>
           </div>
           <a class="play begin" href="./play/"><span>Start Your First Run</span></a>
+          <a class="descend" href="#sunrise" aria-label="Open the vault doors">
+            <svg viewBox="0 0 16 10" shape-rendering="crispEdges" aria-hidden="true">
+              <path fill="currentColor" d="M0 0h3v1h2v1h2v1h2V2h2V1h2V0h3v2h-2v1h-2v1h-2v1H6V4H4V3H2V2H0zM3 5h2v1h2v1h2V7h2V6h2v2h-2v1H9v1H7V8H5V7H3z"/>
+            </svg>
+          </a>
+        </div>
+      </section>
+      <section class="escape" aria-labelledby="sunrise-title">
+        <div id="sunrise" aria-hidden="true"></div>
+        <div class="sunrise">
+          <div class="gateway">
+            <div class="daybreak">
+              <div class="horizon">
+                <picture>
+                  <source media="(max-aspect-ratio: 9/10)" srcset="/src/assets/images/victory-portrait.webp" />
+                  <img src="/src/assets/images/victory.webp" fetchpriority="low"
+                    alt="A cloaked adventurer raises a sword above a sunlit valley, facing a distant castle." />
+                </picture>
+                <canvas width="480" height="270" aria-hidden="true"></canvas>
+                <i aria-hidden="true"></i>
+              </div>
+              <div class="sunlight" aria-hidden="true"></div>
+            </div>
+            <div class="doors" aria-hidden="true"><i></i><i></i></div>
+          </div>
+          <h2 id="sunrise-title">Will you make it <span>out alive?</span></h2>
+          <a class="play finale" href="./play/"><span>Play Scoundrel for Free</span></a>
         </div>
       </section>
     </main>
