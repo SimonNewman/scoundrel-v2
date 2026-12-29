@@ -2,18 +2,18 @@
 id: doc-3
 title: Landing page handoff
 created_date: '2026-12-28T19:00:58Z'
-updated_date: '2026-12-29T15:02:03Z'
+updated_date: '2026-12-29T15:49:20Z'
 labels:
   - design
   - website
 ---
 # Scoundrel landing page handoff
 
-**Next run — 07 · The treasure vault.** Sections 01–06 are on `main`. Start from the latest `main`. Handle requested revisions first.
+**Next run — 08 · Sunrise.** Sections 01–07 are on `main`. Start from the latest `main`. Handle requested revisions first.
 
 **Start prompt**
 
-> Read `backlog/docs/Landing-page-handoff.md` in `SimonNewman/scoundrel-v2`. Build only Section 07. Carry the crypt's one-health victory into the treasure vault with the real Against All Odds achievement. Show visitors how to practise, replay a deal and pick up a saved run. Verify the game link, keyboard, touch, motion, responsive layout and saves. Update the handoff for Section 08 and link it with a preview. Stop before sunrise.
+> Read `backlog/docs/Landing-page-handoff.md` in `SimonNewman/scoundrel-v2`. Build only Section 08. Take visitors through the vault doors into the game’s victory landscape, ask “Will you make it out alive?” and invite them to play for free. Verify the game link, responsive layout, motion, keyboard, touch and saves. Update this handoff for Section 09 and link it with a preview. Stop before the footer.
 
 ## How to work
 
@@ -21,25 +21,30 @@ Spend the run on one polished section, including its responsive layout, artwork,
 
 Start with this file, `AGENTS.md`, the current Git state and only the references needed for this section. Check the remote points to `SimonNewman/scoundrel-v2`. Use the [product proposal](Scoundrel-product-proposal-and-roadmap.md) for vision and the current game for claims about what is playable.
 
-## 07 · The treasure vault
+## 08 · Sunrise
 
-**First step** — Run `npm run dev` and inspect `/#crypt` at desktop and phone sizes. Select several squares, then return to the final room. In `/play/`, inspect Achievements, records, seed entry, Practice with Undo and Continue. Check `src/game/achievements.js`, `stats.js`, `save.js`, `rules.js`, `controller.js` and the product proposal against what ships.
+**First step** — Inspect `/#vault` at desktop and phone sizes with each treasure selected. Compare the vault doorway with the two victory backgrounds in `src/assets/images/`. Check `src/artwork.js` and the victory routine in `src/effects/roomAmbience.js` for framing, sunbeams, vines and gem glints.
 
-**Goal** — Reward the example's narrow escape with **Against All Odds** (win with 1 health remaining). Suggested heading **What will you take home?** Give visitors a reason to return after a loss as well as a win.
+**Goal** — Close the journey with **Will you make it out alive?** and **Play Scoundrel for Free**. Let the scenery carry this moment. Keep the question open so the visitor gets to decide the outcome by playing.
 
-- Let the gold edge of the crypt tablet catch the light. Bring the example’s last heart into a vault and reveal a trophy or medal as the centrepiece. Respect the visitor’s chosen square when scrolling back. Keep the award explicitly illustrative and never write a real unlock. Leave warm light behind the door for Section 08.
-- There is no separate vault room in the game assets. Build on the existing arches, candles, pixel icons and gold trim. Use the art as reference if extending it, produce portrait and landscape compositions, and reserve the victory landscape for sunrise. Avoid implying loot, currencies or equipment that carry between runs.
-- Keep the copy tight. Use interactive treasures to show unscored Practice with Undo, replaying a seed, personal Classic records and achievements, and Continue for a saved run in this browser. The Daily has its own save. Keep the marketing page independent of real progress. No fabricated personal stats or sync claims.
-- **Start Your First Run** should open the regular site-relative `./play/` menu. Leave Continue available and preserve existing confirmation steps and all deep links.
-- Preserve earlier scroll distances, keep one primary action reachable in motion mode, and check reverse scrolling, keyboard, touch, small landscape and portrait screens, rotation, Back, reduced motion and the Pages prefix. Run `npm test`, `npm run build` and `CHROME=/usr/bin/chromium node tests/landing.js`. Update the phone End-key test for the new last scene. Review stills and a motion preview. Update this handoff and stop before Section 08.
+- Scroll forward from the vault. Let the last treasure recede, draw the eye to the gold slit between the doors and widen it into morning light. A masked reveal can follow the stone arch. Keep the light gradual, with a clear still composition for reduced motion. Restore the chosen treasure on reverse scroll.
+- Use the actual `victory.webp` and `victory-portrait.webp` with ambience index 5. The hallway torch coordinates in `entrance.js` are specific to the earlier rooms. Use the victory ambience on its own. Protect the view through the arch when placing type and the ruby CTA. Leave the lower stone edge available for the footer.
+- Link **Play Scoundrel for Free** to the ordinary relative `./play/` menu. Keep Continue, all seed, hero and Daily links and the saved run intact. No automatic game start or progress changes.
+- Extend the existing scroll distances, focus handoff, rotation and canvas management. Check Back, touch, keyboard, reverse scroll, reduced motion, portrait, short landscape and the GitHub Pages prefix. Update the phone End-key test for the new destination. Run `npm test`, `npm run build` and `CHROME=/usr/bin/chromium node tests/landing.js`. Review stills and a motion preview. Update this file and stop before Section 09.
+
+## 07 · Treasure vault handoff
+
+**Completed** — `917dd6f` on `main`. The heart from the crypt’s tally rises into a winged medal. Five selectable treasures explain Against All Odds, Practice with Undo, replaying the ACES seed, Statistics and Continue. Selection is local to the page. It never unlocks achievements or writes progress. **Start Your First Run** opens `./play/`.
+
+**Scroll boundary** — After 105, 125, 100, 135, 115 and 135svh, the vault adds 125svh. At `#vault` (position 7), the selected treasure floats in front of the doorway, or to the left in short landscape. See `.treasury` in `index.html`, `src/landing/vault.js`, `vault.css` and `entrance.js`. Extend the sticky stage, pass control of the CTA and canvas to sunrise, and stop the vault’s resting animations when leaving.
+
+**Art** — `vault.webp` and `vault-portrait.webp` are new paintings based on the game’s crypt. The door is centred horizontally in both. `treasures.webp` is a transparent sprite sheet with five CSS windows. `lightVault` follows the painted torch, candle and coin positions at 12 fps. Original PNGs are outside Git under `/workspace/generated_images/` with prefixes `exec-fe100`, `exec-a347` and `exec-3090`.
+
+**Verified** — Build, 39 unit tests and Chromium checks under the Pages prefix. Checked the five choices, keyboard, touch, rotation, Back, reverse scroll, reduced motion, no-script layout, game menu and save preservation. Physical devices and Safari remain untested. Previews outside Git in `/workspace/scratch/vault/` include `Desktop.png`, `Phone.png` and `Scoundrel-Vault.mp4`.
 
 ## 06 · Crypt handoff
 
-**Completed** — `fb9263f` on `main`. The library chevron or scroll takes visitors through the arch to **Same deck. One shot.** The squares follow an actual Classic win on seed `EXAMPLE1098`. The move sequence is in `src/landing/crypt.js`. Room 15 costs 8 HP, leaving 1. The 15 radio buttons show each room's net change and remaining health. Colour, icon and text distinguish the three outcomes. **Play Today’s Dungeon** opens `./play/?daily=1` via the usual Daily dialog. It does not start a scored attempt. Valid seed and hero parameters take priority.
-
-**Scroll boundary** — The crypt adds 135svh after 105, 125, 100, 135 and 115svh. At `#crypt` (position 6) the winged tablet floats between the statues, or on the right in short landscape. See `src/landing/crypt.js`, `crypt.css`, `wing.svg`, `entrance.js` and `.catacombs` in `index.html`. The crypt uses `room-5.webp`, its portrait version and ambience index 4. Extend the stage list and anchor geometry. Transfer the active canvas, focus and CTA, and keep the tablet usable on return.
-
-**Verified** — Build, 39 unit tests and Chromium landing checks under the Pages prefix. Tested keyboard, touch, rotation, reduced motion, Back, reverse scroll, Classic save preservation, fresh and resumed Daily attempts, completed results and local date rollover. Daily gameplay checks passed with the built HTML served via an offline Playwright route because Cloud Chromium blocks direct file URLs. Physical phones and Safari remain untested. Stills and video outside Git in `/workspace/scratch/crypt/` include `Desktop.png`, `Phone.png` and `Scoundrel-Crypt.mp4`.
+**Live** — `7653f1f` reached `main` and deployed. The crypt’s squares follow a Classic win on seed `EXAMPLE1098`. Room 15 costs 8 HP, leaving 1. See `src/landing/crypt.js` and `crypt.css`. The crypt uses `room-5.webp`, its portrait variant and ambience index 4. **Play Today’s Dungeon** opens `./play/?daily=1` without starting the attempt. Valid seed and hero parameters take priority.
 
 ## 05 · Arcane library handoff
 
