@@ -1,0 +1,217 @@
+.journey { --reveal: 135svh; }
+.smithy { position: relative; }
+
+#forge {
+  position: absolute;
+  bottom: 0;
+  height: var(--screen);
+}
+
+.travel .smithy {
+  margin-top: calc(-1 * (var(--screen) + var(--reveal)));
+  height: calc(var(--screen) + var(--reveal));
+  pointer-events: none;
+}
+
+.travel .forge { position: sticky; top: 0; }
+
+.temple .descend {
+  position: absolute;
+  right: max(2cqw, env(safe-area-inset-right));
+  bottom: max(4cqh, env(safe-area-inset-bottom));
+  display: grid;
+  place-items: center;
+  width: max(44px, 7cqh);
+  height: max(44px, 7cqh);
+  color: #ffde84;
+  pointer-events: auto;
+}
+
+.temple:not(.ready) .descend { visibility: hidden; }
+.descend svg { width: 54%; filter: drop-shadow(0 3px #09051b); }
+.descend:hover { color: #fffce0; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .descend svg { animation: beckon 1.6s steps(4) infinite; }
+}
+
+.forge {
+  height: var(--screen);
+  position: relative;
+  overflow: hidden;
+  container-type: size;
+  isolation: isolate;
+}
+
+.furnace {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  width: max(100%, 142cqh);
+  height: max(100%, 48cqw);
+  background: #16081c url(../assets/images/room-4.webp) center / 100% 100%;
+  image-rendering: pixelated;
+}
+
+.furnace canvas { width: 100%; height: 100%; }
+.furnace::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 34% 59% at 27% 48%, #09051cdd 8%, #10041b98 52%, transparent 90%),
+    linear-gradient(#0b031b91, #18061840 57%, #24051950 78%, #08071bbd);
+  box-shadow: inset 0 0 15cqh 4cqh #0d001999;
+}
+
+.dragon {
+  position: absolute;
+  width: min(59.5cqw, 115cqh);
+  aspect-ratio: 1402 / 1122;
+  right: max(-1.3cqw, 50cqw - 105cqh);
+  bottom: clamp(2cqh, 32cqh - 14cqw, 16cqh);
+  transform-origin: 30.8% 43%;
+}
+
+.dragon::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 53% 8% at 55% 93%, #10021a 52%, transparent);
+}
+
+.dragon img, .dragon canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+
+.dragon img {
+  filter: drop-shadow(0 .7cqh .7cqh #1d0018ac);
+  mask-image: linear-gradient(to right, transparent, black 4%);
+}
+.dragon canvas { left: -15%; width: 120%; height: 110%; }
+
+/* The four clipped pieces are just the rim and banner of the original card.
+   Its artwork dissolves beneath the matching eye on the larger dragon. */
+.breakout { display: none; }
+.travel .breakout {
+  display: block;
+  position: absolute;
+  width: min(60cqw, 46cqh);
+  aspect-ratio: 504 / 722;
+  transform-origin: 50.7% 30.1%;
+  filter: drop-shadow(0 0 2cqh #ff670ab0);
+}
+
+.breakout::before, .breakout i {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url(./cards/red-dragon.webp) center / 100% 100% no-repeat;
+}
+
+.breakout::before { opacity: var(--portrait); }
+.breakout i:nth-child(1) {
+  clip-path: polygon(0 0, 86% 0, 80% 6%, 28% 6%, 28% 22%, 0 22%);
+}
+.breakout i:nth-child(2) {
+  clip-path: polygon(86% 0, 100% 0, 100% 72%, 93% 67%, 93% 6%, 80% 6%);
+}
+.breakout i:nth-child(3) {
+  clip-path: polygon(0 75%, 7% 67%, 93% 67%, 100% 72%, 100% 100%, 0 100%);
+}
+.breakout i:nth-child(4) {
+  clip-path: polygon(0 22%, 7% 22%, 7% 67%, 0 75%);
+}
+
+.challenge {
+  position: absolute;
+  inset: 0 auto 0 max(2cqw, 50cqw - 82cqh);
+  width: min(42cqw, 74cqh);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  text-shadow: 0 .07em #200415, 0 0 .2em #180818, 0 0 .5em #180818;
+}
+
+.warning {
+  background: radial-gradient(ellipse closest-side, #0a061bd9, transparent);
+}
+.challenge .crest { color: #ff9564; font-size: min(2.6cqw, 4.5cqh); }
+.challenge .crest svg { width: 1.15em; }
+
+.challenge h2 {
+  margin: 2.4cqh 0 3.25cqh;
+  font-size: min(6.15cqw, 10.75cqh);
+  font-weight: normal;
+  line-height: .9;
+  white-space: nowrap;
+}
+
+.challenge h2 span { display: block; color: #ffbe53; }
+.challenge p {
+  width: 89%;
+  text-wrap: balance;
+  font-size: min(2.52cqw, 4.45cqh);
+  line-height: 1.1;
+  margin: auto;
+}
+
+.hearts {
+  display: flex;
+  justify-content: center;
+  gap: .06em;
+  margin-top: 3.25cqh;
+  font-size: min(1.62cqw, 2.82cqh);
+  filter: drop-shadow(0 .15em #100418);
+}
+
+.hearts .heart { width: 1em; color: #ff394f; }
+.hearts .heart:nth-child(5n+6) { margin-left: .32em; }
+.hearts .spent { color: #743043; }
+.hearts .spent path { fill: currentColor; }
+.hearts .spent path:last-child { fill: #bb5761; }
+.challenge .play { margin-top: 5.6cqh; pointer-events: auto; }
+.challenge .play span { font-size: .84em; }
+
+@media (9/10 < aspect-ratio <= 7/5) {
+  .dragon { width: 74cqw; right: -16cqw; bottom: 10cqh; }
+  .challenge { left: 1.5cqw; width: 44cqw; }
+  .challenge h2 { font-size: 6.5cqw; }
+  .challenge p { font-size: 3.1cqw; }
+  .challenge .play { font-size: 4.4cqw; }
+  .hearts { font-size: 1.8cqw; }
+}
+
+@media (max-aspect-ratio: 9/10) {
+  .furnace {
+    width: max(100%, 46cqh);
+    height: max(100%, 150cqw);
+    background-image: url(../assets/images/room-4-portrait.webp);
+  }
+  .furnace::after {
+    background: linear-gradient(#08071bed, #12061dcc 33%, #15082155 55%, #16051440 76%, #08071be0);
+  }
+  .dragon {
+    width: min(105cqw, 60cqh);
+    left: calc(50% - min(52.5cqw, 30cqh));
+    bottom: max(14cqh, 37cqh - 42cqw);
+  }
+  .challenge { inset: 0; width: auto; justify-content: space-between; }
+  .challenge .crest { font-size: 3.25cqh; }
+  .warning { padding-top: max(3.25cqh, env(safe-area-inset-top)); }
+  .challenge h2 { font-size: min(13cqw, 7.5cqh); margin: 1.35cqh 0 1.9cqh; }
+  .challenge p { font-size: min(6.4cqw, 3.5cqh); max-width: 16em; }
+  .hearts { font-size: min(3.68cqw, 2.1cqh); margin-top: 2.2cqh; }
+  .challenge .play { margin: 0 0 max(3.2cqh, env(safe-area-inset-bottom)); }
+}
+
+.rising .choices button:last-child .draw { visibility: hidden; }
+.rising .descend, .rising .play { visibility: hidden; }

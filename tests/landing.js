@@ -20,6 +20,12 @@ try {
   const play = page.getByRole('link', { name: 'Play for Free' });
   const enter = page.getByRole('link', { name: 'Enter the Dungeon' });
   const launch = page.getByRole('link', { name: 'Try This Dungeon' });
+  const descend = page.getByRole('link', { name: 'Meet the Red Dragon' });
+  const face = page.getByRole('link', { name: 'Face the Dungeon' });
+  const forgeVisible = () => page.waitForFunction(() =>
+    Math.abs(document.querySelector('#forge').getBoundingClientRect().top) <= 1 &&
+    document.querySelector('.furnace canvas').width === (matchMedia('(max-aspect-ratio: 9/10)').matches ? 216 : 480) &&
+    document.querySelectorAll('.hearts .spent').length === 14);
   const cards = page.locator('.choices button');
   const reset = page.locator('.reset');
   const roomVisible = () => page.waitForFunction(() =>
@@ -55,6 +61,18 @@ try {
   await cards.last().click();
   assert.equal(await page.textContent('.health span'), '6 / 20');
   assert.match(await page.textContent('#prompt'), /Remedy follows/);
+  await descend.click();
+  await forgeVisible();
+  await page.keyboard.press('Tab');
+  assert(await face.evaluate((el) => el === document.activeElement));
+  assert(await page.locator('.temple').evaluate((el) => el.inert));
+  await page.setViewportSize({ width: 844, height: 390 });
+  await forgeVisible();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await forgeVisible();
+  await page.goBack();
+  await roomVisible();
+  assert.equal(await page.textContent('.health span'), '6 / 20');
   await reset.click();
   await page.goBack();
   await deckVisible();
@@ -67,19 +85,28 @@ try {
     await page.waitForFunction(() => document.querySelector('.valley img').naturalWidth);
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     // Arrive at the hall, finish the deal, then carry the cards into the temple.
-    for (const progress of [0, .5, 1, 1.5, 2, 2.3, 2.7, 3, 2, 1.5, 0]) {
+    for (const progress of [0, .5, 1, 1.5, 2, 2.3, 2.7, 3, 3.2, 3.5, 4, 3, 2, 1.5, 0]) {
       await page.evaluate((progress) => {
         const gallery = document.querySelector('.gallery');
         const top = Math.min(progress, 1) * gallery.offsetTop
           + Math.min(1, Math.max(0, progress - 1)) * document.querySelector('#deck').offsetTop
-          + Math.max(0, progress - 2) * document.querySelector('#first-room').offsetTop;
+          + Math.min(1, Math.max(0, progress - 2)) * document.querySelector('#first-room').offsetTop
+          + Math.max(0, progress - 3) * document.querySelector('#forge').offsetTop;
         scrollTo({ top, behavior: 'instant' });
       }, progress);
       await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
-      const action = progress > 2.48 ? launch : progress > 1 ? enter : play;
+      const action = progress > 3 ? face : progress > 2.48 ? launch : progress > 1 ? enter : play;
       const box = await action.boundingBox();
       assert(box.y >= 0 && box.y + box.height <= height, 'Play stays on screen during travel');
       await action.click({ trial: true });
+      if (progress === 4) {
+        await forgeVisible();
+        assert.equal(await page.locator('.hearts .heart:not(.spent)').count(), 6);
+        assert(await page.locator('.dragon img').evaluate((el) => el.naturalWidth > 0));
+        const copy = await page.locator('.warning').boundingBox();
+        assert(copy.y >= 0 && copy.y + copy.height < box.y && copy.x >= 0 && copy.x + copy.width <= width,
+          `forge text clipped at ${width} × ${height}`);
+      }
       if (progress === 1.5) {
         const captions = await page.locator('figcaption').evaluateAll((items) => items.map((el) => +getComputedStyle(el).opacity));
         assert(captions[0] > 0 && captions[2] === 0, 'the monster appears before the potion');
@@ -123,6 +150,11 @@ try {
   assert.equal(await page.textContent('.health span'), '19 / 20');
   assert.match(await page.textContent('#prompt'), /Elder Root follows/);
   assert.equal(await page.locator('.choices button:enabled').count(), 0);
+  await descend.click();
+  await forgeVisible();
+  assert(await page.evaluate(() => scrollY === 3 * innerHeight));
+  await page.goBack();
+  await roomVisible();
   assert.equal(await page.evaluate(() => localStorage.length), 0);
   assert(!requests.some((url) => /\/play\/|\.mp3|\/(bosses|weapons|potions)-/.test(url)), 'game media loaded early');
 
@@ -164,14 +196,33 @@ try {
   assert.match(await phone.textContent('#prompt'), /Remedy follows/);
   await phone.locator('.reset').tap();
   assert.equal(await phone.textContent('.health span'), '20 / 20');
+  await phone.locator('.choices button').first().tap();
+  await phone.keyboard.press('End');
+  await phone.waitForFunction(() => document.querySelectorAll('.hearts .spent').length === 14);
+  await phone.locator('#first-room').evaluate((el) => el.scrollIntoView({ behavior: 'instant' }));
+  await phone.waitForSelector('.temple:not([inert]) .played');
+  assert.match(await phone.textContent('.blade span'), /Frostfang/);
+  for (const index of [2, 1]) await phone.locator('.choices button').nth(index).tap();
+  await phone.locator('.descend').tap();
+  await phone.waitForFunction(() => document.querySelectorAll('.hearts .spent').length === 14);
+  await phone.goBack();
+  await phone.waitForSelector('.temple:not([inert]) .held');
+  assert.match(await phone.textContent('#prompt'), /Red Dragon follows/);
+  await phone.goto(home + '#forge');
+  await phone.waitForFunction(() => document.querySelectorAll('.hearts .spent').length === 14);
+  await phone.locator('.challenge .play').tap();
+  await phone.waitForURL(home + 'play/', { waitUntil: 'commit' });
+  assert.equal(phone.url(), home + 'play/');
   await phone.close();
   const staticPage = await browser.newPage({ javaScriptEnabled: false });
   await staticPage.goto(home);
   assert.equal(await staticPage.locator('.deal .play').getAttribute('href'), './play/');
   assert(await staticPage.locator('.encounter').isHidden());
+  assert(await staticPage.locator('.dragon img').isVisible());
+  assert.equal(await staticPage.locator('.challenge .play').getAttribute('href'), './play/');
   await staticPage.close();
   assert.deepEqual(errors, []);
-  console.log('Landing, scroll, Play and saved game checks passed');
+  console.log('Landing, temple, forge, Play and saved game checks passed');
 } finally {
   await browser.close();
   await server.close();

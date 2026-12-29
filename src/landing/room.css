@@ -7,10 +7,11 @@
 
 .travel .encounter {
   margin-top: calc(-1 * (var(--screen) + var(--crossing)));
-  height: calc(var(--screen) + var(--crossing));
+  height: calc(var(--screen) + var(--crossing) + var(--reveal));
   pointer-events: none;
 }
 
+.travel #first-room { bottom: var(--reveal); }
 .travel .temple { position: sticky; top: 0; }
 .departing .flight { visibility: hidden; }
 

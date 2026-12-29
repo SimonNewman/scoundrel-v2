@@ -10,6 +10,7 @@
     <link rel="stylesheet" href="/src/landing/entrance.css" />
     <link rel="stylesheet" href="/src/landing/deck.css" />
     <link rel="stylesheet" href="/src/landing/room.css" />
+    <link rel="stylesheet" href="/src/landing/forge.css" />
     <script type="module" src="/src/landing/entrance.js"></script>
   </head>
   <body>
@@ -151,6 +152,36 @@
             </button>
           </div>
           <a class="play" href="./play/?seed=ACES"><span>Try This Dungeon</span></a>
+          <a class="descend" href="#forge" aria-label="Meet the Red Dragon">
+            <svg viewBox="0 0 16 10" shape-rendering="crispEdges" aria-hidden="true">
+              <path fill="currentColor" d="M0 0h3v1h2v1h2v1h2V2h2V1h2V0h3v2h-2v1h-2v1h-2v1H6V4H4V3H2V2H0zM3 5h2v1h2v1h2V7h2V6h2v2h-2v1H9v1H7V8H5V7H3z"/>
+            </svg>
+          </a>
+        </div>
+      </section>
+      <section class="smithy" aria-labelledby="forge-title">
+        <div id="forge" aria-hidden="true"></div>
+        <div class="forge">
+          <div class="furnace" aria-hidden="true">
+            <canvas width="480" height="270"></canvas>
+          </div>
+          <div class="dragon">
+            <img src="/src/landing/red-dragon.webp" width="1402" height="1122" fetchpriority="low"
+              alt="A horned crimson dragon spreads its wings and breathes fire in the forge." />
+            <canvas width="420" height="308" aria-hidden="true"></canvas>
+          </div>
+          <div class="breakout" aria-hidden="true">
+            <i></i><i></i><i></i><i></i>
+          </div>
+          <div class="challenge">
+            <div class="warning">
+              <div class="crest" aria-hidden="true"></div>
+              <h2 id="forge-title">One wrong move. <span>Fourteen damage.</span></h2>
+              <p>Fight the Red Dragon bare-handed and you’ll lose 14 of your 20 health.</p>
+              <div class="hearts" aria-hidden="true"></div>
+            </div>
+            <a class="play" href="./play/"><span>Face the Dungeon</span></a>
+          </div>
         </div>
       </section>
     </main>
