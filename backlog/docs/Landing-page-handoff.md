@@ -2,18 +2,18 @@
 id: doc-3
 title: Landing page handoff
 created_date: '2026-12-28T19:00:58Z'
-updated_date: '2026-12-29T07:28:24Z'
+updated_date: '2026-12-29T07:45:55Z'
 labels:
   - design
   - website
 ---
 # Scoundrel landing page handoff
 
-**Next run — 04 · The forge.** Sections 01 and 02 are live on `main`. Section 03 is ready for review on `codex/landing-03-first-room`. Start from the review branch if the temple hasn't reached `main`. Handle requested revisions first.
+**Next run — 05 · The arcane library.** Sections 01–03 are live on `main`. Section 04 is ready for review on `codex/landing-04-forge`. Start from that branch if the forge hasn't reached `main`. Handle requested revisions first.
 
 **Start prompt**
 
-> Read `backlog/docs/Landing-page-handoff.md` in `SimonNewman/scoundrel-v2`. Build only Section 04. Extend the actual Red Dragon card art into a full pixel-art dragon that breaks out into the forge on scroll. Preserve the playable room, test both directions on desktop and mobile, update the handoff for Section 05 and link the Markdown and motion preview. Stop before the library.
+> Read `backlog/docs/Landing-page-handoff.md` in `SimonNewman/scoundrel-v2`. Build only Section 05. Scroll from the Red Dragon into the arcane library, let visitors choose between Scoundrel, Wizard and Ranger and show how the purple Shrine works. Use the actual game art and current Adventure rules. Verify the CTA, responsive layout, keyboard and motion, update the Markdown handoff for Section 06 and link it with a preview. Stop before the crypt.
 
 ## How to work
 
@@ -21,29 +21,32 @@ Spend the run on one polished section, including its responsive layout, artwork,
 
 Start with this file, `AGENTS.md`, the current Git state and only the references needed for this section. Check the remote points to `SimonNewman/scoundrel-v2`. Use the [product proposal](Scoundrel-product-proposal-and-roadmap.md) for vision and the current game for claims about what is playable.
 
-## 04 · The forge
+## 05 · The arcane library
 
-**First step** — Run `npm run dev` and open `/#first-room` on desktop and phone. Look at the dragon before playing, after defeating it and after carrying it. Compare `src/landing/cards/red-dragon.webp` with tile 12 (bottom left of the four-by-four sheet) in `src/assets/images/bosses.webp` using the game's crop in `src/artwork.js`. Inspect both `room-4.webp` and `room-4-portrait.webp` in that images folder.
+**First step** — Start `npm run dev`, open `/#forge` on desktop and phone and inspect the final dragon pose. In `/play/`, follow Play Game → Adventure and compare the three playable heroes. Check `src/game/heroes.js`, `src/game/deck.js`, `src/dialogs/Adventure.js` and the product proposal. The shipped prototype determines the claims.
 
-**Goal** — Make the scale of a single monster feel startling. Suggested headline — **One wrong move. Fourteen damage.** Supporting copy — “Face the Red Dragon bare-handed and it takes 14 of your 20 health.” Keep this a showcase of the real strength-14 Classic monster. Avoid promising a separate boss fight or a scripted next room.
+**Goal** — Show how the same danger feels different with each hero. Suggested heading — **How will you survive?** Keep the Adventure prototype label visible. Give each playable hero a distinct portrait, a short pitch and one concrete choice the player can make. Let visitors switch heroes by touch, mouse and keyboard with clear selected states. Keep their selection while scrolling.
 
-- Start with the game's own artwork as the visual reference. Extend the existing snout, horns, eye, teeth, flame, scales and palette into a full silhouette with wings, claws and a curling tail. Keep the chunky card pixels and crisp warm highlights. Prepare transparent, optimised landing assets. Keep the game sheets unchanged. Check the head against the actual card at the transition size.
-- Use scroll to bring the fourth card forward, let the frame separate and reveal the dragon against the forge. Make space for the face, wings, copy and CTA on wide screens. Compose a separate portrait view with the face and fire visible. Look at `drawRoom(ctx, 3, t)` in `src/effects/roomAmbience.js` for matching forge embers. Keep any extra motion restrained.
-- Treat this as a visual transition that works at every encounter state. Leave the demo playable and preserve its outcome when scrolling back. Use a separate visual copy if needed. Once the forge is visible, keep covered controls out of keyboard focus. Extend the scroll and rotation calculations beyond position 3 without changing previous distances. Provide a composed still for reduced motion.
-- Offer **Face the Dungeon** via `./play/`. Keep **Try This Dungeon** in the temple. End with the dragon framed against the forge and space for the next transition. Stop before Section 05.
-- Check the untouched, partially played, dragon defeated and dragon carried states, reverse scroll, deep links, touch, keyboard, device rotation and reduced motion. Run `npm test`, `npm run build` and `CHROME=/usr/bin/chromium node tests/landing.js`. Review desktop and phone stills and a motion preview. Update this handoff.
+- Scoundrel relies on the cards alone, with a 44-card deck and no Shrines. Wizard starts with one spell charge and can destroy a monster with Fireball. Ranger starts with a reusable backpack and can store a weapon or potion. Ranger starts with zero tactical charges. Leave Knight and planned content out.
+- Show the purple **Shrine** for Wizard and Ranger. Each has two Shrines in a 46-card dungeon. Channel one for a spell or tactical charge. The real card uses `magic.png` tile 0. Ranger seed `901` was verified to deal Shrine, Goblin, Shrine and Mimic. Use it to capture a Shrine face from the game. Keep the visual distinction between character portraits and card faces.
+- See `src/artwork.js` for the original hero crops in `icons.webp` tile 0 and `heroes.webp` tiles 0 and 1. Extend from those portraits where needed and keep the current costumes, faces and pixel scale. Export only what this section needs. Preserve the original game sheets.
+- Carry the last sparks from the forge into cool motes against `room-3.webp` and `room-3-portrait.webp`. Use the game's library ambience at index 2. Leave the preceding four scroll distances intact. Keep the library readable with reduced motion, and finish with space for the next descent.
+- Offer **Explore Adventure**. For a direct launch, open the existing Adventure chooser at the selected hero with a relative URL, preserve the confirmation step and verify Continue still works. Never auto-start or overwrite a save. If linking to the normal `./play/` menu, tell visitors how to reach Adventure there.
+- Test switching and persistence, keyboard focus, touch, portrait and landscape, rotation, Back, reduced motion, reverse scrolling to the playable room, saved runs and the Pages prefix. Run `npm test`, `npm run build` and `CHROME=/usr/bin/chromium node tests/landing.js`. Review stills and a motion preview. Update this file and stop before Section 06.
+
+## 04 · Forge handoff
+
+**Completed** — `17fa1d4` on `codex/landing-04-forge`. Scroll or use the gold chevron in the temple to bring Red Dragon forward. Its frame breaks open around the eye and the full creature breathes fire into the forge. Fourteen of twenty hearts go dark. **Face the Dungeon** opens the normal `./play/` menu. This illustrates bare-handed damage independently of the player's demo result. Awaiting user review.
+
+**Art** — `src/landing/red-dragon.webp` is the transparent 1402 × 1122 illustration extended from `bosses.webp` tile 12. The original card remains in `src/landing/cards/red-dragon.webp`. The game sheets are unchanged. The room uses `room-4.webp`, its portrait variant and the forge ambience at index 3. The full-resolution source is outside Git in `/workspace/generated_images/exec-33e799c4-2a56-4031-bdb7-41cd02a7f8e2.png`.
+
+**Scroll boundary** — After the first 105, 125 and 100svh, the forge adds 135svh. At `#forge` (position 4), the dragon is at scale 1 on the right or below the copy in portrait. Six hearts remain lit. Only the forge CTA is active in motion mode. See `src/landing/forge.js`, `forge.css`, `entrance.js` and `.smithy` in `index.html`. When adding the library, extend the stage list and anchor geometry, switch the active canvas and release the forge controls as the library takes focus. Keep the card animation independent of the interactive room.
+
+**Verified** — Production build, 39 tests and the landing browser checks passed under the Pages prefix. Checked all dragon states, touch, keyboard, reverse scroll, rotation, browser history, reduced motion, no-script layout and game links. Chromium emulation only. Safari and physical devices remain untested. Previews outside Git in `/workspace/scratch/forge/` include `Desktop.png`, `Phone.png`, `Phone-split.png` and `Scoundrel-Forge.mp4`.
 
 ## 03 · Temple handoff
 
-**Completed** — `8638f47` on `codex/landing-03-first-room`. The three cards move into their actual Classic slots as Red Dragon turns over. Equip Frostfang, choose a fight and resolve one more card. The remaining card follows you. Health, damage, weapon limit, legal choices, carry-over and Reset all work locally. No demo saves, stats, Daily progress or audio. Await user review.
-
-**Reuse** — `src/landing/encounter.js` uses the pure game rules. `src/landing/room.js` drives the controls and reversible card movement. See `room.css` and the last `.choices button .draw` in `index.html` for the dragon. All four faces in `src/landing/cards/` come from the shipped renderer. Regenerate after a build with `CHROME=/usr/bin/chromium node scripts/export-cards.js`. Keep game sheets out of the site bundle.
-
-**Scroll boundary** — `src/landing/entrance.js` drives 105svh to the hall, 125svh for the deal and 100svh for the temple. The end of `#first-room` travel is position 3. The ruins are at scale 1 under a four-card row or portrait grid. Red Dragon sits on the right or bottom right and can be untouched, actionable, defeated or held. Scrolling never makes a move. Without JavaScript the hall links straight to the game.
-
-**Launch** — **Try This Dungeon** opens `./play/?seed=ACES`. Setup accepts a seed up to 32 characters and still asks before replacing an active save with moves. Choose Classic to replay the same deal from the start. The hero still opens the normal game at `./play/`.
-
-**Verified** — Production build, 39 tests, landing checks under the Pages prefix, both fight orders, healing, reset, keyboard, touch, reverse scroll, rotation, browser back, reduced motion, no-script fallback, seeded setup and Continue passed. Chromium blocked direct `file://` access. The game, menu, Daily, Adventure and motion suites passed with the built HTML served through an offline Playwright route. Safari and physical devices remain untested. Previews live outside Git in `/workspace/scratch/room/` as `Desktop.png`, `Phone-choice.png` and `Scoundrel-Room.mp4`. The preview scripts are in the same folder.
+**Live** — Approved `d63fd66` was pushed to `main`. GitHub Pages deployed successfully. In `#first-room`, the visitor equips Frostfang, chooses a fight, resolves a third card and sees which card follows. The demo runs locally with no saves, stats, Daily progress or audio. **Try This Dungeon** opens `./play/?seed=ACES` in setup. Selecting Classic starts the same deal and respects the existing replacement confirmation. See `src/landing/encounter.js`, `room.js` and `room.css`. Regenerate the four faces after a build with `CHROME=/usr/bin/chromium node scripts/export-cards.js`.
 
 ## 02 · Castle hall handoff
 
