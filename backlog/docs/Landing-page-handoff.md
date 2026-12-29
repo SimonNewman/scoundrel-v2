@@ -2,18 +2,18 @@
 id: doc-3
 title: Landing page handoff
 created_date: '2026-12-28T19:00:58Z'
-updated_date: '2026-12-29T15:49:20Z'
+updated_date: '2026-12-29T16:05:10Z'
 labels:
   - design
   - website
 ---
 # Scoundrel landing page handoff
 
-**Next run — 08 · Sunrise.** Sections 01–07 are on `main`. Start from the latest `main`. Handle requested revisions first.
+**Next run — 09 · Stone footer.** Sections 01–08 are on `main`. Start from the latest `main`. Handle requested revisions first.
 
 **Start prompt**
 
-> Read `backlog/docs/Landing-page-handoff.md` in `SimonNewman/scoundrel-v2`. Build only Section 08. Take visitors through the vault doors into the game’s victory landscape, ask “Will you make it out alive?” and invite them to play for free. Verify the game link, responsive layout, motion, keyboard, touch and saves. Update this handoff for Section 09 and link it with a preview. Stop before the footer.
+> Read `backlog/docs/Landing-page-handoff.md` in `SimonNewman/scoundrel-v2`. Build only Section 09, the stone footer below Sunrise. Credit Zach Gage and Kurt Bieg, add useful links, Play Game and Back to top. Check the journey in both directions, all game links and saves on desktop and mobile. Update the handoff with any outstanding review or release work, link it and include a preview. This is the last section.
 
 ## How to work
 
@@ -21,26 +21,28 @@ Spend the run on one polished section, including its responsive layout, artwork,
 
 Start with this file, `AGENTS.md`, the current Git state and only the references needed for this section. Check the remote points to `SimonNewman/scoundrel-v2`. Use the [product proposal](Scoundrel-product-proposal-and-roadmap.md) for vision and the current game for claims about what is playable.
 
-## 08 · Sunrise
+## 09 · Stone footer
 
-**First step** — Inspect `/#vault` at desktop and phone sizes with each treasure selected. Compare the vault doorway with the two victory backgrounds in `src/assets/images/`. Check `src/artwork.js` and the victory routine in `src/effects/roomAmbience.js` for framing, sunbeams, vines and gem glints.
+**First step** — Open `#sunrise` at desktop, phone portrait and short landscape sizes. Look at the foreground stone steps, the two chests and the space below the ruby button. Match the pixel scale, deep violet shadows and sunlit edges of the masonry.
 
-**Goal** — Close the journey with **Will you make it out alive?** and **Play Scoundrel for Free**. Let the scenery carry this moment. Keep the question open so the visitor gets to decide the outcome by playing.
+**Goal** — Finish the page with a compact stone footer. Let the visitor keep scrolling naturally past the sunrise. Leave the entire landscape visible at its anchor. A semantic `<footer>` after `</main>` can sit in normal flow without another pinned scene. Keep credits and links as legible HTML with generous touch targets and visible focus.
 
-- Scroll forward from the vault. Let the last treasure recede, draw the eye to the gold slit between the doors and widen it into morning light. A masked reveal can follow the stone arch. Keep the light gradual, with a clear still composition for reduced motion. Restore the chosen treasure on reverse scroll.
-- Use the actual `victory.webp` and `victory-portrait.webp` with ambience index 5. The hallway torch coordinates in `entrance.js` are specific to the earlier rooms. Use the victory ambience on its own. Protect the view through the arch when placing type and the ruby CTA. Leave the lower stone edge available for the footer.
-- Link **Play Scoundrel for Free** to the ordinary relative `./play/` menu. Keep Continue, all seed, hero and Daily links and the saved run intact. No automatic game start or progress changes.
-- Extend the existing scroll distances, focus handoff, rotation and canvas management. Check Back, touch, keyboard, reverse scroll, reduced motion, portrait, short landscape and the GitHub Pages prefix. Update the phone End-key test for the new destination. Run `npm test`, `npm run build` and `CHROME=/usr/bin/chromium node tests/landing.js`. Review stills and a motion preview. Update this file and stop before Section 09.
+- Credit the original game with “Scoundrel was designed by Zach Gage and Kurt Bieg.” Verify any other attribution or external destination before including it. Use a small set of useful links, such as the playable demo at `#first-room` and the Daily Dungeon at `#crypt`.
+- Link **Play Game** to the relative `./play/` menu and **Back to top** to `#entrance`. Check Tab and Shift+Tab across the footer boundary and focus after returning to the hero. Preserve the selected hero, demo and vault treasure. The current hash history handler in `src/landing/entrance.js` listens on `.journey`. It reads the nearest section, so handle footer links separately if you extend it. Check Back and Forward from the footer with an earlier hash still in the URL.
+- In `tests/landing.js`, End on a phone currently lands exactly on Sunrise. Update it to verify the footer and test Sunrise separately. Check rotation while reading the footer, reverse scroll, Home, touch, reduced motion and the no-script page. Keep the existing eight stops intact.
+- Review the full page from the entrance through the footer. Run `npm test`, `npm run build` and `CHROME=/usr/bin/chromium node tests/landing.js` under the Pages prefix. Check the menu, seed, hero and Daily routes and existing saves. Review desktop and mobile previews, then update this file for final review or release only. Stop at 09.
+
+## 08 · Sunrise handoff
+
+**Completed** — `6d32497` on `codex/landing-08-sunrise` for `main`. Scroll past the selected treasure or use the vault chevron. The two painted door panels swing inward, revealing the victory valley. “Will you make it out alive?” appears above the skyline on desktop and below the adventurer on phones. **Play Scoundrel for Free** opens the standard `./play/` menu. Reverse scroll restores the chosen treasure. In-page links now record the visible room for Back, including when the URL still points to an earlier stop.
+
+**Boundary** — `#sunrise` is position 8, after 105, 125, 100, 135, 115, 135, 125 and 140svh. See `.escape` in `index.html`, `src/landing/sunrise.js`, `sunrise.css`, `vault.css` and `entrance.js`. The game’s `victory.webp` and `victory-portrait.webp` use ambience 5 with a pixel glint on the sword. The last viewport ends on the stone steps. Reduced motion and no-script visitors get a still scene with the same game link.
+
+**Verified** — Production build, 39 unit tests and Chromium checks under the Pages prefix. Checked six viewport sizes, keyboard, emulated touch, rotation, reverse scroll, Back, reduced motion, no script, menu access and save preservation. Physical devices and Safari remain untested. See `Desktop.png`, `Phone.png` and `Scoundrel-Sunrise.mp4` in `/workspace/scratch/sunrise/` outside Git.
 
 ## 07 · Treasure vault handoff
 
-**Completed** — `917dd6f` on `main`. The heart from the crypt’s tally rises into a winged medal. Five selectable treasures explain Against All Odds, Practice with Undo, replaying the ACES seed, Statistics and Continue. Selection is local to the page. It never unlocks achievements or writes progress. **Start Your First Run** opens `./play/`.
-
-**Scroll boundary** — After 105, 125, 100, 135, 115 and 135svh, the vault adds 125svh. At `#vault` (position 7), the selected treasure floats in front of the doorway, or to the left in short landscape. See `.treasury` in `index.html`, `src/landing/vault.js`, `vault.css` and `entrance.js`. Extend the sticky stage, pass control of the CTA and canvas to sunrise, and stop the vault’s resting animations when leaving.
-
-**Art** — `vault.webp` and `vault-portrait.webp` are new paintings based on the game’s crypt. The door is centred horizontally in both. `treasures.webp` is a transparent sprite sheet with five CSS windows. `lightVault` follows the painted torch, candle and coin positions at 12 fps. Original PNGs are outside Git under `/workspace/generated_images/` with prefixes `exec-fe100`, `exec-a347` and `exec-3090`.
-
-**Verified** — Build, 39 unit tests and Chromium checks under the Pages prefix. Checked the five choices, keyboard, touch, rotation, Back, reverse scroll, reduced motion, no-script layout, game menu and save preservation. Physical devices and Safari remain untested. Previews outside Git in `/workspace/scratch/vault/` include `Desktop.png`, `Phone.png` and `Scoundrel-Vault.mp4`.
+**Live** — `917dd6f` reached `main` with handoff `aac9ab4`. The crypt’s last heart becomes a winged medal. Five treasures cover Against All Odds, Practice, seeds, Statistics and Continue. **Start Your First Run** opens `./play/`. See `src/landing/vault.js`, `vault.css`, `vault.webp`, `vault-portrait.webp` and `treasures.webp`. The selection stays on the page and writes no progress.
 
 ## 06 · Crypt handoff
 
