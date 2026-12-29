@@ -2,18 +2,18 @@
 id: doc-3
 title: Landing page handoff
 created_date: '2026-12-28T19:00:58Z'
-updated_date: '2026-12-29T07:45:55Z'
+updated_date: '2026-12-29T08:17:14Z'
 labels:
   - design
   - website
 ---
 # Scoundrel landing page handoff
 
-**Next run — 05 · The arcane library.** Sections 01–03 are live on `main`. Section 04 is ready for review on `codex/landing-04-forge`. Start from that branch if the forge hasn't reached `main`. Handle requested revisions first.
+**Next run — 06 · The crypt.** Sections 01–04 are live on `main`. Section 05 is ready for review on `codex/landing-05-library`. Start from that branch if the library hasn't reached `main`. Handle requested revisions first.
 
 **Start prompt**
 
-> Read `backlog/docs/Landing-page-handoff.md` in `SimonNewman/scoundrel-v2`. Build only Section 05. Scroll from the Red Dragon into the arcane library, let visitors choose between Scoundrel, Wizard and Ranger and show how the purple Shrine works. Use the actual game art and current Adventure rules. Verify the CTA, responsive layout, keyboard and motion, update the Markdown handoff for Section 06 and link it with a preview. Stop before the crypt.
+> Read `backlog/docs/Landing-page-handoff.md` in `SimonNewman/scoundrel-v2`. Build only Section 06. Carry the library's purple sparks into the crypt and introduce the Daily Dungeon. Show how players can compare results without spoiling the deal. Make Play Today's Dungeon open the existing Daily dialog safely. Verify scrolling, mobile, keyboard, reduced motion and saved games. Update this Markdown handoff for Section 07 and link it with a preview. Stop before the vault.
 
 ## How to work
 
@@ -21,28 +21,30 @@ Spend the run on one polished section, including its responsive layout, artwork,
 
 Start with this file, `AGENTS.md`, the current Git state and only the references needed for this section. Check the remote points to `SimonNewman/scoundrel-v2`. Use the [product proposal](Scoundrel-product-proposal-and-roadmap.md) for vision and the current game for claims about what is playable.
 
-## 05 · The arcane library
+## 06 · The crypt
 
-**First step** — Start `npm run dev`, open `/#forge` on desktop and phone and inspect the final dragon pose. In `/play/`, follow Play Game → Adventure and compare the three playable heroes. Check `src/game/heroes.js`, `src/game/deck.js`, `src/dialogs/Adventure.js` and the product proposal. The shipped prototype determines the claims.
+**First step** — Run `npm run dev`. Inspect `/#library` at desktop and phone sizes with each hero selected. Open Daily Dungeon from `/play/` and compare fresh, unfinished and completed days. Check `src/game/daily.js`, `src/dialogs/Daily.js`, `tests/daily.js` and the product proposal.
 
-**Goal** — Show how the same danger feels different with each hero. Suggested heading — **How will you survive?** Keep the Adventure prototype label visible. Give each playable hero a distinct portrait, a short pitch and one concrete choice the player can make. Let visitors switch heroes by touch, mouse and keyboard with clear selected states. Keep their selection while scrolling.
+**Goal** — Try **Same deck. One shot.** Everyone gets the same Classic deal for the same local calendar date. The first attempt scores and can be resumed. Invite visitors to compare their route with friends. Keep it clear that playing is free.
 
-- Scoundrel relies on the cards alone, with a 44-card deck and no Shrines. Wizard starts with one spell charge and can destroy a monster with Fireball. Ranger starts with a reusable backpack and can store a weapon or potion. Ranger starts with zero tactical charges. Leave Knight and planned content out.
-- Show the purple **Shrine** for Wizard and Ranger. Each has two Shrines in a 46-card dungeon. Channel one for a spell or tactical charge. The real card uses `magic.png` tile 0. Ranger seed `901` was verified to deal Shrine, Goblin, Shrine and Mimic. Use it to capture a Shrine face from the game. Keep the visual distinction between character portraits and card faces.
-- See `src/artwork.js` for the original hero crops in `icons.webp` tile 0 and `heroes.webp` tiles 0 and 1. Extend from those portraits where needed and keep the current costumes, faces and pixel scale. Export only what this section needs. Preserve the original game sheets.
-- Carry the last sparks from the forge into cool motes against `room-3.webp` and `room-3-portrait.webp`. Use the game's library ambience at index 2. Leave the preceding four scroll distances intact. Keep the library readable with reduced motion, and finish with space for the next descent.
-- Offer **Explore Adventure**. For a direct launch, open the existing Adventure chooser at the selected hero with a relative URL, preserve the confirmation step and verify Continue still works. Never auto-start or overwrite a save. If linking to the normal `./play/` menu, tell visitors how to reach Adventure there.
-- Test switching and persistence, keyboard focus, touch, portrait and landscape, rotation, Back, reduced motion, reverse scrolling to the playable room, saved runs and the Pages prefix. Run `npm test`, `npm run build` and `CHROME=/usr/bin/chromium node tests/landing.js`. Review stills and a motion preview. Update this file and stop before Section 06.
+- Carry the library's light through the arch into `room-5.webp` and its portrait variant. Use the crypt ambience at index 4. Let each scroll step reveal an example result, one room at a time. Leave a lit passage for the vault. Preserve the existing distances and hero selection when scrolling back.
+- Use a clearly labelled example of the game's shared squares. Green means no net health lost, orange means 1–7 lost and red means 8 or more. Explain it accessibly without relying on colour. Keep the deal secret. Avoid invented player counts, live scores or leaderboard claims.
+- Make **Play Today's Dungeon** open the real Daily dialog via a new relative link such as `./play/?daily=1`. Use `showDaily(actions)` with today's local date. Only the player's explicit Play or Resume action should invoke `openDaily`, which can write `scoundrel.daily`. A finished day should offer Copy Result and Practice It. Preserve Continue, seed and hero links.
+- Test fresh, resumed and finished days, local date changes, Back, keyboard, touch, rotation, small screens, landscape, reverse scrolling, reduced motion and the GitHub Pages prefix. Verify opening and dismissing the dialog leaves both save keys untouched. Run `npm test`, `npm run build`, `CHROME=/usr/bin/chromium node tests/landing.js` and the Daily browser checks. Review stills and a motion preview. Update this file and stop before Section 07.
+
+## 05 · Arcane library handoff
+
+**Completed** — `7969363` on `codex/landing-05-library`. From the forge, scroll or use the chevron to summon a hero. Wizard starts selected to show how Fireball handles the dragon. Choose Scoundrel for Frostfang or Ranger for the backpack. Wizard and Ranger show the actual purple Shrine. **Explore Adventure** opens `./play/?hero=wizard` or the chosen hero in the existing Adventure chooser. Starting and replacing a save still require player action. Awaiting review.
+
+**Art** — `src/landing/adventurers.webp` contains three full-body extensions of the original portraits. The transparent source is outside Git at `/workspace/generated_images/exec-72cc9808-383d-4daa-8334-324b6e026f58.png`. The game art is unchanged. After building, `CHROME=/usr/bin/chromium node scripts/export-cards.js` captures the original portraits and card faces, including Shrine from Ranger seed `901`.
+
+**Scroll boundary** — The library adds 115svh after 105, 125, 100 and 135svh. At `#library` (position 5), the hero stands on a luminous circle left of the choices or above them in portrait. The library uses `room-3.webp`, its portrait variant and ambience index 2. See `src/landing/library.js`, `library.css`, `entrance.js` and `.archives` in `index.html`. Extend the stage list and anchor geometry, hand off the active canvas and controls, and keep the primary action visible throughout.
+
+**Verified** — Production build, 39 unit tests and Chromium landing checks under the Pages prefix. Tested hero switching, touch, keyboard, rotation, Back, reverse scroll, reduced motion, the no-script layout and save protection. Game browser suites passed with the built HTML fulfilled offline through Playwright because Cloud Chromium blocks direct file URLs. Physical phones and Safari remain untested. Previews outside Git in `/workspace/scratch/library/` include `Desktop.png`, `Phone-ranger.png` and `Scoundrel-Library.mp4`.
 
 ## 04 · Forge handoff
 
-**Completed** — `17fa1d4` on `codex/landing-04-forge`. Scroll or use the gold chevron in the temple to bring Red Dragon forward. Its frame breaks open around the eye and the full creature breathes fire into the forge. Fourteen of twenty hearts go dark. **Face the Dungeon** opens the normal `./play/` menu. This illustrates bare-handed damage independently of the player's demo result. Awaiting user review.
-
-**Art** — `src/landing/red-dragon.webp` is the transparent 1402 × 1122 illustration extended from `bosses.webp` tile 12. The original card remains in `src/landing/cards/red-dragon.webp`. The game sheets are unchanged. The room uses `room-4.webp`, its portrait variant and the forge ambience at index 3. The full-resolution source is outside Git in `/workspace/generated_images/exec-33e799c4-2a56-4031-bdb7-41cd02a7f8e2.png`.
-
-**Scroll boundary** — After the first 105, 125 and 100svh, the forge adds 135svh. At `#forge` (position 4), the dragon is at scale 1 on the right or below the copy in portrait. Six hearts remain lit. Only the forge CTA is active in motion mode. See `src/landing/forge.js`, `forge.css`, `entrance.js` and `.smithy` in `index.html`. When adding the library, extend the stage list and anchor geometry, switch the active canvas and release the forge controls as the library takes focus. Keep the card animation independent of the interactive room.
-
-**Verified** — Production build, 39 tests and the landing browser checks passed under the Pages prefix. Checked all dragon states, touch, keyboard, reverse scroll, rotation, browser history, reduced motion, no-script layout and game links. Chromium emulation only. Safari and physical devices remain untested. Previews outside Git in `/workspace/scratch/forge/` include `Desktop.png`, `Phone.png`, `Phone-split.png` and `Scoundrel-Forge.mp4`.
+**Live** — Approved `89d20ed` was pushed to `main`. GitHub Pages deployed successfully. At `#forge`, the Red Dragon breaks its frame and breathes fire. Fourteen hearts go dark independently of the demo result. **Face the Dungeon** opens `./play/`. See `src/landing/forge.js`, `forge.css` and `red-dragon.webp`, extended from `bosses.webp` tile 12. The room uses `room-4.webp`, its portrait variant and ambience index 3.
 
 ## 03 · Temple handoff
 
@@ -72,7 +74,7 @@ Each numbered row is a separate run. Keep the primary Play action accessible as 
 | 08 | Sunrise · Reveal the victory landscape and ask “Will you make it out alive?” | Play Scoundrel for Free |
 | 09 | Stone footer · Credits, useful links and final navigation checks. | Play Game and back to top |
 
-**Gameplay continuity** — The verified Classic seed `ACES` deals Frostfang 9, Remedy 4, Elder Root 8 and Red Dragon 14. Equip Frostfang. Striking Elder Root costs 0 HP but limits that weapon to monsters of 8 or less. Striking the dragon first costs 5 HP and leaves Elder Root within reach. The seeded link is implemented. Add and test a Daily link before promising that launch.
+**Gameplay continuity** — The verified Classic seed `ACES` deals Frostfang 9, Remedy 4, Elder Root 8 and Red Dragon 14. Equip Frostfang. Striking Elder Root costs 0 HP but limits that weapon to monsters of 8 or less. Striking the dragon first costs 5 HP and leaves Elder Root within reach. The seed and hero links are implemented. Add and test the Daily link in Section 06.
 
 **Product boundary** — Lead with free Classic. Adventure is a prototype. At planning, the Knight was unavailable and Endless, purchases and legendary encounters were roadmap items. Check `src/game/heroes.js` before promoting classes. Credit original designers Zach Gage and Kurt Bieg.
 
