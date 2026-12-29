@@ -1,0 +1,240 @@
+.journey { --tunnel: 135svh; }
+.catacombs { position: relative; }
+#crypt { position: absolute; bottom: 0; height: var(--screen); }
+.travel .catacombs {
+  margin-top: calc(-1 * (var(--screen) + var(--tunnel)));
+  height: calc(var(--screen) + var(--tunnel));
+  pointer-events: none;
+}
+.travel .crypt { position: sticky; top: 0; }
+
+.crypt {
+  height: var(--screen);
+  position: relative;
+  container-type: size;
+  overflow: hidden;
+  isolation: isolate;
+  text-align: center;
+  text-shadow: 0 .08em #05091e, 0 0 .22em #000619, 0 0 .6em #000619;
+}
+
+.passage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  width: max(100%, 142cqh);
+  height: max(100%, 48cqw);
+  background: #08071b url(../assets/images/room-5.webp) center / 100% 100%;
+  image-rendering: pixelated;
+}
+.passage canvas, .wisps {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+.passage::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(#04081ce8, #07092277 22%, transparent 40% 59%, #050722a6 78%, #05071cce),
+    radial-gradient(ellipse 34% 52%, #0c233b44, #09152c66 55%, transparent);
+  box-shadow: inset 0 0 12cqh 3cqh #04061baf;
+}
+
+.crypt header, .sharing {
+  position: absolute;
+  left: 0;
+  width: 100%;
+}
+.crypt header { top: max(3.6cqh, env(safe-area-inset-top)); }
+.crypt .crest {
+  display: flex;
+  color: #ffdb81;
+  font-size: min(2.5cqw, 3.3cqh);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+.crypt h2 {
+  font-size: min(10.5cqw, 10.8cqh);
+  line-height: .94;
+  font-weight: normal;
+  margin: .8cqh 0 1cqh;
+}
+.crypt h2 span { color: #ffcc61; }
+.crypt p {
+  margin: auto;
+  text-wrap: balance;
+  font-size: min(3.5cqw, 3.55cqh);
+  line-height: 1.02;
+  color: #f1ffff;
+}
+.crypt header p { width: min(92%, 21em); }
+
+.tablet {
+  --unit: min(1cqh, 1.48cqw);
+  position: absolute;
+  left: 50%;
+  top: 48%;
+  translate: -50% -50%;
+  font-size: var(--unit);
+  width: 36em;
+  margin: 0;
+  padding: 1.1em 2em 1.35em;
+  background: linear-gradient(#133349, #07152b 22%, #050f22 72%, #102940);
+  border: .38em solid #ffd16c;
+  box-shadow: 0 0 0 .35em #813f24, 0 0 0 .7em #0a091c, 0 .7em 0 .7em #05091b,
+    0 0 5em #20e5fb66, inset 0 0 0 .48em #532b28, inset 0 0 0 .83em #29748a;
+}
+.tablet:not(:has(input)), .crypt:not(:has(input)) .key { display: none; }
+.tablet::before, .tablet::after {
+  content: '';
+  position: absolute;
+  width: 30%;
+  aspect-ratio: 46 / 36;
+  top: 50%;
+  translate: 0 -50%;
+  right: 99%;
+  background: url(./wing.svg) center / contain no-repeat;
+  filter: drop-shadow(0 .4em .3em #00061c);
+}
+.tablet::after { right: auto; left: 99%; scale: -1 1; }
+
+.tablet figcaption {
+  font-size: 3.2em;
+  letter-spacing: .08em;
+  color: #ffdb81;
+  text-transform: uppercase;
+  margin: .14em auto .3em;
+}
+.tablet figcaption::before, .tablet figcaption::after {
+  content: '';
+  display: inline-block;
+  background: #7ff5ff;
+  width: .31em;
+  height: .31em;
+  rotate: 45deg;
+  margin: 0 .45em .1em;
+  box-shadow: 0 0 .34em #0ff;
+}
+.stones {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: .52em;
+  padding: 0 .6em;
+}
+.stones label {
+  position: relative;
+  aspect-ratio: 1;
+  background: #030819;
+  box-shadow: 0 .2em #35566a;
+}
+.crypt .safe { --glint: #c0ffd3; --gem: #4ce295; --shade: #058764; --ink: #073f41; }
+.crypt .hurt { --glint: #fff69f; --gem: #ffae37; --shade: #cd550f; --ink: #682527; }
+.crypt .danger { --glint: #ffadb6; --gem: #ff5061; --shade: #bc113f; --ink: #5a0a2c; }
+.stones input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  z-index: 1;
+  pointer-events: auto;
+  cursor: pointer;
+}
+.stones span {
+  position: absolute;
+  inset: .39em;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(155deg, var(--gem) 48%, color-mix(in srgb, var(--gem) 78%, var(--shade)) 49%);
+  box-shadow: inset .27em .36em var(--glint), inset -.32em -.53em var(--shade), 0 .23em var(--ink);
+  color: var(--ink);
+}
+.stones svg { width: 62%; filter: drop-shadow(0 .16em 0 var(--glint)); }
+.stones input:checked + span { outline: .3em solid #fff9ce; box-shadow: 0 0 1.1em var(--gem); }
+.stones input:focus-visible + span { outline: .45em solid white; outline-offset: .19em; }
+@media (hover: hover) {
+  .stones input:hover + span { filter: brightness(1.25); }
+}
+.tally {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: .35em 0 .1em;
+  font-size: 3.35em;
+}
+.tally span { color: var(--gem); margin: 0 .58em; }
+.tally .heart { width: .88em; color: #ff4255; margin-right: .18em; }
+.sharing { top: 71%; }
+.key {
+  display: flex;
+  justify-content: center;
+  gap: 1.25em;
+  font-size: min(3.1cqw, 3cqh);
+  margin-bottom: 1.6cqh;
+}
+.key span { display: flex; align-items: center; gap: .28em; }
+.key svg { color: var(--gem); width: .86em; filter: drop-shadow(0 .11em #03091c); }
+.crypt .today {
+  position: absolute;
+  left: 50%;
+  translate: -50%;
+  bottom: max(4cqh, env(safe-area-inset-bottom));
+  margin: 0;
+  pointer-events: auto;
+}
+.today span { font-size: .72em; }
+
+@media (aspect-ratio > 9/10) and (max-height: 480px) {
+  .crypt header { top: 1.6cqh; }
+  .crypt h2 { font-size: 9.5cqh; }
+  .crypt p { font-size: 4.1cqh; }
+  .crypt .today { bottom: max(1.8cqh, env(safe-area-inset-bottom)); font-size: 6.4cqh; }
+  .key { font-size: 3.85cqh; margin-bottom: .8cqh; }
+}
+
+@media (max-aspect-ratio: 9/10) {
+  .passage {
+    width: max(100%, 46cqh);
+    height: max(100%, 150cqw);
+    background-image: url(../assets/images/room-5-portrait.webp);
+  }
+  .passage::after {
+    background: linear-gradient(#08071bdb, #060820ac 20%, transparent 37% 58%, #060b21d9 72% 81%, #06092280);
+  }
+  .crypt header { top: max(5cqh, env(safe-area-inset-top)); }
+  .crypt .crest { font-size: min(5cqw, 2.85cqh); }
+  .crypt h2 { font-size: min(11.9cqw, 7.2cqh); margin: 1.7cqh 0; }
+  .crypt p { font-size: min(5.8cqw, 3.2cqh); width: 91%; }
+  .tablet { --unit: min(1.65cqw, 1.04cqh); top: 47%; }
+  .tablet::before, .tablet::after { width: 22%; }
+  .key { gap: .85em; font-size: min(5.25cqw, 2.9cqh); }
+  .sharing { top: 69%; }
+  .tablet figcaption { font-size: 3.55em; }
+  .tally { font-size: 3.8em; }
+  .crypt .today { bottom: max(4.5cqh, env(safe-area-inset-bottom)); }
+}
+
+/* In short landscape views the whole grid gets the height of the crypt. */
+@media (min-aspect-ratio: 3/2) and (max-height: 540px) {
+  .passage::after {
+    background: linear-gradient(90deg, #050a20aa, #051227ed 27%, #04122377 59%, #08071b44);
+  }
+  .crypt header, .sharing { left: 4%; width: 48%; }
+  .crypt header { top: 9cqh; }
+  .crypt .crest { font-size: 4.4cqh; }
+  .crypt .crest::before, .crypt .crest::after { width: 2em; }
+  .crypt h2 { font-size: min(6cqw, 12cqh); margin: 2cqh 0 3cqh; }
+  .crypt p { font-size: min(3.1cqw, 5.5cqh); width: 94%; }
+  .tablet { --unit: min(.9cqw, 2cqh); top: 50%; left: 75%; }
+  .tablet::before, .tablet::after { width: 14%; }
+  .sharing { top: 50%; }
+  .key { font-size: min(2.55cqw, 4.7cqh); gap: .6em; margin-bottom: 2cqh; }
+  .crypt .today { left: 28%; bottom: max(6cqh, env(safe-area-inset-bottom)); font-size: min(5.1cqw, 8.8cqh); }
+}

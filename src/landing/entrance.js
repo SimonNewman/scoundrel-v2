@@ -3,6 +3,7 @@ import { deal, ease, measureDeck } from './deck.js';
 import { enterRoom, measureRoom, mountRoom } from './room.js';
 import { breatheFire, enterForge, measureForge } from './forge.js';
 import { enterLibrary, measureLibrary } from './library.js';
+import { enterCrypt, measureCrypt } from './crypt.js';
 
 const journey = document.querySelector('.journey');
 const entrance = document.querySelector('.entrance');
@@ -26,7 +27,8 @@ const inside = hall.querySelector('canvas').getContext('2d');
 const temple = document.querySelector('.temple canvas').getContext('2d');
 const forge = document.querySelector('.furnace canvas').getContext('2d');
 const library = document.querySelector('.stacks canvas').getContext('2d');
-const rooms = new Map([[outside, 7], [inside, 0], [temple, 1], [forge, 3], [library, 2]]);
+const crypt = document.querySelector('.passage canvas').getContext('2d');
+const rooms = new Map([[outside, 7], [inside, 0], [temple, 1], [forge, 3], [library, 2], [crypt, 4]]);
 let active, timer;
 function atmosphere() {
   const t = performance.now() / 1000;
@@ -83,7 +85,7 @@ function createArch(left, top, right, bottom) {
   ];
 }
 
-let distance, width, height, drop, frame, arch, deck, crossing, reveal, descent, end;
+let distance, width, height, drop, frame, arch, deck, crossing, reveal, descent, tunnel, end;
 let vertical = upright.matches;
 let position = 0;
 
@@ -102,7 +104,8 @@ function update() {
   const through = distance ? phase(scrollY - crossing.threshold, crossing.length) : 1;
   const fire = distance ? phase(scrollY - reveal.threshold, reveal.length) : 1;
   const magic = distance ? phase(scrollY - descent.threshold, descent.length) : 1;
-  if (distance && vertical === upright.matches) position = progress + dealt + through + fire + magic;
+  const daily = distance ? phase(scrollY - tunnel.threshold, tunnel.length) : 1;
+  if (distance && vertical === upright.matches) position = progress + dealt + through + fire + magic + daily;
   const step = ease(progress, 0, .52);
   const approach = ease(progress, .12, .87);
   const arrival = ease(progress, .69, 1);
@@ -144,9 +147,12 @@ function update() {
   enterRoom(crossing, through, !!distance);
   const leavingForge = !!distance && magic > .25;
   enterForge(reveal, fire, !!distance, leavingForge);
-  enterLibrary(descent, magic, !distance || leavingForge, !!distance);
+  const leavingLibrary = !!distance && daily > .22;
+  enterLibrary(descent, magic, !distance || (leavingForge && !leavingLibrary), !!distance);
+  enterCrypt(tunnel, daily, !!distance);
 
   if (!distance || document.hidden || scrollY >= end) animate(null);
+  else if (daily > .34) animate(crypt);
   else if (magic > .4) animate(library);
   else if (fire > .39) animate(forge);
   else if (through > .4) animate(temple);
@@ -174,10 +180,11 @@ function layout() {
   crossing = measureRoom();
   reveal = measureForge();
   descent = measureLibrary();
+  tunnel = measureCrypt();
   distance = travel ? deck.threshold : 0;
   // A fixed pixel offset can take a reader back outside the castle on rotation.
   if (rotated && position > 0) {
-    const stages = [{ threshold: 0, length: distance }, deck, crossing, reveal, descent];
+    const stages = [{ threshold: 0, length: distance }, deck, crossing, reveal, descent, tunnel];
     const index = Math.min(Math.floor(position), stages.length - 1);
     const top = stages[index].threshold + (position - index) * stages[index].length;
     window.scrollTo({ top, behavior: 'instant' });

@@ -25,6 +25,7 @@ The build embeds images and audio in small blocks after the loading screen. The 
 - `index.html` and `src/landing/` contain the landing page. Keep its media separate from the game bundle.
 - The WebP faces in `src/landing/cards/` come from Classic seed `ACES` and Ranger seed `901`. After changing the card frame, artwork or Adventure portraits, run `npm run build` and `node scripts/export-cards.js` with Chromium available, then review the new files and rebuild the site.
 - The library uses the original portraits and a separate full-body sprite sheet in `src/landing/adventurers.webp`. Links such as `./play/?hero=wizard` open the Adventure chooser with that playable hero selected. Starting a game still requires the player's confirmation.
+- The crypt's `./play/?daily=1` link opens the local Daily Dungeon dialog without starting an attempt. Valid seed and hero links take precedence. The sample squares on the site are independent of today's deal and player saves.
 - The temple lets visitors try the first room locally. `./play/?seed=ACES` opens the regular setup with the seed filled in. Choose Classic to start from the same four cards. The demo never writes to a saved game.
 - `play/index.html` contains the game shell. `src/main.js` loads styles and assets and starts the game.
 - `src/game/deck.js` defines the cards and seeded shuffle, plus the extra Adventure cards. `src/game/heroes.js` describes the Adventure classes. Keep the card order and seed streams stable for existing replays.

@@ -61,7 +61,7 @@ async function boot(loading) {
   ]);
 
   const main = document.querySelector('main');
-  const openSetup = initGame(main);
+  const { openSetup, dailyDialog } = initGame(main);
   await document.querySelector('#world img').decode();
   loading.setProgress(100);
   stage.textContent = 'Dungeon ready';
@@ -74,6 +74,7 @@ async function boot(loading) {
   const hero = heroes.find((item) => item.playable && item.id === params.get('hero'));
   const validSeed = seed && seed.length <= 32 ? seed : '';
   if (hero || validSeed) openSetup(validSeed, hero);
+  else if (params.get('daily') === '1') dailyDialog();
 }
 
 boot(document.getElementById('loading')).catch((error) => {

@@ -24,6 +24,12 @@ try {
   const face = page.getByRole('link', { name: 'Face the Dungeon' });
   const heroes = page.getByRole('link', { name: 'Discover the Adventure heroes' });
   const explore = page.getByRole('link', { name: 'Explore Adventure' });
+  const crypt = page.getByRole('link', { name: 'Discover the Daily Dungeon' });
+  const today = page.getByRole('link', { name: 'Play Today’s Dungeon' });
+  const cryptVisible = (device = page) => device.waitForFunction(() =>
+    Math.abs(document.querySelector('#crypt').getBoundingClientRect().top) <= 1 &&
+    document.querySelector('.passage canvas').width === (matchMedia('(max-aspect-ratio: 9/10)').matches ? 216 : 480) &&
+    document.querySelector('.crypt:not([inert]) .tablet:not([inert])'));
   const libraryVisible = () => page.waitForFunction(() =>
     Math.abs(document.querySelector('#library').getBoundingClientRect().top) <= 1 &&
     document.querySelector('.stacks canvas').width === (matchMedia('(max-aspect-ratio: 9/10)').matches ? 216 : 480) &&
@@ -45,7 +51,7 @@ try {
   const discover = page.getByRole('link', { name: 'Discover the Dungeon' });
   const deckVisible = () => page.waitForFunction(() =>
     Math.abs(document.querySelector('#deck').getBoundingClientRect().top) <= 1 &&
-    [...document.querySelectorAll('figcaption')].every((el) => getComputedStyle(el).opacity === '1'));
+    [...document.querySelectorAll('.hand figcaption')].every((el) => getComputedStyle(el).opacity === '1'));
   await page.goto(home);
   await page.evaluate(() => document.fonts.ready);
   await page.keyboard.press('Tab');
@@ -86,7 +92,21 @@ try {
   await checkHero('wizard');
   await page.keyboard.press('ArrowRight');
   await checkHero('ranger');
+  await page.keyboard.press('Tab');
+  assert(await explore.evaluate((el) => el === document.activeElement));
+  await page.keyboard.press('Tab');
+  assert(await crypt.evaluate((el) => el === document.activeElement));
+  await page.keyboard.press('Enter');
+  await cryptVisible();
+  assert(await page.locator('.library').evaluate((el) => el.inert));
+  await page.keyboard.press('Tab');
+  assert(await page.locator('.stones input:checked').evaluate((el) => el === document.activeElement));
+  assert.match(await page.innerText('.tally'), /Room 15.*1 left/s);
+  await page.keyboard.press('ArrowLeft');
+  assert.match(await page.innerText('.tally'), /Room 14.*9 left/s);
   await page.setViewportSize({ width: 844, height: 390 });
+  await cryptVisible();
+  await page.goBack();
   await libraryVisible();
   await checkHero('ranger');
   await page.setViewportSize({ width: 390, height: 844 });
@@ -112,18 +132,36 @@ try {
     await page.waitForFunction(() => document.querySelector('.valley img').naturalWidth);
     assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     // Use the actual anchor positions to avoid adding rounded viewport units.
-    for (const progress of [0, .5, 1, 1.5, 2, 2.3, 2.7, 3, 3.2, 3.5, 4, 4.2, 4.6, 5, 4, 3, 2, 1.5, 0]) {
+    for (const progress of [0, .5, 1, 1.5, 2, 2.3, 2.7, 3, 3.2, 3.5, 4, 4.2, 4.6, 5, 5.2, 5.4, 5.7, 6, 5, 4, 3, 2, 1.5, 0]) {
       await page.evaluate((progress) => {
-        const stops = [0, ...['.gallery', '#deck', '#first-room', '#forge', '#library']
+        const stops = [0, ...['.gallery', '#deck', '#first-room', '#forge', '#library', '#crypt']
           .map((selector) => document.querySelector(selector).getBoundingClientRect().top + scrollY)];
         const top = stops[Math.floor(progress)] * (1 - progress % 1) + stops[Math.ceil(progress)] * (progress % 1);
         scrollTo({ top, behavior: 'instant' });
       }, progress);
       await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
-      const action = progress > 4.25 ? explore : progress > 3 ? face : progress > 2.48 ? launch : progress > 1 ? enter : play;
+      const action = progress > 5.22 ? today : progress > 4.25 ? explore : progress > 3 ? face : progress > 2.48 ? launch : progress > 1 ? enter : play;
       const box = await action.boundingBox();
       assert(box.y >= 0 && box.y + box.height <= height, 'Play stays on screen during travel');
       await action.click({ trial: true });
+      if (progress === 5.2) assert(await page.locator('.roster').isHidden());
+      if (progress === 5.7) {
+        const lit = await page.locator('.stones label').evaluateAll((items) =>
+          items.filter((el) => +getComputedStyle(el).opacity === 1).length);
+        assert(lit > 0 && lit < 15);
+      }
+      if (progress === 6) {
+        await cryptVisible();
+        assert.equal(await page.locator('.stones input').count(), 15);
+        const parts = await page.locator('.crypt header, .tablet, .sharing, .today').evaluateAll((items) =>
+          items.map((el) => el.getBoundingClientRect().toJSON()));
+        for (const [i, rect] of parts.entries()) {
+          assert(rect.left >= 0 && rect.top >= 0 && rect.right <= width && rect.bottom <= height);
+          for (const other of parts.slice(0, i))
+            assert(rect.left >= other.right || rect.right <= other.left || rect.top >= other.bottom ||
+              rect.bottom <= other.top, `crypt overlap at ${width} × ${height}`);
+        }
+      }
       if (progress === 5) {
         await libraryVisible();
         await checkHero('ranger');
@@ -144,7 +182,7 @@ try {
           `forge text clipped at ${width} × ${height}`);
       }
       if (progress === 1.5) {
-        const captions = await page.locator('figcaption').evaluateAll((items) => items.map((el) => +getComputedStyle(el).opacity));
+        const captions = await page.locator('.hand figcaption').evaluateAll((items) => items.map((el) => +getComputedStyle(el).opacity));
         assert(captions[0] > 0 && captions[2] === 0, 'the monster appears before the potion');
       }
       if (progress === 3) {
@@ -162,7 +200,7 @@ try {
         const faces = page.locator('.hand img');
         assert.equal(await faces.count(), 3);
         assert(await faces.evaluateAll((images) => images.every((el) => el.naturalWidth > 0)));
-        for (const item of await page.locator('.hand img, figcaption').all()) {
+        for (const item of await page.locator('.hand img, .hand figcaption').all()) {
           const rect = await item.boundingBox();
           assert(rect.x >= 0 && rect.x + rect.width <= width && rect.y >= 0 && rect.y + rect.height < box.y,
             `card or caption clipped at ${width} × ${height}`);
@@ -192,7 +230,12 @@ try {
   await heroes.click();
   await libraryVisible();
   assert(await page.evaluate(() => scrollY === 4 * innerHeight));
+  await crypt.click();
+  await cryptVisible();
+  assert(await page.evaluate(() => scrollY === 5 * innerHeight));
   assert.equal(await page.evaluate(() => document.getAnimations().length), 0);
+  await page.goBack();
+  await libraryVisible();
   await page.goBack();
   await forgeVisible();
   await page.goBack();
@@ -250,6 +293,48 @@ try {
   await page.waitForSelector('main:not([inert]) #continue');
   assert.equal(await page.locator('#playHero').count(), 0);
   assert.equal(await save(), saved);
+  // Visiting a Daily link must never start the attempt or disturb Continue.
+  await page.clock.setFixedTime(new Date('2027-01-15T12:00:00'));
+  await page.goto(home + '#crypt');
+  await cryptVisible();
+  await today.click();
+  await page.waitForSelector('#playDaily');
+  assert.equal(page.url(), home + 'play/?daily=1');
+  const dailySave = () => page.evaluate(() => localStorage.getItem('scoundrel.daily'));
+  assert.equal(await page.textContent('#panelTitle'), 'Daily Dungeon #20');
+  assert.equal(await dailySave(), null);
+  await page.click('#close');
+  assert.equal(await dailySave(), null);
+  assert.equal(await save(), saved);
+  await page.goBack();
+  await cryptVisible();
+  await today.click();
+  await page.click('#playDaily');
+  await page.waitForSelector('#pause:enabled');
+  const waiting = await dailySave();
+  assert.deepEqual(JSON.parse(waiting)['2027-01-15'], { moves: [] });
+  await page.reload();
+  await page.waitForSelector('#playDaily');
+  assert.equal(await page.textContent('#playDaily'), 'Resume');
+  assert.equal(await dailySave(), waiting);
+  await page.click('#close');
+  assert.equal(await save(), saved);
+  // A completed day stays shareable until the next local date.
+  const result = JSON.stringify({ '2027-01-15': {
+    won: false, score: -90, hp: 0, avoids: 0, slain: 2, rooms: [-12, -8],
+  } });
+  await page.evaluate((value) => localStorage.setItem('scoundrel.daily', value), result);
+  await page.reload();
+  await page.waitForSelector('#shareDaily');
+  assert(await page.locator('#practiceDaily').isVisible());
+  assert.equal(await page.locator('#playDaily').count(), 0);
+  await page.clock.setFixedTime(new Date('2027-01-16T00:01:00'));
+  await page.reload();
+  await page.waitForSelector('#playDaily');
+  assert.equal(await page.textContent('#panelTitle'), 'Daily Dungeon #21');
+  assert.equal(await page.textContent('#playDaily'), 'Play');
+  assert.equal(await dailySave(), result);
+  assert.equal(await save(), saved);
   const phone = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   await phone.goto(home + '#first-room');
   await phone.waitForSelector('.temple.ready');
@@ -259,7 +344,9 @@ try {
   assert.equal(await phone.textContent('.health span'), '20 / 20');
   await phone.locator('.choices button').first().tap();
   await phone.keyboard.press('End');
-  await phone.waitForSelector('.library:not([inert]) .selection:not([inert])');
+  await cryptVisible(phone);
+  await phone.locator('.stones input').first().tap();
+  assert.match(await phone.innerText('.tally'), /Room 1.*13 left/s);
   await phone.locator('#first-room').evaluate((el) => el.scrollIntoView({ behavior: 'instant' }));
   await phone.waitForSelector('.temple:not([inert]) .played');
   assert.match(await phone.textContent('.blade span'), /Frostfang/);
@@ -295,9 +382,10 @@ try {
   assert(await staticPage.locator('.encounter').isHidden());
   assert(await staticPage.locator('.dragon img').isVisible());
   assert.equal(await staticPage.locator('.challenge .play').getAttribute('href'), './play/');
+  assert.equal(await staticPage.locator('.today').getAttribute('href'), './play/?daily=1');
   await staticPage.close();
   assert.deepEqual(errors, []);
-  console.log('Landing, temple, forge, library, Play and saved game checks passed');
+  console.log('Landing, temple, forge, library, crypt, Play and saved game checks passed');
 } finally {
   await browser.close();
   await server.close();

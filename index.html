@@ -12,6 +12,7 @@
     <link rel="stylesheet" href="/src/landing/room.css" />
     <link rel="stylesheet" href="/src/landing/forge.css" />
     <link rel="stylesheet" href="/src/landing/library.css" />
+    <link rel="stylesheet" href="/src/landing/crypt.css" />
     <script type="module" src="/src/landing/entrance.js"></script>
   </head>
   <body>
@@ -251,6 +252,37 @@
             </div>
           </div>
           <a class="play explore" href="./play/"><span>Explore Adventure</span></a>
+          <a class="descend" href="#crypt" aria-label="Discover the Daily Dungeon">
+            <svg viewBox="0 0 16 10" shape-rendering="crispEdges" aria-hidden="true">
+              <path fill="currentColor" d="M0 0h3v1h2v1h2v1h2V2h2V1h2V0h3v2h-2v1h-2v1h-2v1H6V4H4V3H2V2H0zM3 5h2v1h2v1h2V7h2V6h2v2h-2v1H9v1H7V8H5V7H3z"/>
+            </svg>
+          </a>
+        </div>
+      </section>
+      <section class="catacombs" aria-labelledby="crypt-title">
+        <div id="crypt" aria-hidden="true"></div>
+        <div class="crypt">
+          <div class="passage" aria-hidden="true"><canvas width="480" height="270"></canvas></div>
+          <canvas class="wisps" aria-hidden="true"></canvas>
+          <header>
+            <div class="crest">Free Daily Dungeon</div>
+            <h2 id="crypt-title">Same deck. <span>One shot.</span></h2>
+            <p>Everyone gets the same Classic deal each day. Only your first attempt scores.</p>
+          </header>
+          <figure class="tablet">
+            <figcaption>Example run</figcaption>
+            <div class="stones" role="radiogroup" aria-label="Inspect an example run, one room at a time"></div>
+            <div class="tally" aria-hidden="true"></div>
+          </figure>
+          <div class="sharing">
+            <div class="key">
+              <span class="safe">No HP lost</span>
+              <span class="hurt">1–7 HP lost</span>
+              <span class="danger">8+ HP lost</span>
+            </div>
+            <p>Share your run with friends without spoiling the deal.</p>
+          </div>
+          <a class="play today" href="./play/?daily=1"><span>Play Today’s Dungeon</span></a>
         </div>
       </section>
     </main>

@@ -35,12 +35,13 @@ const actions = { start, daily, home, menu, pick, undo, isBusy };
 
 export function initGame(main) {
   mountNavigation(main, menu);
-  mountHome(main, { start, resume, daily: () => showDaily(actions) });
+  const dailyDialog = () => showDaily(actions);
+  mountHome(main, { start, resume, daily: dailyDialog });
   mountBoard(main, avoid, undo, spells, tactics);
   main.insertAdjacentHTML('beforeend', '<section id="result" hidden></section>');
   document.addEventListener('keydown', handleKey);
   home();
-  return (seed, hero) => showPlay(start, seed, hero);
+  return { openSetup: (seed, hero) => showPlay(start, seed, hero), dailyDialog };
 }
 
 function show(page) {

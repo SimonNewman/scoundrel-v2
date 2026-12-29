@@ -63,7 +63,9 @@ export function measureLibrary() {
 }
 
 export function enterLibrary(scene, progress, active, travel) {
-  if (scene.previous === progress) return;
+  if (scene.previous === progress && scene.active === active) return;
+  scene.active = active;
+  stage.classList.toggle('arrived', active && progress > .96);
   scene.previous = progress;
   const leave = travel ? ease(progress, .02, .49) : 0;
   dragon.style.translate = `${leave * 55}% 0`;

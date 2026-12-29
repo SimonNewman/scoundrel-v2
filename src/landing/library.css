@@ -7,10 +7,12 @@
 
 .travel .archives {
   margin-top: calc(-1 * (var(--screen) + var(--descent)));
-  height: calc(var(--screen) + var(--descent));
+  height: calc(var(--screen) + var(--descent) + var(--tunnel));
   pointer-events: none;
 }
 
+.travel #library { bottom: var(--tunnel); }
+.travel .library:not(.arrived) .descend { visibility: hidden; }
 .travel .library { position: sticky; top: 0; }
 
 .library {
