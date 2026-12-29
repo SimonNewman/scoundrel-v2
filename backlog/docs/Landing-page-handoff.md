@@ -2,43 +2,36 @@
 id: doc-3
 title: Landing page handoff
 created_date: '2026-12-28T19:00:58Z'
-updated_date: '2026-12-29T16:05:10Z'
+updated_date: '2026-12-29T16:16:49Z'
 labels:
   - design
   - website
 ---
 # Scoundrel landing page handoff
 
-**Next run — 09 · Stone footer.** Sections 01–08 are on `main`. Start from the latest `main`. Handle requested revisions first.
+**All nine sections are complete.** The [landing page](https://simonnewman.github.io/scoundrel-v2/) ends at the [stone footer](https://simonnewman.github.io/scoundrel-v2/#footer). The [game](https://simonnewman.github.io/scoundrel-v2/play/) remains a separate page. Start any follow-up from the latest `main`. Handle requested revisions first.
+
+## Final review
 
 **Start prompt**
 
-> Read `backlog/docs/Landing-page-handoff.md` in `SimonNewman/scoundrel-v2`. Build only Section 09, the stone footer below Sunrise. Credit Zach Gage and Kurt Bieg, add useful links, Play Game and Back to top. Check the journey in both directions, all game links and saves on desktop and mobile. Update the handoff with any outstanding review or release work, link it and include a preview. This is the last section.
+> Read `backlog/docs/Landing-page-handoff.md` in `SimonNewman/scoundrel-v2`. Review the deployed landing page from the moonlit entrance to the stone footer. Check the eight scenes and the footer on mobile Safari and a physical phone if available. Verify scroll, rotation, Back, keyboard focus, reduced motion, menu links and existing saves. Record issues with reproduction steps and proposed fixes. Keep the nine-section scope.
 
-## How to work
+The remaining checks are device coverage and any user feedback. In particular, watch the address bar collapse and expand around Sunrise, rotate at the footer, then use **Back to top** and Tab to reach **Play for Free**. Try the shortcuts after scrolling away from the room named in the URL. Existing Classic and Daily progress must survive a visit to the menu.
 
-Spend the run on one polished section, including its responsive layout, artwork, motion and checks. If the user asks for revisions, stay on that section. If work is incomplete, keep the same section next and record the precise remaining work. Do not publish to `main` without the user's go-ahead.
+For changes, check `AGENTS.md`, the current Git state and the remote for `SimonNewman/scoundrel-v2`. Run `npm test`, `npm run build` and `CHROME=/usr/bin/chromium node tests/landing.js` with the local Chromium path. Review the built page under the Pages prefix. Push to `main` only with user approval, then check the Pages workflow for the pushed commit. Use the [product proposal](Scoundrel-product-proposal-and-roadmap.md) for vision and the current game for playable features. The broader commercial rights and attribution review remains in TASK-25.
 
-Start with this file, `AGENTS.md`, the current Git state and only the references needed for this section. Check the remote points to `SimonNewman/scoundrel-v2`. Use the [product proposal](Scoundrel-product-proposal-and-roadmap.md) for vision and the current game for claims about what is playable.
+## 09 · Stone footer handoff
 
-## 09 · Stone footer
+**Completed** — `2e4725a` on `codex/landing-09-footer` for `main`. The stone ledge below Sunrise carries the vault’s winged heart, four links and the original designers’ credit. **Play Game** opens `./play/`. **Try a Room** returns to the demo at `#first-room`, or becomes **Card Guide** at `#deck` without JavaScript. **Daily Dungeon** goes to the crypt’s example. **Back to top** goes to the start of the page.
 
-**First step** — Open `#sunrise` at desktop, phone portrait and short landscape sizes. Look at the foreground stone steps, the two chests and the space below the ruby button. Match the pixel scale, deep violet shadows and sunlit edges of the masonry.
+**Continuity** — The footer follows `</main>` in normal flow. Its pixel masonry is in `src/landing/masonry.svg`, layout in `footer.css` and shared medal in `vault.css` and `treasures.webp`. Desktop and short landscape use one row, with two columns on narrow phones. `sunrise.js` and `sunrise.css` keep the question visible as the footer appears in landscape. The `#entrance` target is on the main element because the artwork sticks to the viewport. `entrance.js` tracks footer visibility on rotation and restores the footer on Back, including when the shortcut repeats a previous hash.
 
-**Goal** — Finish the page with a compact stone footer. Let the visitor keep scrolling naturally past the sunrise. Leave the entire landscape visible at its anchor. A semantic `<footer>` after `</main>` can sit in normal flow without another pinned scene. Keep credits and links as legible HTML with generous touch targets and visible focus.
-
-- Credit the original game with “Scoundrel was designed by Zach Gage and Kurt Bieg.” Verify any other attribution or external destination before including it. Use a small set of useful links, such as the playable demo at `#first-room` and the Daily Dungeon at `#crypt`.
-- Link **Play Game** to the relative `./play/` menu and **Back to top** to `#entrance`. Check Tab and Shift+Tab across the footer boundary and focus after returning to the hero. Preserve the selected hero, demo and vault treasure. The current hash history handler in `src/landing/entrance.js` listens on `.journey`. It reads the nearest section, so handle footer links separately if you extend it. Check Back and Forward from the footer with an earlier hash still in the URL.
-- In `tests/landing.js`, End on a phone currently lands exactly on Sunrise. Update it to verify the footer and test Sunrise separately. Check rotation while reading the footer, reverse scroll, Home, touch, reduced motion and the no-script page. Keep the existing eight stops intact.
-- Review the full page from the entrance through the footer. Run `npm test`, `npm run build` and `CHROME=/usr/bin/chromium node tests/landing.js` under the Pages prefix. Check the menu, seed, hero and Daily routes and existing saves. Review desktop and mobile previews, then update this file for final review or release only. Stop at 09.
+**Verified** — Production build, 39 unit tests and Chromium landing checks under the Pages prefix. Reviewed all nine sections on desktop and phone. Checked six viewport sizes, touch emulation, keyboard, rotation, Back and Forward, no script, reduced motion, game links, and existing run and Daily saves. Safari and physical devices remain untested. Workspace previews outside Git are in `/workspace/scratch/footer/` as `Desktop.png`, `Phone.png`, `Desktop-Journey.jpg`, `Phone-Journey.jpg` and `Scoundrel-Footer.mp4`.
 
 ## 08 · Sunrise handoff
 
-**Completed** — `6d32497` on `codex/landing-08-sunrise` for `main`. Scroll past the selected treasure or use the vault chevron. The two painted door panels swing inward, revealing the victory valley. “Will you make it out alive?” appears above the skyline on desktop and below the adventurer on phones. **Play Scoundrel for Free** opens the standard `./play/` menu. Reverse scroll restores the chosen treasure. In-page links now record the visible room for Back, including when the URL still points to an earlier stop.
-
-**Boundary** — `#sunrise` is position 8, after 105, 125, 100, 135, 115, 135, 125 and 140svh. See `.escape` in `index.html`, `src/landing/sunrise.js`, `sunrise.css`, `vault.css` and `entrance.js`. The game’s `victory.webp` and `victory-portrait.webp` use ambience 5 with a pixel glint on the sword. The last viewport ends on the stone steps. Reduced motion and no-script visitors get a still scene with the same game link.
-
-**Verified** — Production build, 39 unit tests and Chromium checks under the Pages prefix. Checked six viewport sizes, keyboard, emulated touch, rotation, reverse scroll, Back, reduced motion, no script, menu access and save preservation. Physical devices and Safari remain untested. See `Desktop.png`, `Phone.png` and `Scoundrel-Sunrise.mp4` in `/workspace/scratch/sunrise/` outside Git.
+**Live** — `6d32497` reached `main` with handoff `0c296e9`. Scroll through the vault doors into the victory valley. “Will you make it out alive?” and **Play Scoundrel for Free** lead to the regular menu. See `src/landing/sunrise.js`, `sunrise.css`, `victory.webp` and `victory-portrait.webp` with ambience index 5. `#sunrise` remains position 8, after 105, 125, 100, 135, 115, 135, 125 and 140svh.
 
 ## 07 · Treasure vault handoff
 
@@ -70,7 +63,7 @@ Start with this file, `AGENTS.md`, the current Git state and only the references
 
 ## Page order and continuity
 
-Each numbered row is a separate run. Keep the primary Play action accessible as the visitor descends. Add navigation targets as their sections become available.
+Each row represents a completed section. Keep a Play action accessible throughout the journey.
 
 | Run | Scene and message | Interaction or CTA |
 | --- | --- | --- |
@@ -88,13 +81,6 @@ Each numbered row is a separate run. Keep the primary Play action accessible as 
 
 **Product boundary** — Lead with free Classic. Adventure is a prototype. At planning, the Knight was unavailable and Endless, purchases and legendary encounters were roadmap items. Check `src/game/heroes.js` before promoting classes. Credit original designers Zach Gage and Kurt Bieg.
 
-## Handoff required at the end of every run
+## Maintaining this handoff
 
-Update this same file with `backlog doc edit ./Landing-page-handoff.md --content` using the complete revised body. Replace the active brief above with the next section's specific copy, art, CTA, scroll entrance and exit, checks and stopping point. Keep the page map. Compress finished work into a short record so the next run stays focused.
-
-- **Completed** — Section, actual result, branch and commit or uncommitted state.
-- **Reuse** — Important file paths, art sources, reusable styles and the exact visual state at the scroll boundary.
-- **Verified** — Checks and results, preview paths, known issues and outstanding feedback.
-- **Next** — One section only, its first concrete step and a copyable prompt for the user.
-
-Link the updated Markdown in the reply. After section 09, hand off any outstanding review or release work instead of adding another section.
+Update this same file through `backlog doc edit ./Landing-page-handoff.md --content` with the complete revised body. Keep the page map, record any fixes and their verification, and link the updated handoff and preview in the reply. The next work is review or requested revisions only.
