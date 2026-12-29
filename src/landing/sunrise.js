@@ -27,6 +27,7 @@ export function measureSunrise() {
   const dy = room.offsetTop + (y - .5) * height - stage.offsetHeight / 2;
   // Move far enough through the arch for even its rounded corners to clear.
   return {
+    footerHeight: document.querySelector('footer').offsetHeight,
     threshold: escape.offsetTop,
     length: escape.querySelector('#sunrise').offsetTop,
     width, height, doorWidth, doorHeight, dx, dy, x, y,
@@ -73,7 +74,13 @@ function openDoors(scene, progress) {
   horizon.style.transform = `scale(${Math.max(cover, .72 + .28 * enter)})`;
 }
 
-export function enterSunrise(scene, progress, active, travel) {
+export function enterSunrise(scene, progress, active, travel, footerReveal) {
+  // Keep the whole question above the valley while the footer scrolls in.
+  if (scene.footerReveal !== footerReveal) {
+    scene.footerReveal = footerReveal;
+    question.style.setProperty('--lift', footerReveal * scene.footerHeight + 'px');
+    question.style.setProperty('--compact', footerReveal);
+  }
   if (scene.previous === progress) return;
   scene.previous = progress;
   stage.inert = !active;

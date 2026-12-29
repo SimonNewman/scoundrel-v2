@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="288" height="264" viewBox="0 0 144 132" shape-rendering="crispEdges">
+  <defs>
+    <g id="stone">
+      <path fill="#25213a" d="M2 0h40v1h3v2h2v16h-2v2H2v-1H0V2h2z"/>
+      <path fill="#42374e" d="M2 0h40v1h3v1H12v1H3v8H2v7H0V2h2z"/>
+      <path fill="#18162e" d="M0 17h2v1h7v1h13v-1h16v-1h6V9h1V3h2v16h-2v2H2v-1H0zM30 8h4v1h-4zm-2 1h2v1h-2zM6 15h2v1H6z"/>
+      <path fill="#302b44" d="M4 3h8v1h6v1H7v2H4zm17 9h4v1h-4zm17-5h2v1h-2z"/>
+    </g>
+  </defs>
+  <path fill="#0e0c21" d="M0 0h144v132H0z"/>
+  <g id="wall">
+    <use href="#stone" x="-24"/><use href="#stone" x="24"/>
+    <use href="#stone" x="72"/><use href="#stone" x="120"/>
+    <path fill="#16132b" d="M58 0h3v3h-2v2h-1v3h-2V4h2zm49 18h2v2h3v1h-5z"/>
+    <use href="#stone" y="22"/><use href="#stone" x="48" y="22"/><use href="#stone" x="96" y="22"/>
+  </g>
+  <use href="#wall" y="44"/><use href="#wall" y="88"/>
+  <path fill="#100d22" d="M0 0h144v14H0z"/>
+  <path fill="#574353" d="M2 0h51v1h2v9h-2v1H0V2h2zm56 0h41v2h2v7h-2v2H58v-1h-2V2h2zm46 0h40v11h-39v-1h-3V3h2z"/>
+  <path fill="#896459" d="M2 0h51v2H41v1H26V2H2zm56 0h41v2H78v1H57V1h1zm46 0h40v2h-40z"/>
+  <path fill="#c58e66" d="M5 0h19v1H5zm32 0h5v1h-5zm29 0h15v1H66zm46 0h3v1h-3zm8 0h20v1h-20z"/>
+  <path fill="#352a42" d="M0 9h18V8h2V6h2v2h-1v1h30V7h2V3h2v7h-2v1H0zm56-1h4v1h36V8h2V5h2v4h-1v2H58v-1h-2zm47-3h2v3h12v1h27v2h-39v-1h-2zM29 4h7v1h-7zm43 2h3v1h-3zm42-2h2v1h-2z"/>
+</svg>

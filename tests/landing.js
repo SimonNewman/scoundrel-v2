@@ -30,6 +30,10 @@ try {
   const begin = page.getByRole('link', { name: 'Start Your First Run' });
   const doors = page.getByRole('link', { name: 'Open the vault doors' });
   const finale = page.getByRole('link', { name: 'Play Scoundrel for Free' });
+  const footer = page.getByRole('contentinfo');
+  const footerPlay = footer.getByRole('link', { name: 'Play Game' });
+  const footerVisible = (device = page) => device.waitForFunction(() =>
+    Math.abs(document.querySelector('footer').getBoundingClientRect().bottom - innerHeight) <= 1);
   const sunriseVisible = (device = page) => device.waitForFunction(() =>
     Math.abs(document.querySelector('#sunrise').getBoundingClientRect().top) <= 1 &&
     document.querySelector('.sunrise:not([inert])') &&
@@ -139,8 +143,24 @@ try {
   assert(await page.locator('.vault').evaluate((el) => el.inert));
   await page.keyboard.press('Tab');
   assert(await finale.evaluate((el) => el === document.activeElement));
+  await page.keyboard.press('Tab');
+  assert(await footerPlay.evaluate((el) => el === document.activeElement));
+  await page.keyboard.press('Shift+Tab');
+  assert(await finale.evaluate((el) => el === document.activeElement));
+  await page.keyboard.press('End');
+  await footerVisible();
   await page.setViewportSize({ width: 844, height: 390 });
-  await sunriseVisible();
+  await footerVisible();
+  await footer.getByRole('link', { name: 'Back to top' }).click();
+  await page.waitForFunction(() => scrollY === 0 && location.hash === '#entrance');
+  await page.keyboard.press('Tab');
+  assert(await play.evaluate((el) => el === document.activeElement));
+  await page.goBack();
+  await footerVisible();
+  await page.goForward();
+  await page.waitForFunction(() => scrollY === 0);
+  await page.goBack();
+  await footerVisible();
   await page.goBack();
   await vaultVisible();
   assert(await page.locator('.glass input').isChecked());
@@ -201,6 +221,16 @@ try {
         const title = await page.locator('#sunrise-title').boundingBox();
         assert(title.y >= 0 && title.y + title.height < box.y);
         assert(box.x >= 0 && box.x + box.width <= width);
+        assert(Math.abs((await footer.boundingBox()).y - height) <= 1);
+        await footer.evaluate((el) => el.scrollIntoView({ behavior: 'instant' }));
+        await footerVisible();
+        const links = await footer.locator('a').all();
+        assert.equal(links.length, 4);
+        for (const link of links) {
+          const rect = await link.boundingBox();
+          assert(rect.height >= 44 && rect.x >= 0 && rect.x + rect.width <= width && rect.y > 0);
+          await link.click({ trial: true });
+        }
       }
       if (progress === 7) {
         await vaultVisible();
@@ -304,6 +334,12 @@ try {
   await doors.click();
   await sunriseVisible();
   assert(await page.evaluate(() => scrollY === 7 * innerHeight));
+  await page.keyboard.press('End');
+  await footerVisible();
+  await footer.getByRole('link', { name: 'Daily Dungeon' }).click();
+  await cryptVisible();
+  await page.goBack();
+  await footerVisible();
   assert.equal(await page.evaluate(() => document.getAnimations().length), 0);
   await page.goBack();
   await vaultVisible();
@@ -427,6 +463,13 @@ try {
   await page.waitForSelector('main:not([inert]) #continue');
   assert.equal(await save(), saved);
   assert.equal(await dailySave(), result);
+  await page.goto(home + '#footer');
+  await footerVisible();
+  await footerPlay.click();
+  assert.equal(page.url(), home + 'play/');
+  await page.waitForSelector('main:not([inert]) #continue');
+  assert.equal(await save(), saved);
+  assert.equal(await dailySave(), result);
   const phone = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   await phone.goto(home + '#first-room');
   await phone.waitForSelector('.temple.ready');
@@ -436,6 +479,16 @@ try {
   assert.equal(await phone.textContent('.health span'), '20 / 20');
   await phone.locator('.choices button').first().tap();
   await phone.keyboard.press('End');
+  await footerVisible(phone);
+  // The address still says #first-room after scrolling all the way down.
+  await phone.getByRole('link', { name: 'Try a Room' }).tap();
+  await phone.waitForFunction(() =>
+    Math.abs(document.querySelector('#first-room').getBoundingClientRect().top) <= 1 &&
+    document.querySelector('.temple:not([inert]) .played'));
+  assert.match(await phone.textContent('.blade span'), /Frostfang/);
+  await phone.goBack();
+  await footerVisible(phone);
+  await phone.locator('#sunrise').evaluate((el) => el.scrollIntoView({ behavior: 'instant' }));
   await sunriseVisible(phone);
   await phone.locator('#vault').evaluate((el) => el.scrollIntoView({ behavior: 'instant' }));
   await vaultVisible(phone);
@@ -495,9 +548,12 @@ try {
   assert(await staticPage.locator('.inscription .medal').isVisible());
   assert.equal(await staticPage.locator('.finale').getAttribute('href'), './play/');
   assert(await staticPage.locator('.horizon img').isVisible());
+  assert.equal(await staticPage.locator('footer a').first().getAttribute('href'), './play/');
+  assert.equal(await staticPage.getByRole('link', { name: 'Card Guide' }).getAttribute('href'), '#deck');
+  assert.equal(await staticPage.locator('footer a[href="#first-room"]').count(), 0);
   await staticPage.close();
   assert.deepEqual(errors, []);
-  console.log('Landing, temple, forge, library, crypt, vault, sunrise, Play and saved game checks passed');
+  console.log('Landing, temple, forge, library, crypt, vault, sunrise, footer, Play and saved game checks passed');
 } finally {
   await browser.close();
   await server.close();

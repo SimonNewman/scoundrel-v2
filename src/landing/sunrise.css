@@ -123,3 +123,11 @@
   .sunrise h2 { top: 4cqh; font-size: 11.5cqh; }
   .sunrise .finale { bottom: max(5cqh, env(safe-area-inset-bottom)); font-size: 8.2cqh; }
 }
+
+@media (aspect-ratio > 9/10) {
+  .travel .sunrise h2 {
+    transform-origin: center top;
+    translate: 0 calc(var(--lift) - 3cqh * var(--compact));
+    scale: calc(1 - .28 * var(--compact));
+  }
+}

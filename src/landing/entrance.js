@@ -8,6 +8,7 @@ import { enterVault, measureVault, lightVault } from './vault.js';
 import { enterSunrise, measureSunrise } from './sunrise.js';
 
 const journey = document.querySelector('.journey');
+const footer = document.querySelector('footer');
 const entrance = document.querySelector('.entrance');
 const scene = entrance.querySelector('.scene');
 const valley = scene.querySelector('.valley');
@@ -94,6 +95,7 @@ function createArch(left, top, right, bottom) {
 let distance, width, height, drop, frame, arch, deck, crossing, reveal, descent, tunnel, ascent, exit, end;
 let vertical = upright.matches;
 let position = 0;
+let footerReveal = 0;
 
 // CSS viewport units can leave anchors between whole scroll pixels. Snap
 // both ends before carrying the scene position over to another orientation.
@@ -113,7 +115,10 @@ function update() {
   const daily = distance ? phase(scrollY - tunnel.threshold, tunnel.length) : 1;
   const gold = distance ? phase(scrollY - ascent.threshold, ascent.length) : 1;
   const dawn = distance ? phase(scrollY - exit.threshold, exit.length) : 1;
-  if (distance && vertical === upright.matches) position = progress + dealt + through + fire + magic + daily + gold + dawn;
+  if (distance && vertical === upright.matches) {
+    position = progress + dealt + through + fire + magic + daily + gold + dawn;
+    footerReveal = dawn === 1 ? phase(scrollY - exit.threshold - exit.length, exit.footerHeight) : 0;
+  }
   const step = ease(progress, 0, .52);
   const approach = ease(progress, .12, .87);
   const arrival = ease(progress, .69, 1);
@@ -161,7 +166,7 @@ function update() {
   enterCrypt(tunnel, daily, !!distance, leavingCrypt);
   const leavingVault = !!distance && dawn > .23;
   enterVault(ascent, gold, !distance || (leavingCrypt && !leavingVault), !!distance, !!distance && dawn > 0);
-  enterSunrise(exit, dawn, !distance || leavingVault, !!distance);
+  enterSunrise(exit, dawn, !distance || leavingVault, !!distance, distance ? footerReveal : 0);
 
   if (!distance || document.hidden || scrollY >= end) animate(null);
   else if (dawn > .49) animate(sunrise);
@@ -203,7 +208,7 @@ function layout() {
     const stages = [{ threshold: 0, length: distance }, deck, crossing, reveal, descent, tunnel, ascent, exit];
     const index = Math.min(Math.floor(position), stages.length - 1);
     const top = stages[index].threshold + (position - index) * stages[index].length;
-    window.scrollTo({ top, behavior: 'instant' });
+    window.scrollTo({ top: top + footerReveal * exit.footerHeight, behavior: 'instant' });
   }
   for (const ctx of [...rooms.keys(), vault]) {
     const tall = ctx === outside ? portrait.matches : tallHall.matches;
@@ -214,6 +219,9 @@ function layout() {
 }
 
 mountRoom();
+const demo = footer.querySelector('a[href="#deck"]');
+demo.href = '#first-room';
+demo.querySelector('span').textContent = 'Try a Room';
 layout();
 new ResizeObserver(layout).observe(scene);
 // A quick turn back can restore the original size before ResizeObserver
@@ -226,12 +234,16 @@ window.addEventListener('scroll', requestUpdate);
 
 // After a manual scroll the URL can still name a much earlier room.
 // Remember the visible stop so Back also works after a rotation.
-journey.addEventListener('click', (event) => {
-  if (!event.target.closest('a[href^="#"]')) return;
-  const section = event.target.closest('section');
-  const anchor = section.id ? section : section.querySelector(':scope > [id]');
-  const returnTo = anchor && Math.abs(anchor.getBoundingClientRect().top) <= 1 ? anchor.id : null;
-  history.replaceState({ ...history.state, returnTo }, '');
+document.addEventListener('click', (event) => {
+  const link = event.target.closest('a[href^="#"]');
+  if (!link || event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+  const section = link.closest('section, footer');
+  const anchor = section === entrance ? journey : section.querySelector(':scope > [id]') ?? section;
+  const atStop = anchor === footer || Math.abs(anchor.getBoundingClientRect().top) <= 1;
+  const returnTo = atStop ? anchor.id : null;
+  // Give a shortcut its own history entry even if it repeats a stale hash.
+  const url = returnTo && link.hash === location.hash ? '#' + returnTo : location.href;
+  history.replaceState({ ...history.state, returnTo }, '', url);
 });
 window.addEventListener('popstate', ({ state }) => {
   if (state?.returnTo) requestAnimationFrame(() => {
