@@ -40,6 +40,7 @@ export function initGame(main) {
   mountBoard(main, avoid, undo, spells, tactics);
   main.insertAdjacentHTML('beforeend', '<section id="result" hidden></section>');
   document.addEventListener('keydown', handleKey);
+  window.addEventListener('androidback', handleBack);
   home();
   return { openSetup: (seed, hero) => showPlay(start, seed, hero), dailyDialog };
 }
@@ -130,6 +131,15 @@ function menu() {
   if (!busy && view === 'play') showMenu(state, actions);
 }
 
+function handleBack(e) {
+  if (!$('panel').open && view === 'home') return;
+  e.preventDefault();
+  if ($('panel').open) return closePanel();
+  if (view === 'result') return home();
+  pendingPick = undefined;
+  menu();
+}
+
 function handleKey(e) {
   if (
     document.querySelector('main').inert ||
@@ -143,7 +153,7 @@ function handleKey(e) {
     return;
   const key = e.key.toLowerCase();
   if (key === 'm') $('audio').click();
-  if (key === 'f') $('expand').click();
+  if (key === 'f') $('expand')?.click();
   if ($('panel').open || busy) return;
   if (key === 'h') guide();
   if (key === 'u') undo();

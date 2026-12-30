@@ -65,7 +65,7 @@ export function makeCard(c, i, state, { pick, isBusy }) {
   b.dataset.index = i;
   const label = c.type === 'joker' ? '+' + chargeText(state.hero, 1) : c.kind;
   b.setAttribute('aria-label', c.name + ', ' + (label ?? c.type + ' ' + c.value));
-  b.innerHTML = `<div class="face"><div class="placard"><span class="cardname">${c.name}</span><span class="kind">${icon(c.symbol ?? c.type)}${c.kind ?? c.type}</span></div></div>
+  b.innerHTML = `<i class="shade"></i><div class="face"><div class="placard"><span class="cardname">${c.name}</span><span class="kind">${icon(c.symbol ?? c.type)}${c.kind ?? c.type}</span></div></div>
    <span class="banner"><b>${c.rank ?? c.value}</b></span><i class="trim"></i><i class="trim bl"></i><i class="trim br"></i>
    <i class="reflect"></i>`;
   const art = cardArt(c);

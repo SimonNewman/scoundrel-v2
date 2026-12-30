@@ -163,8 +163,9 @@ export function animatePlay(index, event, lost) {
       );
       frames(
         $('veil'),
-        [{ boxShadow: 'inset 0 0 125rem #fa1325c9' }, { boxShadow: 'inset 0 0 0 transparent' }],
+        [{ opacity: 1 }, { opacity: 0 }],
         500,
+        { pseudoElement: '::after' },
       );
     }
   } else {

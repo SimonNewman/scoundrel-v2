@@ -79,7 +79,7 @@
   nav button {
     pointer-events: auto;
   }
-  #expand {
+  #expand, #audio + #pause {
     margin-inline-start: auto;
   }
   #play {
@@ -365,7 +365,6 @@
   /* A touched card keeps :hover after the finger lifts. */
   .slot:not(.busy) .card:hover:not(:focus-visible, .lifted) {
     animation-play-state: var(--drift, running);
-    filter: drop-shadow(0 13rem 7rem #050212b0) drop-shadow(0 0 var(--radius) var(--halo));
     --a: 0;
   }
 }

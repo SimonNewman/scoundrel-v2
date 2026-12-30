@@ -20,6 +20,24 @@ For browser tests, run `npx playwright-core install chromium` once or set `CHROM
 
 The build embeds images and audio in small blocks after the loading screen. The first 90% of the progress bar tracks the share of encoded media received. The final 10% covers decoding artwork and preparing the intro. The development server loads assets directly, so its progress covers startup and decoding only.
 
+## Android debug build
+
+Only Android builds need JDK 21, Android SDK Platform 36, Build Tools 36.0.0 and Platform Tools. Install them through Android Studio and start an emulator in Device Manager. With the macOS defaults, run these commands from the repository root after `npm ci`:
+
+```sh
+export JAVA_HOME="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
+export ANDROID_HOME="$HOME/Library/Android/sdk"
+npm run android:debug
+apk=android/app/build/outputs/apk/debug/app-debug.apk
+"$ANDROID_HOME/platform-tools/adb" install -r "$apk"
+```
+
+Open Scoundrel on the emulator. The game menu should appear directly in fullscreen. Android hides the system bars again when the app regains focus. The fullscreen button, setting and F shortcut are browser-only. The WebView uses the game's CSS safe areas so the background fills the space around camera cutouts.
+
+Repeat the build and install after game changes. To check the packaged game matches the current standalone file, run `unzip -p "$apk" assets/public/index.html | cmp - dist/play/index.html` (silent on success).
+
+`npm run android:debug` runs `npm run android:sync` and then builds the APK with the Gradle wrapper. For Android Studio, run just `npm run android:sync` before opening the `android/` project and after web changes. Capacitor copies only `dist/play/`. The development app ID is `io.github.simonnewman.scoundrel`.
+
 ## Where to edit
 
 - `index.html` and `src/landing/` contain the landing page. Keep its media separate from the game bundle.
@@ -35,7 +53,7 @@ The build embeds images and audio in small blocks after the loading screen. The 
 - `src/game/controller.js` coordinates input, screens and turn timing. Components receive state and action callbacks.
 - `src/components/` contains the screens, board, individual cards, HUD, navigation, icons and seed controls. `src/dialogs/` contains Play Game, combat, guide, statistics, achievements, settings, Daily, Adventure and menu content plus the shared dialog.
 - `src/styles/` groups CSS by component. The root font size scales with the viewport. At 1600 × 900, one rem equals one pixel.
-- `src/effects/` contains canvas lighting and particles, motion helpers and synthesised sound effects.
+- `src/effects/` contains the PixiJS scenery and lighting, canvas hit particles, motion helpers and synthesised sound effects. Cards, text and controls stay in HTML.
 
 ## Replacing artwork
 
@@ -60,7 +78,7 @@ To try the Ranger, choose Adventure with seed `901`. Channel both Shrines in the
 
 Use seeds `2`, `5`, `10`, `1` and `8` to preview backgrounds 1 through 5 respectively in the opening room. Rotate the device to check both compositions. The title, rooms and results use 1:2 artwork in portrait and the original wide artwork in landscape. Keep the image ratio in sync with the room dimensions in `src/styles/base.css`. Torch positions in `src/effects/atmosphere.js` are fractions of the selected artwork’s width and height.
 
-Title, room and result effects in `src/effects/roomAmbience.js` use the full artwork as a pixel grid (480 × 270 landscape, 216 × 432 portrait). The atmosphere loop steps these sprites at 12 fps and pauses them with the rest of the scene. On touchscreens, ambient effects and card drift pause after one minute of inactivity and resume on a tap or keypress. Check both orientations when moving a feature such as a crystal, waterfall or candle.
+Title, room and result effects in `src/effects/roomAmbience.js` use the full artwork as a pixel grid (480 × 270 landscape, 216 × 432 portrait). `src/effects/scenery.js` draws the room, these sprites, the lighting and the walk between rooms on one PixiJS canvas at up to 60 fps on 60 and 120 Hz screens. The landing page draws the same sprites with a 2D canvas. If WebGL is unavailable the game shows the still room picture instead. On touchscreens, ambient effects and card drift pause after one minute of inactivity and resume on a tap or keypress. Check both orientations when moving a feature such as a crystal, waterfall or candle.
 
 <details>
 <summary>AI upscale prompt for the intro and five rooms</summary>

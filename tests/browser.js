@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright-core';
+import { sceneFrame } from './scene.js';
 
 const browser = await chromium.launch({ executablePath: process.env.CHROME });
 try {
@@ -82,20 +83,15 @@ try {
     assert(Math.abs(bounds.y + bounds.height / 2 - height / 2) < 1, name);
   }
   async function checkAmbience() {
-    const layer = page.locator('#ambience');
-    const frame = () => layer.evaluate((canvas) => canvas.toDataURL());
-    const blank = await frame();
+    assert.equal(await sceneFrame(page), null);
     await page.emulateMedia({ reducedMotion: 'no-preference' });
-    await page.waitForFunction(() => {
-      const canvas = document.getElementById('ambience');
-      return !canvas.hidden && canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data.some(Boolean);
-    });
-    const first = await frame();
+    const first = await sceneFrame(page);
+    assert(first, 'the room should be drawn');
     await page.waitForTimeout(350);
-    assert.notEqual(await frame(), first, 'ambient sprites should move');
+    assert.notEqual(await sceneFrame(page), first, 'ambient sprites should move');
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.waitForSelector('body.still');
-    assert.equal(await frame(), blank, 'reduced motion should clear ambient sprites');
+    assert.equal(await sceneFrame(page), null, 'reduced motion should stop drawing');
   }
   const desktop = page.viewportSize();
   const portraitPhone = { width: 390, height: 844 };
@@ -256,23 +252,12 @@ try {
   await ready();
   assert.equal(await page.textContent('#life'), '16 / 20');
   await press('3');
-  // Both rooms should move forward while the controls stay outside the camera.
-  const scales = await page.locator('#world > .dungeon').evaluateAll((pictures) =>
-    pictures.map((picture) => picture.getAnimations().flatMap((a) =>
-      a.effect.getKeyframes().map((frame) => Number(frame.scale)))));
-  assert.equal(scales.length, 2);
-  const planes = await page.locator('.passage > img').evaluateAll((layers) =>
-    layers.map((layer) => {
-      const frame = layer.getAnimations()[0].effect.getKeyframes().at(-1);
-      const matrix = new DOMMatrix(frame.transform);
-      return [Math.sign(matrix.m14), Math.sign(matrix.m24)];
-    }));
-  assert.deepEqual(planes, [[1, 0], [-1, 0], [0, -1]]);
-  for (const steps of scales) assert(steps.at(-1) > steps[0]);
+  // tests/parallax.test.js covers the camera path between the rooms.
+  const walking = await sceneFrame(page);
   await ready();
   assert.equal(await page.textContent('#room'), 'Room 2 / 15');
   await page.waitForFunction(() => document.querySelectorAll('#world picture').length === 1);
-  assert.equal(await page.locator('.passage').count(), 0);
+  assert(walking && walking !== (await sceneFrame(page)));
   assert.equal(await page.textContent('#life'), '20 / 20');
   await press('m');
   assert.equal(await page.getAttribute('#audio', 'aria-label'), 'Enable sounds');

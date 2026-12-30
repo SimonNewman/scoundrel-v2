@@ -1,12 +1,9 @@
 import { $ } from '../dom.js';
 import { drawRoom } from './roomAmbience.js';
 import { motion, reduced } from './animations.js';
+import { drawScenery, glows, live, showRoom, sizeScenery, sparks as a, sprites, stillScenery } from './scenery.js';
 
-const ambience = $('ambience'),
-  room = ambience.getContext('2d'),
-  air = $('air'),
-  fx = $('fx'),
-  a = air.getContext('2d'),
+const fx = $('fx'),
   f = fx.getContext('2d');
 const touchIdleMs = 60_000;
 const touch = matchMedia('(pointer: coarse)');
@@ -15,10 +12,10 @@ let frame = null,
   region,
   lights = [],
   lastTick = 0,
-  lastRoomFrame = -1,
   particles = [],
   cuts = [],
-  sky;
+  sky,
+  sources;
 // Normalised flame centres on the tall room artwork.
 const portraitFires = [
   [[0.096, 0.371], [0.908, 0.371]],
@@ -58,28 +55,28 @@ const fireLocations = [
     [0.957, 0.38],
   ],
 ];
-function sizeCanvases() {
+function sizeCanvases(travel) {
   const u = Math.max(1, Math.min(innerWidth / 630, innerHeight / 350));
-  air.width = fx.width = Math.round(innerWidth / u);
-  air.height = fx.height = Math.round(innerHeight / u);
+  fx.width = Math.round(innerWidth / u);
+  fx.height = Math.round(innerHeight / u);
+  if (sky == null) return;
   const world = $('world');
   region = (world.lastElementChild?.querySelector('img') ?? world).getBoundingClientRect();
   const tall = region.height > region.width;
   lights = tall ? portraitFires[sky] : fireLocations[sky];
-  ambience.hidden = sky == null;
-  if (!ambience.hidden) {
-    ambience.width = tall ? 216 : 480;
-    ambience.height = tall ? 432 : 270;
-    for (const key of ['left', 'top', 'width', 'height'])
-      ambience.style[key] = region[key] + 'px';
-    lastRoomFrame = -1;
-  }
+  sprites.canvas.width = tall ? 216 : 480;
+  sprites.canvas.height = tall ? 432 : 270;
+  // An Android WebView can start before it has a size. A resize follows.
+  sizeScenery(region, innerWidth / fx.width || 1);
+  if (live()) showRoom(sources[tall ? 1 : 0], region, travel);
   wake();
 }
-window.addEventListener('resize', sizeCanvases);
-function sceneFX(n) {
+window.addEventListener('resize', () => sizeCanvases());
+// Sources are the landscape and portrait versions of the same room.
+function sceneFX(n, artwork, travel) {
   sky = n;
-  sizeCanvases();
+  sources = artwork;
+  sizeCanvases(travel);
 }
 
 function glow(ctx, x, y, r, color, amount) {
@@ -90,26 +87,26 @@ function glow(ctx, x, y, r, color, amount) {
   ctx.fillStyle = g;
   ctx.fillRect(x - r, y - r, r * 2, r * 2);
 }
+function shine(x, y, r, color, amount) {
+  glows.globalAlpha = amount;
+  glows.fillStyle = color;
+  glows.fillRect(x - r, y - r, r * 2, r * 2);
+}
 const motes = Array.from({ length: 96 }, () => Array.from({ length: 5 }, Math.random));
 function atmosphere(t) {
-  const w = air.width,
-    h = air.height;
-  // Step the pixel sprites at 12 fps on the existing lighting clock.
-  const step = Math.floor(t * 12);
-  if (!ambience.hidden && step !== lastRoomFrame) {
-    drawRoom(room, sky, step / 12);
-    lastRoomFrame = step;
-  }
-  a.clearRect(0, 0, w, h);
-  a.globalCompositeOperation = 'lighter';
+  const w = fx.width,
+    h = fx.height;
+  drawRoom(sprites, sky, t);
+  glows.clearRect();
+  a.clearRect();
   const size = Math.min(h, w);
   lights.forEach(([px, py], j) => {
     const x = ((region.left + px * region.width) * w) / innerWidth;
     const y = ((region.top + py * region.height) * h) / innerHeight;
     const u = t + 3 * j;
     const burn = 0.35 + 0.1 * Math.sin(14 * u) + 0.1 * Math.sin(26 * u) + Math.random() * 0.12;
-    glow(a, x, y, size * 0.16, '#ff600c', burn);
-    glow(a, x, y, size * 0.055, '#ffc147', burn);
+    shine(x, y, size * 0.16, '#ff600c', burn);
+    shine(x, y, size * 0.055, '#ffc147', burn);
     for (let i = 0; i < 20; i++) {
       const life = (u * (0.6 + (i % 5) * 0.1) + i * 0.394) % 1;
       const drift = (Math.sin(i * 54) + Math.cos(i * 31 + u * 3)) * (1 + life * 10);
@@ -157,7 +154,7 @@ function atmosphere(t) {
     const tall = region.height > region.width;
     const moonX = ((region.left + region.width * (tall ? 0.32 : 0.255)) * w) / innerWidth;
     const moonY = ((region.top + region.height * (tall ? 0.134 : 0.159)) * h) / innerHeight;
-    glow(a, moonX, moonY, size * 0.11, '#92cdff', 0.16 + 0.08 * Math.sin(t * 1.6));
+    shine(moonX, moonY, size * 0.11, '#92cdff', 0.16 + 0.08 * Math.sin(t * 1.6));
     for (let i = 0; i < 21; i++) {
       const m = motes[i];
       a.globalAlpha = Math.max(0, Math.sin(t * 1.8 + i * 2.5)) * 0.8;
@@ -168,7 +165,6 @@ function atmosphere(t) {
       a.fillRect(x, y - 1, 1, 3);
     }
   }
-  a.globalAlpha = 1;
 }
 
 function burst(box, kind) {
@@ -250,11 +246,9 @@ function syncEffects() {
   if (document.hidden || !motion()) {
     stop();
     if (!motion()) {
-      a.clearRect(0, 0, air.width, air.height);
-      room.clearRect(0, 0, ambience.width, ambience.height);
-      lastRoomFrame = -1;
+      stillScenery();
     }
-    f.clearRect(0, 0, fx.width, fx.height);
+    fx.hidden = true;
     particles = [];
     cuts = [];
   } else wake();
@@ -268,11 +262,17 @@ function tick(time) {
   // Leave the last lighting frame in place while the player considers a move.
   if (touch.matches && time >= idleAt && !particles.length && !cuts.length) return stop();
   frame = requestAnimationFrame(tick);
-  if (time - lastTick < 30) return;
+  // Draws every frame at 60 or 90 Hz and every other frame at 120 Hz.
+  if (time - lastTick < 10) return;
   const dt = Math.min(0.06, (time - lastTick) / 1000);
   lastTick = time;
-  atmosphere(time / 1000);
-  if (!particles.length && !cuts.length) return;
+  if (live()) {
+    atmosphere(time / 1000);
+    drawScenery(time);
+  }
+  // An empty full-screen layer still costs a phone time to composite.
+  fx.hidden = !particles.length && !cuts.length;
+  if (fx.hidden) return;
   f.clearRect(0, 0, fx.width, fx.height);
   f.imageSmoothingEnabled = false;
   particles = particles.filter((p) => {

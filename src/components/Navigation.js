@@ -18,6 +18,7 @@ function updateControls() {
     ['expand', full ? 'shrink' : 'expand', full ? 'Exit full screen' : 'Full screen', 'F'],
   ]) {
     const b = $(id);
+    if (!b) continue;
     b.innerHTML = icon(key);
     b.setAttribute('aria-label', name);
     b.title = `${name} (${hotkey})`;
@@ -52,8 +53,12 @@ export function mountNavigation(main, menu) {
     toggleMute();
     updateControls();
   };
-  $('expand').onclick = fullScreen;
-  document.addEventListener('fullscreenchange', updateControls);
-  document.addEventListener('webkitfullscreenchange', updateControls);
+  if (window.Capacitor?.getPlatform() === 'android') {
+    $('expand').remove();
+  } else {
+    $('expand').onclick = fullScreen;
+    document.addEventListener('fullscreenchange', updateControls);
+    document.addEventListener('webkitfullscreenchange', updateControls);
+  }
   updateControls();
 }

@@ -1,12 +1,14 @@
 import assert from 'node:assert/strict';
 import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright-core';
+import { sceneFrame } from './scene.js';
 
 const browser = await chromium.launch({ executablePath: process.env.CHROME });
 try {
   const errors = [];
-  const open = async (options) => {
+  const open = async (options, setup) => {
     const page = await browser.newPage({ offline: true, ...options });
+    if (setup) await page.addInitScript(setup);
     page.setDefaultTimeout(5000);
     page.on('pageerror', (error) => errors.push(error.message));
     await page.goto(pathToFileURL('dist/play/index.html').href);
@@ -29,10 +31,6 @@ try {
   };
 
   const phone = await open({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
-  const ambientFrame = (page) => page.locator('#ambience').evaluate((canvas) => {
-    const data = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data;
-    return data.some(Boolean) ? canvas.toDataURL() : null;
-  });
   const cdp = await phone.context().newCDPSession(phone);
   const touch = (type, at) =>
     cdp.send('Input.dispatchTouchEvent', { type, touchPoints: at ? [at] : [] });
@@ -43,12 +41,12 @@ try {
   }, index);
 
   // Cards drift out of step until the shared idle timer pauses them.
-  const firstFrame = await ambientFrame(phone);
-  assert(firstFrame, 'room sprites appear on the phone');
+  const firstFrame = await sceneFrame(phone);
+  assert(firstFrame, 'the room is drawn on the phone');
   const before = await drift(phone);
   assert.equal(new Set(before).size, 4);
   await phone.waitForTimeout(500);
-  assert.notEqual(await ambientFrame(phone), firstFrame);
+  assert.notEqual(await sceneFrame(phone), firstFrame);
   (await drift(phone)).forEach((now, i) => assert.notEqual(now, before[i]));
 
   // The tilt follows the finger with the same angles as a mouse.
@@ -89,13 +87,13 @@ try {
   await phone.tap('#cancelSupply');
   await phone.emulateMedia({ reducedMotion: 'reduce' });
   await phone.waitForSelector('body.still');
-  assert.equal(await ambientFrame(phone), null);
+  assert.equal(await sceneFrame(phone), null, 'reduced motion stops drawing');
   assert.deepEqual(await drift(phone), ['none', 'none', 'none', 'none']);
 
   // A mouse at the same spot gives the same angles, without the touch class.
   const desktop = await open({ viewport: { width: 1600, height: 900 } });
-  assert(await ambientFrame(desktop));
-  assert.equal(await desktop.locator('#ambience').evaluate((el) => getComputedStyle(el).pointerEvents), 'none');
+  assert(await sceneFrame(desktop));
+  assert.equal(await desktop.locator('#scene').evaluate((el) => getComputedStyle(el).pointerEvents), 'none');
   const spot = await point(desktop, 0, 0.2, 0.8);
   await desktop.mouse.move(spot.x, spot.y);
   const mouse = (await angles(desktop))[0];
@@ -119,6 +117,19 @@ try {
     await page.waitForFunction(() => document.getElementById('left').textContent === '41');
     assert.equal(await page.textContent('#life'), '20 / 20');
   }
+  // Without WebGL the plain picture stands in and rooms still change.
+  const basic = await open({ viewport: { width: 1600, height: 900 } }, () => {
+    const { getContext } = HTMLCanvasElement.prototype;
+    HTMLCanvasElement.prototype.getContext = function (type, ...rest) {
+      return type.startsWith('webgl') ? null : getContext.call(this, type, ...rest);
+    };
+  });
+  assert(await basic.isHidden('#scene'));
+  assert(await basic.isVisible('#world img'));
+  const room = await basic.locator('#world img').getAttribute('src');
+  await basic.keyboard.press('a');
+  await basic.waitForFunction(() => document.querySelectorAll('#world img').length === 1);
+  assert.notEqual(await basic.locator('#world img').getAttribute('src'), room);
   assert.deepEqual(errors, []);
   console.log('Motion browser checks passed');
 } finally {

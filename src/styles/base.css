@@ -51,7 +51,7 @@ body,
 html,
 main,
 section,
-#air,
+#scene,
 #fx,
 #veil {
   position: absolute;
@@ -138,7 +138,7 @@ button:disabled {
   height: max(100vh, 56.25vw);
   pointer-events: none;
 }
-#world :is(picture, .passage) {
+#world picture {
   position: absolute;
   left: 50%;
   top: 50%;
@@ -146,15 +146,9 @@ button:disabled {
   width: 100%;
   height: 100%;
 }
-#world .dungeon {
-  transform-origin: 50% 60%;
-}
 @media (orientation: portrait) {
-  #world .dungeon {
-    transform-origin: 50% 52%;
-  }
   /* Match the 1:2 source and the visible screen as mobile browser bars move. */
-  #world :is(picture, .passage) {
+  #world picture {
     width: max(100dvw, 50dvh);
     height: max(100dvh, 200dvw);
   }
@@ -172,17 +166,27 @@ button:disabled {
     scale: 1.037;
   }
 }
-#ambience {
-  position: absolute;
+/* The canvas covers the picture. Keep its box for layout and as a fallback, but skip painting it. */
+.scenic #world {
+  visibility: hidden;
 }
-#air {
-  mix-blend-mode: screen;
+/* Drawn at up to twice the CSS size, so smooth the last step up to a denser screen. */
+#scene {
+  image-rendering: auto;
 }
 #veil {
   pointer-events: none;
   background:
     linear-gradient(#07051b35, transparent 23%, transparent 72%, #060414b0 100%),
     radial-gradient(ellipse at 50% 47%, transparent 47%, #04041614 76%, #04041677);
+}
+/* The flash when a hit lands. Fading a finished shadow avoids repainting the whole screen. */
+#veil::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 125rem #fa1325c9;
+  opacity: 0;
 }
 body[data-view='play'] #veil {
   background:

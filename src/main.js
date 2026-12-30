@@ -15,6 +15,7 @@ import './styles/play.css';
 import './styles/animations.css';
 import './styles/mobile.css';
 import { loadArtwork } from './artwork.js';
+import { arrived, initScenery, live } from './effects/scenery.js';
 import { initGame } from './game/controller.js';
 import { heroes } from './game/heroes.js';
 import { frames } from './effects/animations.js';
@@ -55,6 +56,7 @@ async function boot(loading) {
   const start = document.getElementById('load-bar').value;
   const stage = document.getElementById('load-stage');
   stage.textContent = 'Preparing artwork';
+  await initScenery();
   await Promise.all([
     document.fonts.load('32px Jersey'),
     loadArtwork((fraction) => loading.setProgress(start + Math.floor((99 - start) * fraction))),
@@ -62,7 +64,7 @@ async function boot(loading) {
 
   const main = document.querySelector('main');
   const { openSetup, dailyDialog } = initGame(main);
-  await document.querySelector('#world img').decode();
+  await (live() ? arrived() : document.querySelector('#world img').decode());
   loading.setProgress(100);
   stage.textContent = 'Dungeon ready';
   await revealHome(loading);

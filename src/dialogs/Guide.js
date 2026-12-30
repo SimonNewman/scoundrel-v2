@@ -64,7 +64,7 @@ export function guide(page = 0, back) {
       ['A', 'Avoid Room', 'Send a fresh room to the bottom of the deck.'],
       ['U', 'Undo in Practice', 'Choose Practice under Play Game for an unscored run. Undo any number of moves, even after defeat.'],
       ['H', 'How to Play', 'Open this guide at any time during your run.'],
-      ['F', 'Full screen', 'Switch between full screen and windowed play.'],
+      ...($('expand') ? [['F', 'Full screen', 'Switch between full screen and windowed play.']] : []),
       ['M', 'Action sounds', 'Mute or enable sound effects.'],
       ['Esc', 'Game menu', 'Open the game menu or dismiss a window.'],
       [

@@ -128,6 +128,7 @@ try {
 
   // Sound stays off after a reload.
   await page.tap('#settings');
+  assert(await page.isVisible('#setFull'));
   assert.equal(await page.textContent('#setSound b'), 'On');
   await page.tap('#setSound');
   assert.equal(await page.textContent('#setSound b'), 'Off');
@@ -157,6 +158,43 @@ try {
         assert(a.right <= b.left || b.right <= a.left || a.bottom <= b.top || b.bottom <= a.top, `${at} overlaps ${b.id}`);
     }
   }
+  // Android owns fullscreen and passes unhandled Back actions to the system.
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript(() => { window.Capacitor = { getPlatform: () => 'android' }; });
+  await page.reload();
+  await page.waitForSelector('#playGame');
+  const back = () => page.evaluate(() => window.dispatchEvent(new Event('androidback', { cancelable: true })));
+  assert.equal(await back(), true);
+  assert.equal(await page.locator('#expand').count(), 0);
+  await page.keyboard.press('f');
+  await page.tap('#settings');
+  assert.equal(await page.locator('#setFull').count(), 0);
+  await page.tap('#setSound');
+  assert.equal(await page.textContent('#setSound b'), 'On');
+  assert.equal(await back(), false);
+  assert(await page.isHidden('#panel'));
+  await page.tap('#learn');
+  await page.getByRole('button', { name: 'Controls' }).tap();
+  assert.doesNotMatch(await page.textContent('.page'), /full screen/i);
+  await back();
+  await page.tap('#continue');
+  await page.waitForSelector('#pause:enabled');
+  const saved = () => page.evaluate(() => localStorage.getItem('scoundrel.run'));
+  const before = await saved();
+  await page.tap('.card[data-index="3"]');
+  await page.waitForSelector('#cancelFight');
+  assert.equal(await back(), false);
+  assert(await page.isHidden('#panel'));
+  assert.equal(await back(), false);
+  await page.tap('#restart');
+  await page.waitForSelector('#confirm');
+  await back();
+  assert(await page.isHidden('#panel'));
+  assert.equal(await saved(), before);
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('#resume');
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('#panel', { state: 'hidden' });
   assert.deepEqual(errors, []);
   console.log('Menu browser checks passed');
 } finally {
