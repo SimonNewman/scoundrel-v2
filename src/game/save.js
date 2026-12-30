@@ -1,5 +1,6 @@
 import { start, practice, replay } from './rules.js';
 import { randomSeed } from './deck.js';
+import { ADVENTURE } from './features.js';
 import { heroes } from './heroes.js';
 
 // Holds the one unfinished Classic, Practice or Adventure run. daily.js saves the Daily.
@@ -47,7 +48,8 @@ export function openRun() {
   if (!saved) return;
   try {
     const hero = heroes.find((h) => h.id === saved.hero);
-    if (saved.hero && !hero?.playable) return;
+    // A hidden Adventure run stays stored until a new run replaces it.
+    if (saved.hero && !(ADVENTURE && hero?.playable)) return;
     const s = replay(
       saved.practice ? practice(saved.seed) : start(saved.seed, undefined, hero),
       saved.moves,

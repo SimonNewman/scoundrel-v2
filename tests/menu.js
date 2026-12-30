@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
 import { pathToFileURL } from 'node:url';
 import { chromium } from 'playwright-core';
+import { output } from '../scripts/output.js';
+import { ADVENTURE } from '../src/game/features.js';
 
-const url = pathToFileURL('dist/play/index.html').href;
+const url = pathToFileURL(output + '/play/index.html').href;
 const browser = await chromium.launch({ executablePath: process.env.CHROME });
 try {
   const context = await browser.newContext({
@@ -42,14 +44,16 @@ try {
   ];
 
   // Every section opens from home.
+  const hidden = /\badventure\b|\bheroe?s?\b|\bwizard\b|\branger\b|\bshrines?\b/i;
   assert(await page.isHidden('#continue'));
   for (const [button, title] of [
-    ['#playGame', 'Choose Your Adventure'], ['#daily', 'Daily Dungeon'], ['#trophies', 'Achievements'],
+    ['#playGame', ADVENTURE ? 'Choose Your Adventure' : 'Play Game'], ['#daily', 'Daily Dungeon'], ['#trophies', 'Achievements'],
     ['#stats', 'Statistics'], ['#learn', 'How to Play'], ['#settings', 'Settings'],
   ]) {
     await page.tap(button);
     assert(await page.locator('.window').evaluate((el) => el.scrollWidth <= el.clientWidth), title + ' is too wide');
     assert.match(await page.textContent('#panelTitle'), new RegExp(title));
+    if (!ADVENTURE) assert.doesNotMatch(await page.innerText('body'), hidden, title + ' mentions Adventure');
     await page.tap('#close');
   }
 
@@ -74,10 +78,12 @@ try {
   await begin('#practice', 'PLAY');
   assert.match(await page.textContent('.details'), /saved Classic run in room 1/);
   await page.tap('#back');
-  await page.tap('#playGame');
-  await page.tap('#adventure');
-  await page.tap('#playHero');
-  await page.tap('#back');
+  if (ADVENTURE) {
+    await page.tap('#playGame');
+    await page.tap('#adventure');
+    await page.tap('#playHero');
+    await page.tap('#back');
+  }
   await page.tap('#continue');
   assert.deepEqual(await board(), classic);
 
@@ -125,6 +131,19 @@ try {
   await page.tap('#bare');
   await page.tap('#return');
   assert(await page.isHidden('#continue'));
+
+  // While Adventure is hidden, its links open the menu and its saved run waits untouched.
+  if (!ADVENTURE) {
+    const run = JSON.stringify({ id: 'x', seed: '901', practice: false, hero: 'wizard', moves: [], cards: '' });
+    await page.evaluate((value) => localStorage.setItem('scoundrel.run', value), run);
+    await page.goto(url + '?hero=wizard');
+    await page.waitForSelector('main:not([inert]) #playGame');
+    assert(await page.isHidden('#panel'));
+    assert(await page.isHidden('#continue'));
+    assert.equal(await page.evaluate(() => localStorage.getItem('scoundrel.run')), run);
+    await page.evaluate(() => localStorage.removeItem('scoundrel.run'));
+    await page.goto(url);
+  }
 
   // Sound stays off after a reload.
   await page.tap('#settings');

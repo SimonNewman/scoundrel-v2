@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright-core';
 import { preview } from 'vite';
+import { ADVENTURE } from '../src/game/features.js';
 
 // Serve the production build under the same prefix as GitHub Pages.
 const server = await preview({
@@ -102,21 +103,23 @@ try {
   assert(await face.evaluate((el) => el === document.activeElement));
   assert(await page.locator('.temple').evaluate((el) => el.inert));
   await page.keyboard.press('Tab');
-  assert(await heroes.evaluate((el) => el === document.activeElement));
-  await page.keyboard.press('Enter');
-  await libraryVisible();
-  assert(await page.locator('.forge').evaluate((el) => el.inert));
-  await page.keyboard.press('Tab');
-  await checkHero('wizard');
-  await page.keyboard.press('ArrowRight');
-  await checkHero('ranger');
-  await page.keyboard.press('Tab');
-  assert(await explore.evaluate((el) => el === document.activeElement));
-  await page.keyboard.press('Tab');
+  if (ADVENTURE) {
+    assert(await heroes.evaluate((el) => el === document.activeElement));
+    await page.keyboard.press('Enter');
+    await libraryVisible();
+    assert(await page.locator('.forge').evaluate((el) => el.inert));
+    await page.keyboard.press('Tab');
+    await checkHero('wizard');
+    await page.keyboard.press('ArrowRight');
+    await checkHero('ranger');
+    await page.keyboard.press('Tab');
+    assert(await explore.evaluate((el) => el === document.activeElement));
+    await page.keyboard.press('Tab');
+  }
   assert(await crypt.evaluate((el) => el === document.activeElement));
   await page.keyboard.press('Enter');
   await cryptVisible();
-  assert(await page.locator('.library').evaluate((el) => el.inert));
+  assert(await page.locator(ADVENTURE ? '.library' : '.forge').evaluate((el) => el.inert));
   await page.keyboard.press('Tab');
   assert(await page.locator('.stones input:checked').evaluate((el) => el === document.activeElement));
   assert.match(await page.innerText('.tally'), /Room 15.*1 left/s);
@@ -167,11 +170,13 @@ try {
   await page.goBack();
   await cryptVisible();
   assert.match(await page.innerText('.tally'), /Room 14.*9 left/s);
-  await page.goBack();
-  await libraryVisible();
-  await checkHero('ranger');
-  await page.setViewportSize({ width: 390, height: 844 });
-  await libraryVisible();
+  if (ADVENTURE) {
+    await page.goBack();
+    await libraryVisible();
+    await checkHero('ranger');
+    await page.setViewportSize({ width: 390, height: 844 });
+    await libraryVisible();
+  }
   await page.goBack();
   await forgeVisible();
   await page.setViewportSize({ width: 844, height: 390 });
@@ -196,16 +201,17 @@ try {
     for (const progress of [0, .5, 1, 1.5, 2, 2.3, 2.7, 3, 3.2, 3.5, 4, 4.2, 4.6, 5, 5.2, 5.4, 5.7, 6, 6.2, 6.5, 6.8, 7, 7.2, 7.45, 7.7, 8, 7, 6, 5, 4, 3, 2, 1.5, 0]) {
       await page.evaluate((progress) => {
         const stops = [0, ...['.gallery', '#deck', '#first-room', '#forge', '#library', '#crypt', '#vault', '#sunrise']
-          .map((selector) => document.querySelector(selector).getBoundingClientRect().top + scrollY)];
+          // Without the library its stop falls on the forge, which leads to the crypt.
+          .map((selector) => (document.querySelector(selector) ?? document.querySelector('#forge')).getBoundingClientRect().top + scrollY)];
         const top = stops[Math.floor(progress)] * (1 - progress % 1) + stops[Math.ceil(progress)] * (progress % 1);
         scrollTo({ top, behavior: 'instant' });
       }, progress);
       await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
-      const action = progress > 7.23 ? finale : progress > 6.24 ? begin : progress > 5.22 ? today : progress > 4.25 ? explore : progress > 3 ? face : progress > 2.48 ? launch : progress > 1 ? enter : play;
+      const action = progress > 7.23 ? finale : progress > 6.24 ? begin : progress > 5.22 ? today : ADVENTURE && progress > 4.25 ? explore : progress > 3 ? face : progress > 2.48 ? launch : progress > 1 ? enter : play;
       const box = await action.boundingBox();
       assert(box.y >= 0 && box.y + box.height <= height, 'Play stays on screen during travel');
       await action.click({ trial: true });
-      if (progress === 5.2) assert(await page.locator('.roster').isHidden());
+      if (ADVENTURE && progress === 5.2) assert(await page.locator('.roster').isHidden());
       if (progress === 5.7) {
         const lit = await page.locator('.stones label').evaluateAll((items) =>
           items.filter((el) => +getComputedStyle(el).opacity === 1).length);
@@ -256,7 +262,7 @@ try {
               rect.bottom <= other.top, `crypt overlap at ${width} × ${height}`);
         }
       }
-      if (progress === 5) {
+      if (ADVENTURE && progress === 5) {
         await libraryVisible();
         await checkHero('ranger');
         for (const hero of ['scoundrel', 'wizard', 'ranger']) {
@@ -321,19 +327,22 @@ try {
   await descend.click();
   await forgeVisible();
   assert(await page.evaluate(() => scrollY === 3 * innerHeight));
-  await heroes.click();
-  await libraryVisible();
-  assert(await page.evaluate(() => scrollY === 4 * innerHeight));
+  const extra = ADVENTURE ? 1 : 0;
+  if (ADVENTURE) {
+    await heroes.click();
+    await libraryVisible();
+    assert(await page.evaluate(() => scrollY === 4 * innerHeight));
+  }
   await crypt.click();
   await cryptVisible();
-  assert(await page.evaluate(() => scrollY === 5 * innerHeight));
+  assert(await page.evaluate((extra) => scrollY === (4 + extra) * innerHeight, extra));
   await vault.click();
   await vaultVisible();
-  assert(await page.evaluate(() => scrollY === 6 * innerHeight));
+  assert(await page.evaluate((extra) => scrollY === (5 + extra) * innerHeight, extra));
   await page.locator('.medal input').check();
   await doors.click();
   await sunriseVisible();
-  assert(await page.evaluate(() => scrollY === 7 * innerHeight));
+  assert(await page.evaluate((extra) => scrollY === (6 + extra) * innerHeight, extra));
   await page.keyboard.press('End');
   await footerVisible();
   await footer.getByRole('link', { name: 'Daily Dungeon' }).click();
@@ -347,8 +356,10 @@ try {
   await page.goBack();
   await cryptVisible();
   assert.equal(await page.evaluate(() => document.getAnimations().length), 0);
-  await page.goBack();
-  await libraryVisible();
+  if (ADVENTURE) {
+    await page.goBack();
+    await libraryVisible();
+  }
   await page.goBack();
   await forgeVisible();
   await page.goBack();
@@ -387,21 +398,32 @@ try {
   assert.match(await page.textContent('#continue'), /Classic · Room 1 · 20 HP/);
   await page.click('#playGame');
   assert.equal(await page.inputValue('#seed'), '');
-  await page.goto(home + '#library');
-  await libraryVisible();
-  await page.getByRole('radio', { name: 'Ranger' }).check();
-  await explore.click();
-  await page.waitForSelector('#playHero');
-  assert.equal(page.url(), home + 'play/?hero=ranger');
-  assert.equal(await page.textContent('.tab.selected'), 'Ranger');
-  assert.equal(await save(), saved);
-  await page.click('#playHero');
-  await page.click('#back');
-  assert.equal(await save(), saved);
-  assert(await page.locator('#continue').isVisible());
-  await page.goBack();
-  await libraryVisible();
-  await checkHero('ranger');
+  if (ADVENTURE) {
+    await page.goto(home + '#library');
+    await libraryVisible();
+    await page.getByRole('radio', { name: 'Ranger' }).check();
+    await explore.click();
+    await page.waitForSelector('#playHero');
+    assert.equal(page.url(), home + 'play/?hero=ranger');
+    assert.equal(await page.textContent('.tab.selected'), 'Ranger');
+    assert.equal(await save(), saved);
+    await page.click('#playHero');
+    await page.click('#back');
+    assert.equal(await save(), saved);
+    assert(await page.locator('#continue').isVisible());
+    await page.goBack();
+    await libraryVisible();
+    await checkHero('ranger');
+  } else {
+    const mentions = /\badventure\b|\bwizard\b|\branger\b|\bshrines?\b|\?hero=/i;
+    await page.goto(home);
+    assert.doesNotMatch(await page.content(), mentions);
+    assert(!requests.some((url) => /library|adventurers|wizard|ranger|shrine/.test(url)), 'Adventure media was loaded');
+    // Links shared while the mode was public still open the game.
+    await page.goto(home + 'play/?hero=ranger');
+    await page.waitForSelector('main:not([inert]) #continue');
+    assert.equal(await page.locator('#playHero').count(), 0);
+  }
   await page.goto(home + 'play/?hero=knight');
   await page.waitForSelector('main:not([inert]) #continue');
   assert.equal(await page.locator('#playHero').count(), 0);
@@ -520,18 +542,20 @@ try {
   await phone.locator('.challenge .play').tap();
   await phone.waitForURL(home + 'play/', { waitUntil: 'commit' });
   assert.equal(phone.url(), home + 'play/');
-  await phone.goto(home + '#library');
-  await phone.waitForSelector('.selection:not([inert]) input');
-  await phone.getByRole('radio', { name: 'Scoundrel' }).tap();
-  assert(await phone.locator('.ability.scoundrel').isVisible());
-  await phone.getByRole('radio', { name: 'Wizard' }).tap();
-  await phone.locator('.explore').tap();
-  await phone.waitForSelector('#playHero');
-  assert.equal(await phone.textContent('.tab.selected'), 'Wizard');
-  assert.equal(await phone.evaluate(() => localStorage.getItem('scoundrel.run')), null);
-  await phone.tap('#playHero');
-  await phone.waitForSelector('#pause:enabled');
-  assert.equal(await phone.textContent('#left'), '46');
+  if (ADVENTURE) {
+    await phone.goto(home + '#library');
+    await phone.waitForSelector('.selection:not([inert]) input');
+    await phone.getByRole('radio', { name: 'Scoundrel' }).tap();
+    assert(await phone.locator('.ability.scoundrel').isVisible());
+    await phone.getByRole('radio', { name: 'Wizard' }).tap();
+    await phone.locator('.explore').tap();
+    await phone.waitForSelector('#playHero');
+    assert.equal(await phone.textContent('.tab.selected'), 'Wizard');
+    assert.equal(await phone.evaluate(() => localStorage.getItem('scoundrel.run')), null);
+    await phone.tap('#playHero');
+    await phone.waitForSelector('#pause:enabled');
+    assert.equal(await phone.textContent('#left'), '46');
+  }
   await phone.goto(home + '#sunrise');
   await sunriseVisible(phone);
   await phone.locator('.finale').tap();

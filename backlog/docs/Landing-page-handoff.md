@@ -2,12 +2,14 @@
 id: doc-3
 title: Landing page handoff
 created_date: '2026-12-28T19:00:58Z'
-updated_date: '2026-12-29T16:16:49Z'
+updated_date: '2026-12-30T16:55:43Z'
 labels:
   - design
   - website
 ---
 # Scoundrel landing page handoff
+
+**Adventure is hidden for the free first release (TASK-61).** Section 05, the Arcane library, is not built into the public page, so eight sections are visible and the forge leads directly to the crypt. Set `ADVENTURE` to `true` in `src/game/features.js` to restore it, following TASK-62. `ADVENTURE=on` builds a private preview. The notes below describe the full nine-section page.
 
 **All nine sections are complete.** The [landing page](https://simonnewman.github.io/scoundrel-v2/) ends at the [stone footer](https://simonnewman.github.io/scoundrel-v2/#footer). The [game](https://simonnewman.github.io/scoundrel-v2/play/) remains a separate page. Start any follow-up from the latest `main`. Handle requested revisions first.
 
@@ -15,7 +17,7 @@ labels:
 
 **Start prompt**
 
-> Read `backlog/docs/Landing-page-handoff.md` in `SimonNewman/scoundrel-v2`. Review the deployed landing page from the moonlit entrance to the stone footer. Check the eight scenes and the footer on mobile Safari and a physical phone if available. Verify scroll, rotation, Back, keyboard focus, reduced motion, menu links and existing saves. Record issues with reproduction steps and proposed fixes. Keep the nine-section scope.
+> Read `backlog/docs/Landing-page-handoff.md` in `SimonNewman/scoundrel-v2`. Review the deployed landing page from the moonlit entrance to the stone footer. Check the visible scenes and the footer on mobile Safari and a physical phone if available. Verify scroll, rotation, Back, keyboard focus, reduced motion, menu links and existing saves. Record issues with reproduction steps and proposed fixes. Keep the nine-section scope, with section 05 hidden until TASK-62.
 
 The remaining checks are device coverage and any user feedback. In particular, watch the address bar collapse and expand around Sunrise, rotate at the footer, then use **Back to top** and Tab to reach **Play for Free**. Try the shortcuts after scrolling away from the room named in the URL. Existing Classic and Daily progress must survive a visit to the menu.
 
@@ -43,7 +45,9 @@ For changes, check `AGENTS.md`, the current Git state and the remote for `SimonN
 
 ## 05 · Arcane library handoff
 
-**Live** — Approved `0b172e8` reached `main`. At `#library`, Wizard, Scoundrel and Ranger demonstrate their abilities. **Explore Adventure** opens `./play/?hero=wizard` or the selected hero in the existing chooser. See `src/landing/library.js`, `library.css`, `adventurers.webp` and `sigil.svg`. The room uses `room-3.webp`, its portrait variant and ambience index 2. After building, `CHROME=/usr/bin/chromium node scripts/export-cards.js` captures the three game portraits, the four ACES cards and the Shrine from Ranger seed `901`.
+**Hidden since TASK-61** — The markup sits in an `<!-- adventure -->` block in `index.html`. Without it, `crypt.js` takes its transition from the forge and `crypt.css` gives the forge the crypt’s 135svh walk in place of the library’s 115svh. `npm run test:adventure` checks the page with the library.
+
+**Live** — Approved `0b172e8` reached `main`. At `#library`, Wizard, Scoundrel and Ranger demonstrate their abilities. **Explore Adventure** opens `./play/?hero=wizard` or the selected hero in the existing chooser. See `src/landing/library.js`, `library.css`, `adventurers.webp` and `sigil.svg`. The room uses `room-3.webp`, its portrait variant and ambience index 2. After `ADVENTURE=on npm run build`, `ADVENTURE=on CHROME=/usr/bin/chromium node scripts/export-cards.js` captures the three game portraits, the four ACES cards and the Shrine from Ranger seed `901`.
 
 ## 04 · Forge handoff
 
@@ -51,7 +55,7 @@ For changes, check `AGENTS.md`, the current Git state and the remote for `SimonN
 
 ## 03 · Temple handoff
 
-**Live** — Approved `d63fd66` was pushed to `main`. GitHub Pages deployed successfully. In `#first-room`, the visitor equips Frostfang, chooses a fight, resolves a third card and sees which card follows. The demo runs locally with no saves, stats, Daily progress or audio. **Try This Dungeon** opens `./play/?seed=ACES` in setup. Selecting Classic starts the same deal and respects the existing replacement confirmation. See `src/landing/encounter.js`, `room.js` and `room.css`. Regenerate the four faces after a build with `CHROME=/usr/bin/chromium node scripts/export-cards.js`.
+**Live** — Approved `d63fd66` was pushed to `main`. GitHub Pages deployed successfully. In `#first-room`, the visitor equips Frostfang, chooses a fight, resolves a third card and sees which card follows. The demo runs locally with no saves, stats, Daily progress or audio. **Try This Dungeon** opens `./play/?seed=ACES` in setup. Selecting Classic starts the same deal and respects the existing replacement confirmation. See `src/landing/encounter.js`, `room.js` and `room.css`. Regenerate the four faces with the export command in section 05.
 
 ## 02 · Castle hall handoff
 
@@ -71,7 +75,7 @@ Each row represents a completed section. Keep a Play action accessible throughou
 | 02 | Castle hall · 44 cards, 20 health. Deal a monster, weapon and potion from the deck. | Discover the card types, then Enter the Dungeon |
 | 03 | Temple · Four cards. Three choices. One follows you. | Interactive `ACES` encounter, then Try This Dungeon |
 | 04 | Forge · The Red Dragon breaks free of its card. Extend the actual art from `bosses.webp` into wings, claws, body and tail. | Scroll to reveal the dragon, then Face the Dungeon |
-| 05 | Arcane library · Scoundrel, Wizard and Ranger. Show the purple Shrine. | Select a hero and Explore Adventure |
+| 05 (hidden) | Arcane library · Scoundrel, Wizard and Ranger. Show the purple Shrine. | Select a hero and Explore Adventure |
 | 06 | Crypt · Same daily deal for everyone, one scored attempt, shareable results. | Play Today's Dungeon |
 | 07 | Treasure vault · Practice with undo, achievements, records, seeds and resume. | Start Your First Run |
 | 08 | Sunrise · Reveal the victory landscape and ask “Will you make it out alive?” | Play Scoundrel for Free |
@@ -79,7 +83,7 @@ Each row represents a completed section. Keep a Play action accessible throughou
 
 **Gameplay continuity** — The verified Classic seed `ACES` deals Frostfang 9, Remedy 4, Elder Root 8 and Red Dragon 14. Equip Frostfang. Striking Elder Root costs 0 HP but limits that weapon to monsters of 8 or less. Striking the dragon first costs 5 HP and leaves Elder Root within reach. The seed, hero and Daily links are implemented and tested.
 
-**Product boundary** — Lead with free Classic. Adventure is a prototype. At planning, the Knight was unavailable and Endless, purchases and legendary encounters were roadmap items. Check `src/game/heroes.js` before promoting classes. Credit original designers Zach Gage and Kurt Bieg.
+**Product boundary** — Lead with free Classic. Adventure is a prototype and is hidden until TASK-62. At planning, the Knight was unavailable and Endless, purchases and legendary encounters were roadmap items. Check `src/game/heroes.js` before promoting classes. Credit original designers Zach Gage and Kurt Bieg.
 
 ## Maintaining this handoff
 

@@ -17,6 +17,7 @@ import './styles/mobile.css';
 import { loadArtwork } from './artwork.js';
 import { arrived, initScenery, live } from './effects/scenery.js';
 import { initGame } from './game/controller.js';
+import { ADVENTURE } from './game/features.js';
 import { heroes } from './game/heroes.js';
 import { frames } from './effects/animations.js';
 
@@ -73,9 +74,9 @@ async function boot(loading) {
   // run is still a separate choice, including when a save already exists.
   const params = new URLSearchParams(location.search);
   const seed = params.get('seed')?.trim();
-  const hero = heroes.find((item) => item.playable && item.id === params.get('hero'));
+  const hero = ADVENTURE && heroes.find((item) => item.playable && item.id === params.get('hero'));
   const validSeed = seed && seed.length <= 32 ? seed : '';
-  if (hero || validSeed) openSetup(validSeed, hero);
+  if (hero || validSeed) openSetup(validSeed, hero || undefined);
   else if (params.get('daily') === '1') dailyDialog();
 }
 

@@ -11,10 +11,18 @@ const grid = tablet.querySelector('.stones');
 const tally = tablet.querySelector('.tally');
 const sharing = stage.querySelector('.sharing');
 const today = stage.querySelector('.today');
+// The library comes before the crypt when Adventure is on. Otherwise the forge does.
 const library = document.querySelector('.library');
-const explore = library.querySelector('.explore');
-const stacks = library.querySelector('.stacks');
-const outgoing = library.querySelectorAll('header, .summon, .selection');
+const before = library ?? document.querySelector('.forge');
+const wall = before.querySelector('.stacks, .furnace');
+const outgoing = before.querySelectorAll('header, .summon, .selection, .dragon, .warning');
+
+// The centre of the last Play button, which travels into this scene.
+function handover() {
+  const button = before.querySelector('.play');
+  if (library) return [button.offsetLeft, button.offsetTop];
+  return [button.offsetParent.offsetLeft + button.offsetLeft + button.offsetWidth / 2, button.offsetTop];
+}
 
 // Classic EXAMPLE1098, slots 03131201210302110201210223023002330130130101,
 // always using the weapon when legal. No player data or today's cards.
@@ -57,11 +65,12 @@ inspect();
 export function measureCrypt() {
   wisps.canvas.height = stage.offsetHeight > stage.offsetWidth ? 432 : 270;
   wisps.canvas.width = Math.round(wisps.canvas.height * stage.offsetWidth / stage.offsetHeight);
+  const [x, y] = handover();
   return {
     threshold: catacombs.offsetTop,
     length: catacombs.querySelector('#crypt').offsetTop,
-    x: explore.offsetLeft - today.offsetLeft,
-    y: explore.offsetTop - today.offsetTop,
+    x: x - today.offsetLeft,
+    y: y - today.offsetTop,
   };
 }
 
@@ -91,7 +100,7 @@ export function enterCrypt(scene, progress, travel, leaving) {
   stage.classList.toggle('arrived', progress > .97 && !leaving);
   scene.previous = progress;
   const leave = travel ? ease(progress, 0, .32) : 0;
-  stacks.style.scale = leave ? 1 + leave * .85 : '';
+  wall.style.scale = leave ? 1 + leave * .85 : '';
   for (const part of outgoing) {
     part.style.visibility = leave >= .64 ? 'hidden' : '';
     part.style.filter = leave ? `opacity(${1 - ease(leave, 0, .74)})` : '';

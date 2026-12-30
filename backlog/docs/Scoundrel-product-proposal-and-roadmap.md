@@ -2,7 +2,7 @@
 id: doc-1
 title: Scoundrel product proposal and roadmap
 created_date: '2026-12-27T15:01:57Z'
-updated_date: '2026-12-27T21:27:08Z'
+updated_date: '2026-12-30T16:55:43Z'
 labels:
   - product
   - design
@@ -10,6 +10,8 @@ labels:
 # A solitaire roguelike in a single deck
 
 **Product proposal** — Give players a complete, free Classic game. Offer Adventure and Endless together as a permanent expansion. The selling point is an entire fantasy roguelike in one familiar deck of playing cards. Every new mechanic should earn its place in the deck.
+
+**Release order** — The first Google Play release contains the free modes only: Classic, Practice and the Daily Dungeon. Adventure is hidden (TASK-61) and returns after the app is published and real players are using it (TASK-62). This proposal still describes the full product.
 
 ## 1. The overall product
 

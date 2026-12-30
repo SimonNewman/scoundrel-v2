@@ -1,4 +1,6 @@
 .journey { --tunnel: 135svh; }
+/* Without the library, the forge stays pinned for the walk into the crypt. */
+.journey:not(:has(.archives)) { --descent: var(--tunnel); }
 .catacombs { position: relative; }
 #crypt { position: absolute; bottom: 0; height: var(--screen); }
 .travel .catacombs {

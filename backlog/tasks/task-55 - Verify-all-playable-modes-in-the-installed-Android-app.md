@@ -4,6 +4,9 @@ title: Verify all playable modes in the installed Android app
 status: To Do
 assignee: []
 created_date: '2026-12-30T13:31:14Z'
+updated_date: '2026-12-30T16:55:44Z'
+field_updated_at:
+  content: '2026-12-30T16:55:44.185Z'
 labels:
   - android
   - testing
@@ -19,6 +22,8 @@ references:
   - tests/daily.js
   - tests/adventure.js
   - tests/menu.js
+decisions:
+  - decision-1
 priority: high
 ordinal: 48000
 workflow_history:
@@ -38,3 +43,9 @@ TASK-39 covers phone browsers. The packaged game needs its own regression pass f
 - [ ] #2 Verify Practice undo, Daily resume and result sharing, and Adventure hero selection and abilities offline. Match the same seeded moves against the browser game.
 - [ ] #3 Record devices, builds, seeds and outcomes, retest blocking defects and confirm npm test and npm run test:e2e pass for the shared code.
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+Adventure is hidden in the first release (TASK-61). For this task, confirm it does not appear in the installed app. Checking its heroes and abilities on Android moves to TASK-62.
+<!-- SECTION:NOTES:END -->

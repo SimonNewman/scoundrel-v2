@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as Rules from '../src/game/rules.js';
 import { readStats, recordRun } from '../src/game/stats.js';
+import './adventure-on.js';
 import { heroes } from '../src/game/heroes.js';
 import { adventurePool } from '../src/game/deck.js';
 import * as Save from '../src/game/save.js';

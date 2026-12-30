@@ -2,7 +2,7 @@ import { drawRoom } from '../effects/roomAmbience.js';
 import { deal, ease, measureDeck } from './deck.js';
 import { enterRoom, measureRoom, mountRoom } from './room.js';
 import { breatheFire, enterForge, measureForge } from './forge.js';
-import { enterLibrary, measureLibrary } from './library.js';
+import { archives } from './library.js';
 import { enterCrypt, measureCrypt } from './crypt.js';
 import { enterVault, measureVault, lightVault } from './vault.js';
 import { enterSunrise, measureSunrise } from './sunrise.js';
@@ -29,11 +29,12 @@ const outside = valley.querySelector('canvas').getContext('2d');
 const inside = hall.querySelector('canvas').getContext('2d');
 const temple = document.querySelector('.temple canvas').getContext('2d');
 const forge = document.querySelector('.furnace canvas').getContext('2d');
-const library = document.querySelector('.stacks canvas').getContext('2d');
+const library = document.querySelector('.stacks canvas')?.getContext('2d');
 const crypt = document.querySelector('.passage canvas').getContext('2d');
 const vault = document.querySelector('.strongroom canvas').getContext('2d');
 const sunrise = document.querySelector('.horizon canvas').getContext('2d');
-const rooms = new Map([[outside, 7], [inside, 0], [temple, 1], [forge, 3], [library, 2], [crypt, 4], [sunrise, 5]]);
+const rooms = new Map([[outside, 7], [inside, 0], [temple, 1], [forge, 3], [crypt, 4], [sunrise, 5]]);
+if (library) rooms.set(library, 2);
 let active, timer;
 function atmosphere() {
   const t = performance.now() / 1000;
@@ -158,10 +159,10 @@ function update() {
   discover.style.pointerEvents = hint ? '' : 'none';
   deal(deck, dealt, !distance || (handover === 1 && through <= .48), distance ? through : 0);
   enterRoom(crossing, through, !!distance);
-  const leavingForge = !!distance && magic > .25;
+  const leavingForge = !!distance && (archives ? magic > .25 : daily > .22);
   enterForge(reveal, fire, !!distance, leavingForge);
   const leavingLibrary = !!distance && daily > .22;
-  enterLibrary(descent, magic, !distance || (leavingForge && !leavingLibrary), !!distance);
+  archives?.enter(descent, magic, !distance || (leavingForge && !leavingLibrary), !!distance);
   const leavingCrypt = !!distance && gold > .24;
   enterCrypt(tunnel, daily, !!distance, leavingCrypt);
   const leavingVault = !!distance && dawn > .23;
@@ -172,7 +173,7 @@ function update() {
   else if (dawn > .49) animate(sunrise);
   else if (gold > .43) animate(vault);
   else if (daily > .34) animate(crypt);
-  else if (magic > .4) animate(library);
+  else if (library && magic > .4) animate(library);
   else if (fire > .39) animate(forge);
   else if (through > .4) animate(temple);
   else if (progress < .12) animate(outside);
@@ -198,8 +199,9 @@ function layout() {
   deck = measureDeck(target);
   crossing = measureRoom();
   reveal = measureForge();
-  descent = measureLibrary();
   tunnel = measureCrypt();
+  // Without the library its stage has no length, and the forge leads to the crypt.
+  descent = archives?.measure() ?? { threshold: tunnel.threshold, length: 0 };
   ascent = measureVault();
   exit = measureSunrise();
   distance = travel ? deck.threshold : 0;

@@ -12,7 +12,8 @@ Use Node.js 22.12 or later in the Node 22 series and npm. From this folder, run 
 | --- | --- |
 | `npm run build` | Build the landing page, then the standalone game with all scripts, styles, artwork, font and font licence embedded |
 | `npm test` | Run the rules tests with Node |
-| `npm run test:e2e` | Check the landing page and Play route, then play through the offline file in headless Chromium, including the home menu, resuming a run, card motion and touch, the Daily Dungeon and Adventure |
+| `npm run test:e2e` | Check the landing page and Play route, then play through the offline file in headless Chromium, including the home menu, resuming a run, card motion and touch, and the Daily Dungeon. Then run `npm run test:adventure` |
+| `npm run test:adventure` | Build the private Adventure preview and check the mode, menu and landing page with it |
 
 Building needs `ffmpeg` on the PATH (`brew install ffmpeg`): the music in `src/assets/music/` is compressed to 64 kbps and cached in `node_modules/.cache/music/`, so only the first build is slow. Sound effects in `src/assets/sound/<event>/` are embedded as they are, and one file per folder is picked at random; the event-to-folder and screen-to-track mappings are at the top of `src/effects/audio.js`.
 
@@ -38,11 +39,20 @@ Repeat the build and install after game changes. To check the packaged game matc
 
 `npm run android:debug` runs `npm run android:sync` and then builds the APK with the Gradle wrapper. For Android Studio, run just `npm run android:sync` before opening the `android/` project and after web changes. Capacitor copies only `dist/play/`. The development app ID is `io.github.simonnewman.scoundrel`.
 
+## Hidden Adventure mode
+
+Adventure is left out of the free first release and will return after the game is live on Google Play with real players. Its code, artwork and tests are all still here. TASK-62 is the checklist for bringing it back.
+
+- **The switch** is `ADVENTURE` in `src/game/features.js`. Setting it to `true` restores the Play menu entry, hero links, saved Adventure runs, and the landing page's library section and links. There is no payment check, so this makes Adventure free to everyone.
+- **To preview it privately**, run `ADVENTURE=on npm run build` and open `node_modules/.cache/adventure/play/index.html`, or run `ADVENTURE=on npm run dev`. Preview builds never write to `dist/`, so they are not deployed or packaged for Android.
+- **In `index.html`**, blocks between `<!-- adventure -->` and `<!-- end -->` are built only with the mode on, and `<!-- no adventure -->` blocks only with it off.
+- **Saved Adventure runs** do not appear on Continue while the mode is hidden. They stay stored until a new Classic or Practice run replaces them, which happens without a warning.
+
 ## Where to edit
 
 - `index.html` and `src/landing/` contain the landing page. Keep its media separate from the game bundle.
-- The WebP faces in `src/landing/cards/` come from Classic seed `ACES` and Ranger seed `901`. After changing the card frame, artwork or Adventure portraits, run `npm run build` and `node scripts/export-cards.js` with Chromium available, then review the new files and rebuild the site.
-- The library uses the original portraits and a separate full-body sprite sheet in `src/landing/adventurers.webp`. Links such as `./play/?hero=wizard` open the Adventure chooser with that playable hero selected. Starting a game still requires the player's confirmation.
+- The WebP faces in `src/landing/cards/` come from Classic seed `ACES` and Ranger seed `901`. After changing the card frame, artwork or Adventure portraits, run `ADVENTURE=on npm run build` and `ADVENTURE=on node scripts/export-cards.js` with Chromium available, then review the new files and rebuild the site.
+- The library appears only with Adventure on. It uses the original portraits and a separate full-body sprite sheet in `src/landing/adventurers.webp`. Links such as `./play/?hero=wizard` open the Adventure chooser with that playable hero selected. Starting a game still requires the player's confirmation.
 - The crypt's `./play/?daily=1` link opens the local Daily Dungeon dialog without starting an attempt. Valid seed and hero links take precedence. The sample squares on the site are independent of today's deal and player saves.
 - The temple lets visitors try the first room locally. `./play/?seed=ACES` opens the regular setup with the seed filled in. Choose Classic to start from the same four cards. The demo never writes to a saved game.
 - `play/index.html` contains the game shell. `src/main.js` loads styles and assets and starts the game.
@@ -74,7 +84,7 @@ Replace a background in `src/assets/images/` by keeping its filename and dimensi
 | `magic.png` | 1254 × 1254 | 2 × 2 grid of Shrine, Fireball, Restoration and Enchantment in reading order |
 | `icons.webp` | 1254 × 1254 | 2 × 2 grid for character, bare hands and deck artwork |
 
-To try the Ranger, choose Adventure with seed `901`. Channel both Shrines in the first room. Open Tactics (`T`) to Scout or use the backpack. Choose a weapon or potion to Carry it. Select a monster to Banish it or, before the first choice in a full room, Distract it and resolve two other cards. The pinned monster returns next room. Carry takes a room choice, and using a stored supply takes none. The one-potion limit still applies.
+To try the Ranger, build the Adventure preview, then choose Adventure with seed `901`. Channel both Shrines in the first room. Open Tactics (`T`) to Scout or use the backpack. Choose a weapon or potion to Carry it. Select a monster to Banish it or, before the first choice in a full room, Distract it and resolve two other cards. The pinned monster returns next room. Carry takes a room choice, and using a stored supply takes none. The one-potion limit still applies.
 
 Use seeds `2`, `5`, `10`, `1` and `8` to preview backgrounds 1 through 5 respectively in the opening room. Rotate the device to check both compositions. The title, rooms and results use 1:2 artwork in portrait and the original wide artwork in landscape. Keep the image ratio in sync with the room dimensions in `src/styles/base.css`. Torch positions in `src/effects/atmosphere.js` are fractions of the selected artwork’s width and height.
 

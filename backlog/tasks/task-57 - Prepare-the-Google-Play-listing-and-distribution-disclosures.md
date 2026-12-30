@@ -4,6 +4,9 @@ title: Prepare the Google Play listing and distribution disclosures
 status: To Do
 assignee: []
 created_date: '2026-12-30T13:31:21Z'
+updated_date: '2026-12-30T16:55:44Z'
+field_updated_at:
+  content: '2026-12-30T16:55:44.317Z'
 labels:
   - android
   - release
@@ -14,6 +17,8 @@ dependencies:
 references:
   - README.md
   - src/assets
+decisions:
+  - decision-1
 priority: medium
 ordinal: 50000
 workflow_history:
@@ -33,3 +38,9 @@ Store details must describe the game that ships. Reuse the project rights and cr
 - [ ] #2 Inventory bundled artwork, audio, fonts and required credits against TASK-25. Flag unresolved distribution questions before submission.
 - [ ] #3 Check the current Play Console requirements against actual SDKs, permissions and data flows. Prepare the applicable privacy, data safety, audience and rating information for review.
 <!-- AC:END -->
+
+## Implementation Notes
+
+<!-- SECTION:NOTES:BEGIN -->
+The first release has Classic, Practice and the Daily Dungeon only. Leave Adventure, heroes and Shrines out of the listing text and screenshots (TASK-61).
+<!-- SECTION:NOTES:END -->

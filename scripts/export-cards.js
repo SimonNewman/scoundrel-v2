@@ -1,7 +1,8 @@
-// Run after npm run build. Capture the real faces and hero portraits without
+// Run after building with ADVENTURE=on, which the hero portraits and Shrine need. Capture the real faces and hero portraits without
 // shipping the game or full sprite sheets on the landing page.
 import { writeFile } from 'node:fs/promises';
 import { chromium } from 'playwright-core';
+import { output } from './output.js';
 
 const browser = await chromium.launch({ executablePath: process.env.CHROME });
 try {
@@ -10,7 +11,7 @@ try {
     deviceScaleFactor: 2, reducedMotion: 'reduce', offline: true,
   });
   const url = 'https://scoundrel.test/play/';
-  await page.route(url, (route) => route.fulfill({ path: 'dist/play/index.html', contentType: 'text/html' }));
+  await page.route(url, (route) => route.fulfill({ path: output + '/play/index.html', contentType: 'text/html' }));
   const session = await page.context().newCDPSession(page);
   await session.send('Emulation.setDefaultBackgroundColorOverride', { color: { r: 0, g: 0, b: 0, a: 0 } });
 
@@ -26,6 +27,7 @@ try {
         position: absolute; left: 4px; top: 5px; width: 244px; height: 348px;
         filter: none; animation: none;
       }
+      .shade { display: none !important; }
     ` });
     for (const name of names) {
       const card = page.locator('#hand .card').filter({ hasText: name }).first();

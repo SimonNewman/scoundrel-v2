@@ -3,6 +3,8 @@ import { existsSync, mkdirSync, readFileSync, renameSync, statSync } from 'node:
 import { basename } from 'node:path';
 import { defineConfig } from 'vite';
 import { viteSingleFile } from 'vite-plugin-singlefile';
+import { output } from './scripts/output.js';
+import { ADVENTURE } from './src/game/features.js';
 
 // The music is ~56 MB at full quality; 64 kbps keeps the single file shareable.
 function compressMusic(id) {
@@ -62,13 +64,23 @@ function embeddedMedia() {
 // Build the site first. Only the play entry should inline the game and its media.
 export default defineConfig(({ mode }) => ({
   base: './',
-  build: mode === 'game' ? {
-    rollupOptions: { input: 'play/index.html' },
-    emptyOutDir: false,
-  } : {},
+  define: { 'process.env.ADVENTURE': JSON.stringify(process.env.ADVENTURE ?? '') },
+  build: {
+    outDir: output,
+    ...(mode === 'game' && { rollupOptions: { input: 'play/index.html' }, emptyOutDir: false }),
+  },
   plugins: [
     mode === 'game' && embeddedMedia(),
     mode === 'game' && viteSingleFile(),
+    {
+      // Keeps the <!-- adventure --> or <!-- no adventure --> blocks in index.html.
+      name: 'adventure-blocks',
+      transformIndexHtml: {
+        order: 'pre',
+        handler: (html) => html.replace(/ *<!-- (no )?adventure -->\n(.*?) *<!-- end -->\n/gs,
+          (_, without, block) => (ADVENTURE === !without ? block : '')),
+      },
+    },
     {
       name: 'jersey-license',
       transformIndexHtml(html) {
