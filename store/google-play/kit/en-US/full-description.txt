@@ -1,0 +1,22 @@
+Fighting the Red Dragon costs 14 health with your bare hands, but only 5 with Frostfang. Slay the weaker Elder Root first and the same sword can no longer touch the dragon. Do you fight it now or let it follow you into the next room?
+
+Scoundrel is a single-player dungeon crawler played with cards. In Classic, you start with 20 health and a deck of 44 cards. Equip weapons, drink potions and fight your way through 15 rooms in a pixel art dungeon. Clear the last two cards with at least one health left to escape.
+
+Make every swing count
+
+Every kill sets a limit. Once your weapon defeats a monster worth 8, the next target must be worth 8 or less. Sometimes it’s worth taking a hit barehanded to save your blade. Only the first potion in a room heals you, and you can’t avoid two rooms in a row.
+
+One deal, many ways out
+
+• Learn in Practice with unlimited undo, even after defeat.
+• Enter a seed to replay a dungeon or give a friend the same deal.
+• Take on the Daily Dungeon. Everyone gets the same cards and only your first attempt counts. Share your result without giving away the deal.
+• Continue an unfinished run, track your Classic scores and unlock achievements.
+
+Try the Adventure prototype
+
+Cast Fireball as the Wizard or scout the next three cards as the Ranger. Purple Shrines recharge your abilities. For a run with no special powers, choose the Scoundrel.
+
+To face the Red Dragon in your very first room, enter ACES as your Classic seed.
+
+Original game by Zach Gage and Kurt Bieg.

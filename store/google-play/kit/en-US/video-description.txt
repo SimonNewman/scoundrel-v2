@@ -1,0 +1,10 @@
+Scoundrel | Dungeon Solitaire Gameplay
+
+Frostfang or bare hands? Watch one room of Classic unfold, then see how a Wizard handles a Hydra in the Adventure prototype.
+
+00:00  Classic · equip Frostfang, face the Red Dragon and drink Remedy
+00:13  Adventure · cast Fireball against a Hydra
+00:19  The castle
+
+Classic seed ACES. Wizard seed 598.
+Original game by Zach Gage and Kurt Bieg.

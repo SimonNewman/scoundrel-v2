@@ -4,6 +4,8 @@
 
 Open **[dist/play/index.html](dist/play/index.html)** directly in a browser to play offline. You can share that single file. The original `Scoundrel v2.html` is a backup and is never read or overwritten by the build.
 
+[Google Play listing assets and release notes](store/google-play/)
+
 ## Development
 
 Use Node.js 22.12 or later in the Node 22 series and npm. From this folder, run `npm ci` to install the locked dependencies, then `npm run dev` and open the local URL Vite prints. Changes to the source reload in the browser.
