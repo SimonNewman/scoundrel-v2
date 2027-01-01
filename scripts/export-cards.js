@@ -1,5 +1,5 @@
 // Run after building with ADVENTURE=on, which the hero portraits and Shrine need. Capture the real faces and hero portraits without
-// shipping the game or full sprite sheets on the landing page.
+// shipping the game or full-resolution artwork on the landing page.
 import { writeFile } from 'node:fs/promises';
 import { chromium } from 'playwright-core';
 import { output } from './output.js';

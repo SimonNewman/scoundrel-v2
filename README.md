@@ -54,7 +54,7 @@ Adventure is left out of the free first release and will return after the game i
 
 - `index.html` and `src/landing/` contain the landing page. Keep its media separate from the game bundle.
 - The WebP faces in `src/landing/cards/` come from Classic seed `ACES` and Ranger seed `901`. After changing the card frame, artwork or Adventure portraits, run `ADVENTURE=on npm run build` and `ADVENTURE=on node scripts/export-cards.js` with Chromium available, then review the new files and rebuild the site.
-- The library appears only with Adventure on. It uses the original portraits and a separate full-body sprite sheet in `src/landing/adventurers.webp`. Links such as `./play/?hero=wizard` open the Adventure chooser with that playable hero selected. Starting a game still requires the player's confirmation.
+- The library appears only with Adventure on. It uses the original portraits and individual full-body illustrations in `src/landing/adventurers/`. Links such as `./play/?hero=wizard` open the Adventure chooser with that playable hero selected. Starting a game still requires the player's confirmation.
 - The crypt's `./play/?daily=1` link opens the local Daily Dungeon dialog without starting an attempt. Valid seed and hero links take precedence. The sample squares on the site are independent of today's deal and player saves.
 - The temple lets visitors try the first room locally. `./play/?seed=ACES` opens the regular setup with the seed filled in. Choose Classic to start from the same four cards. The demo never writes to a saved game.
 - `play/index.html` contains the game shell. `src/main.js` loads styles and assets and starts the game.
@@ -69,7 +69,11 @@ Adventure is left out of the free first release and will return after the game i
 
 ## Replacing artwork
 
-Replace a background in `src/assets/images/` by keeping its filename and dimensions. Centre room entrances horizontally so they line up with the cards when the viewport crops the scene. The title screen uses a small crop in `src/styles/base.css` to centre its torches. For card and icon sheets, keep the tile positions or update the crop coordinates in `src/artwork.js`. The card definitions reference tiles in row order, starting at zero.
+Replace a background in `src/assets/images/` by keeping its filename and dimensions. Centre room entrances horizontally so they line up with the cards when the viewport crops the scene. The title screen uses a small crop in `src/styles/base.css` to centre its torches.
+
+Each game illustration has its own lossless WebP under `src/assets/images/art/`. To change one card, replace its file, such as `potions/remedy.webp`, and rebuild. The loader includes every WebP one folder below `art/` in the offline game. Keep unused art in `src/assets/images/spare/`. Cards use the lowercase name with spaces replaced by hyphens. Keep the deck order unchanged to preserve seeds and saves. The game scales each illustration to a square, so new art can be square even when the original crop was rectangular.
+
+Landing page treasures are separate files in `src/landing/treasures/`. For the rendered landing page cards and portraits, follow the export instructions above.
 
 | Image | Size in pixels | Layout |
 | --- | --- | --- |
@@ -79,12 +83,11 @@ Replace a background in `src/assets/images/` by keeping its filename and dimensi
 | `room-1-portrait.webp` through `room-5-portrait.webp` | 627 × 1254 (1–2), 512 × 1024 (3–5) | Portrait compositions of the same five rooms |
 | `victory.webp`, `defeat.webp` | 966 × 531 each | Result backgrounds |
 | `intro-portrait.webp`, `victory-portrait.webp`, `defeat-portrait.webp` | 512 × 1024 each | Portrait title and result backgrounds |
-| `minions.webp`, `bosses.webp` | 1254 × 1254 | 4 × 4 monster grids |
-| `weapons.webp`, `potions.webp` | 1254 × 1254 | 3 × 3 grids with custom row offsets for potions |
-| `heroes.webp` | 1254 × 1254 | 2 × 2 grid of Wizard, Ranger and Knight portraits, with one spare cell |
-| `tactics.png` | 1254 × 1254 | 2 × 2 grid of Carry, Distract, Banish and Scout in reading order |
-| `magic.png` | 1254 × 1254 | 2 × 2 grid of Shrine, Fireball, Restoration and Enchantment in reading order |
-| `icons.webp` | 1254 × 1254 | 2 × 2 grid for character, bare hands and deck artwork |
+| `art/minions/`, `art/bosses/` | 306 × 306 or 307 | 26 monster portraits |
+| `art/weapons/` | 411 × 411 | 9 weapons |
+| `art/potions/` | 411 × 382, 386 or 465 | 9 potions |
+| `art/heroes/`, `art/icons/` | 620 × 620 | 4 heroes, bare hands and deck |
+| `art/tactics/`, `art/magic/` | 620 × 620 | 4 tactics, Shrine and 3 spells |
 
 To try the Ranger, build the Adventure preview, then choose Adventure with seed `901`. Channel both Shrines in the first room. Open Tactics (`T`) to Scout or use the backpack. Choose a weapon or potion to Carry it. Select a monster to Banish it or, before the first choice in a full room, Distract it and resolve two other cards. The pinned monster returns next room. Carry takes a room choice, and using a stored supply takes none. The one-potion limit still applies.
 

@@ -2,7 +2,7 @@ import { $, q } from '../dom.js';
 import { chargeText } from '../game/heroes.js';
 import * as Rules from '../game/rules.js';
 import { sound } from '../effects/audio.js';
-import { tile } from '../artwork.js';
+import { iconArt } from '../artwork.js';
 import { frames, motion, floatText } from '../effects/animations.js';
 import { burst, shatter } from '../effects/atmosphere.js';
 import { makeCard, clearHint, markSpent } from './Card.js';
@@ -28,7 +28,7 @@ export function mountBoard(main, avoid, undo, spells, tactics) {
       <div id="hint" role="status"></div>
     </div></section>`,
   );
-  $('pack').append(tile('icons', 2));
+  $('pack').append(iconArt('deck'));
   mountHUD(avoid, undo, spells, tactics);
 }
 

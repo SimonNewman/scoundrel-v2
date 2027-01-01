@@ -16,7 +16,7 @@
 .travel .library { position: sticky; top: 0; }
 
 .library {
-  --hero: 50%;
+  --hero: url(./adventurers/wizard.webp);
   --aura: #c387ff;
   --light: #e1bbff;
   --left: max(27cqw, 50cqw - 38cqh);
@@ -31,12 +31,12 @@
 }
 
 .library:has([value="scoundrel"]:checked) {
-  --hero: 0%;
+  --hero: url(./adventurers/scoundrel.webp);
   --aura: #ff6749;
   --light: #ffa67c;
 }
 .library:has([value="ranger"]:checked) {
-  --hero: 100%;
+  --hero: url(./adventurers/ranger.webp);
   --aura: #65ea99;
   --light: #94ffc0;
 }
@@ -91,7 +91,6 @@
 }
 .library h2 span { color: #ffcb61; }
 
-/* Each third of the transparent sprite sheet shares the same baseline. */
 .summon {
   position: absolute;
   height: min(52cqw, 60cqh);
@@ -105,7 +104,7 @@
 .champion {
   position: absolute;
   inset: 0;
-  background: url(./adventurers.webp) var(--hero) 0 / 300% 100% no-repeat;
+  background: var(--hero) center / 100% 100% no-repeat;
   image-rendering: pixelated;
   filter: drop-shadow(0 .8cqh .35cqh #09021acc) drop-shadow(0 0 1.55cqh color-mix(in srgb, var(--aura) 55%, transparent));
 }

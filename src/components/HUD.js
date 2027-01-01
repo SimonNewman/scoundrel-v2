@@ -2,7 +2,7 @@ import { $, q } from '../dom.js';
 import * as Rules from '../game/rules.js';
 import { icon } from './Icon.js';
 import { heroes } from '../game/heroes.js';
-import { cardArt, tile } from '../artwork.js';
+import { cardArt, iconArt } from '../artwork.js';
 import { activeHint, clearHint } from './Card.js';
 
 export function mountHUD(avoid, undo, spells, tactics) {
@@ -54,7 +54,7 @@ export function updateHUD(s, busy) {
   $('equipped').innerHTML = `<div class="portrait"></div><div id="weaponText">
     <strong>${w ? w.name + ' <b>· ' + w.value + '</b>' : 'Bare Hands'}</strong>
     <p>${!w ? 'No weapon equipped' : icon('monster') + (cap ? 'Targets ' + cap.value + ' or less' : 'Any monster')}</p></div>`;
-  q('.portrait', $('equipped')).append(w ? cardArt(w, 96) : tile('icons', 1));
+  q('.portrait', $('equipped')).append(w ? cardArt(w, 96) : iconArt('bare-hands'));
   $('equipped').title = w
     ? `Blocks ${w.value} damage. ${cap ? 'Defeated with this weapon\n' + s.kills.map((c) => c.name + ' (' + c.value + ')').join(', ') : 'No monsters slain with this weapon yet.'}`
     : 'Take a weapon to reduce damage.';

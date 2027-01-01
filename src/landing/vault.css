@@ -68,39 +68,31 @@
 }
 .vault h2 span { color: #ffcc61; }
 
-/* Each icon uses the same 600px window over the transparent 2172 × 724 sheet.
-   The contours keep the edges of neighbouring sprites outside the window. */
 .vault, .relics .medal, .seal {
-  --sprite: -2.86%;
-  --outline: polygon(0 0, 89% 0, 89% 32%, 94% 34%, 94% 66%, 89% 75%, 89% 100%, 0 100%);
+  --treasure: url(./treasures/medal.webp);
   --aura: #ff9b23;
 }
 .vault:has(.glass input:checked), .relics .glass {
-  --sprite: 24.11%;
-  --outline: polygon(20% 0, 80% 0, 80% 100%, 20% 100%, 20% 75%, 24% 60%, 24% 32%, 20% 23%);
+  --treasure: url(./treasures/glass.webp);
   --aura: #51e6ff;
 }
 .vault:has(.die input:checked), .relics .die {
-  --sprite: 49.81%;
-  --outline: inset(0 17% 0 14%);
+  --treasure: url(./treasures/die.webp);
   --aura: #c582ff;
 }
 .vault:has(.cup input:checked), .relics .cup {
-  --sprite: 77.48%;
-  --outline: polygon(11% 0, 90% 0, 90% 55%, 80% 68%, 80% 100%, 11% 100%);
+  --treasure: url(./treasures/cup.webp);
   --aura: #ffdc56;
 }
 .vault:has(.journal input:checked), .relics .journal {
-  --sprite: 104.33%;
-  --outline: polygon(22% 0, 100% 0, 100% 100%, 10% 100%, 10% 63%, 19% 52%, 22% 44%);
+  --treasure: url(./treasures/journal.webp);
   --aura: #52eac8;
 }
 .prize i, .relics i, .seal i {
   display: block;
   width: 100%;
   height: 100%;
-  background: url(./treasures.webp) var(--sprite) 40.32% / 362% auto no-repeat;
-  clip-path: var(--outline);
+  background: var(--treasure) center / 100% 100% no-repeat;
   image-rendering: pixelated;
 }
 .exhibit {

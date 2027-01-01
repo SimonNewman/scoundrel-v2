@@ -1,6 +1,7 @@
 const pool = [];
-function add(type, value, name, sheet, tile) {
-  pool.push(Object.freeze({ type, value, name, sheet, tile, id: pool.length }));
+function add(type, value, name, group) {
+  const art = group + '/' + name.toLowerCase().replaceAll(' ', '-');
+  pool.push(Object.freeze({ type, value, name, art, id: pool.length }));
 }
 const small = [
   'Sewer Rat',
@@ -54,15 +55,15 @@ const tonics = [
   'Soul Elixir',
   'Panacea',
 ];
-small.forEach((name, i) => add('monster', 2 + (i >> 1), name, 'minions', i));
-great.forEach((name, i) => add('monster', 8 + (i >> 1), name, 'bosses', i));
-weapons.forEach((name, i) => add('weapon', 2 + i, name, 'weapons', i));
-tonics.forEach((name, i) => add('potion', 2 + i, name, 'potions', i));
+small.forEach((name, i) => add('monster', 2 + (i >> 1), name, 'minions'));
+great.forEach((name, i) => add('monster', 8 + (i >> 1), name, 'bosses'));
+weapons.forEach((name, i) => add('weapon', 2 + i, name, 'weapons'));
+tonics.forEach((name, i) => add('potion', 2 + i, name, 'potions'));
 Object.freeze(pool);
 // Only classes that use charges receive Jokers. Keep them out of Classic's pool.
 const jokers = [0, 1].map((n) =>
   Object.freeze({
-    type: 'joker', name: 'Shrine', kind: '+1 charge', rank: '♦', symbol: 'crystal',
+    type: 'joker', name: 'Shrine', art: 'magic/shrine', kind: '+1 charge', rank: '♦', symbol: 'crystal',
     value: 0, id: pool.length + n,
   }),
 );

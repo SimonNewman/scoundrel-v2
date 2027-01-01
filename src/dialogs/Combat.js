@@ -1,7 +1,7 @@
 import { $, q } from '../dom.js';
 import * as Rules from '../game/rules.js';
 import { openPanel, closePanel } from './Dialog.js';
-import { cardArt, magicArt, tacticArt, tile } from '../artwork.js';
+import { cardArt, magicArt, tacticArt, iconArt } from '../artwork.js';
 
 export function fight(state, index, resolve, cancel = closePanel, tactic) {
   const c = state.hand[index];
@@ -47,7 +47,7 @@ export function fight(state, index, resolve, cancel = closePanel, tactic) {
     $('armed').prepend(cardArt(w, 84));
     $('armed').onclick = () => resolve(index, true);
   }
-  $('bare').prepend(tile('icons', 1));
+  $('bare').prepend(iconArt('bare-hands'));
   $('bare').onclick = () => resolve(index, false);
   if (fireball) {
     $('fireball').prepend(magicArt('fireball'));
