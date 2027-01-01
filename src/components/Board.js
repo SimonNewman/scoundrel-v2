@@ -61,6 +61,7 @@ export function updateBoard(s, busy) {
 }
 
 export function deal(state, actions, restoring = false) {
+  $('veil').classList.add('dealt');
   $('hand').replaceChildren();
   clearHint();
   state.hand.forEach((c, i) => {

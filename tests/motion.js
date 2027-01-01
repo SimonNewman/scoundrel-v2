@@ -21,6 +21,8 @@ try {
   };
   const drift = (page) => page.locator('.card').evaluateAll((cards) =>
     cards.map((card) => getComputedStyle(card).translate));
+  const roomShade = (page, opacity) => page.waitForFunction((expected) =>
+    Number(getComputedStyle(document.getElementById('veil'), '::before').opacity) === expected, opacity);
   const angles = (page) => page.locator('.card').evaluateAll((cards) =>
     cards.map((card) => [card.classList.contains('lifted'),
       parseFloat(card.style.getPropertyValue('--tx')) || 0, parseFloat(card.style.getPropertyValue('--ty')) || 0]));
@@ -43,6 +45,14 @@ try {
   // Cards drift out of step until the shared idle timer pauses them.
   const firstFrame = await sceneFrame(phone);
   assert(firstFrame, 'the room is drawn on the phone');
+  await roomShade(phone, 1);
+  const reflections = await phone.locator('.card .shade').evaluateAll((shades) =>
+    shades.map((shade) => {
+      const style = getComputedStyle(shade, '::before');
+      return [style.backgroundImage, style.pointerEvents];
+    }));
+  assert(reflections.every(([light, pointer]) => light.includes('radial-gradient') && pointer === 'none'));
+  assert(new Set(reflections.map(([light]) => light)).size > 1, 'different card types cast different colours');
   const before = await drift(phone);
   assert.equal(new Set(before).size, 4);
   await phone.waitForTimeout(500);
@@ -87,6 +97,7 @@ try {
   await phone.tap('#cancelSupply');
   await phone.emulateMedia({ reducedMotion: 'reduce' });
   await phone.waitForSelector('body.still');
+  await roomShade(phone, 1);
   assert.equal(await sceneFrame(phone), null, 'reduced motion stops drawing');
   assert.deepEqual(await drift(phone), ['none', 'none', 'none', 'none']);
 
@@ -127,9 +138,15 @@ try {
   assert(await basic.isHidden('#scene'));
   assert(await basic.isVisible('#world img'));
   const room = await basic.locator('#world img').getAttribute('src');
-  await basic.keyboard.press('a');
+  await roomShade(basic, 1);
+  // Check the start of travel synchronously, even on devices that skip frames.
+  assert(await basic.evaluate(() => {
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'a' }));
+    return !document.getElementById('veil').classList.contains('dealt');
+  }));
   await basic.waitForFunction(() => document.querySelectorAll('#world img').length === 1);
   assert.notEqual(await basic.locator('#world img').getAttribute('src'), room);
+  await roomShade(basic, 1);
   assert.deepEqual(errors, []);
   console.log('Motion browser checks passed');
 } finally {

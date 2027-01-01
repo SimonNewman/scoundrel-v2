@@ -72,6 +72,11 @@
   :root:has(body[data-view='play']) {
     font-size: min(var(--safe-width) / 556, var(--safe-height) / 1220);
   }
+  /* Both rows of cards reach close to the sides in portrait. */
+  body[data-view='play'] #veil::before {
+    background: radial-gradient(ellipse 110% 58% at 50% 48%, #080c21bc 15%, #080e2396 56%, transparent);
+    mask-image: radial-gradient(ellipse 110% 58% at 50% 48%, black 30%, #000a 66%, transparent 95%);
+  }
   body[data-view='play'] nav {
     left: max(8px, 18rem);
     pointer-events: none;

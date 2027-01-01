@@ -180,6 +180,24 @@ button:disabled {
     linear-gradient(#07051b35, transparent 23%, transparent 72%, #060414b0 100%),
     radial-gradient(ellipse at 50% 47%, transparent 47%, #04041614 76%, #04041677);
 }
+/* Keep the torches sharp at the edges. Fade the whole treatment together,
+   leaving the cards, HUD and damage flash above it. */
+#veil::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 200ms ease-out;
+}
+body[data-view='play'] #veil::before {
+  background: radial-gradient(ellipse 57% 78% at 50% 48%, #070a1bcc 13%, #081123a8 52%, #0a0e2366 85%);
+  backdrop-filter: blur(3.5rem) saturate(75%) brightness(85%);
+  mask-image: radial-gradient(ellipse 52% 82% at 50% 47%, black 38%, #000a 65%, #0003 88%);
+}
+#veil.dealt::before {
+  opacity: 1;
+  transition-duration: 500ms;
+}
 /* The flash when a hit lands. Fading a finished shadow avoids repainting the whole screen. */
 #veil::after {
   content: '';

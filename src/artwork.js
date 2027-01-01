@@ -110,6 +110,8 @@ function cardArt(c, sz) {
 }
 
 function backdrop(n, forward = false) {
+  // Lift the board shadow as the camera starts moving. The next deal brings it back.
+  $('veil').classList.remove('dealt');
   const image = backgrounds[n].cloneNode();
   image.alt = '';
   if (n === 7) image.className = 'intro';
